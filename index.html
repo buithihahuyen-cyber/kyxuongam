@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solfeggio Pro — luyện ký xướng âm</title>
-<meta name="claude:search" content="Trang luyện ký xướng âm (solfège, sight-singing) cho điện thoại: chọn giọng, nghe nốt mồi, đọc bản nhạc trên khuông và hát vào micro hoặc tải file ghi âm để được chấm cao độ và trường độ từng nốt. Có đồng hồ đếm ngược 1 phút, 2 lượt thử mỗi bài và danh sách luyện tập thêm. Giao diện nâu ấm kiểu app học nhạc.">
+<meta name="claude:search" content="Trang luyện ký xướng âm (solfège, sight-singing) cho điện thoại: chọn giọng, nghe nốt mồi, đọc bản nhạc trên khuông và hát vào micro hoặc tải file ghi âm để được chấm cao độ và trường độ từng nốt. Có đồng hồ đếm ngược, 2 lượt thử mỗi bài và danh sách luyện tập thêm. Giao diện nâu ấm kiểu app học nhạc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
 <body>
 <header><div class="hd">
   <div><h1>Solfeggio Pro</h1><p class="sub">Luyện ký xướng âm • bài mẫu</p></div>
-  <div id="timer"><small>THỜI GIAN</small><b id="tLeft">01:00</b></div>
+  <div id="timer"><small>THỜI GIAN</small><b id="tLeft">02:00</b></div>
 </div></header>
 
 <main>
@@ -148,7 +148,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
     <div class="set"><span>Phát nốt mẫu ở quãng</span><select id="sVoice"><option value="-12">Giọng nam (thấp 1 quãng 8)</option><option value="0">Giọng nữ / như bản nhạc</option></select></div>
     <div class="set"><span>Đếm nhịp vào trước khi hát</span><input type="checkbox" id="sCount" checked></div>
     <div class="set"><span>Chấm theo quãng (không bắt buộc đúng tông tuyệt đối)</span><input type="checkbox" id="sRel"></div>
-    <div class="set"><span>Thời gian mỗi bài</span><select id="sMin"><option value="1" selected>1 phút</option><option value="2">2 phút</option><option value="3">3 phút</option><option value="5">5 phút</option></select></div>
+    <div class="set"><span>Thời gian mỗi bài</span><select id="sMin"><option value="1">1 phút</option><option value="2" selected>2 phút</option><option value="3">3 phút</option><option value="5">5 phút</option></select></div>
     <div class="row">
       <button id="simBtn" type="button">Thử chấm bằng giọng máy</button>
       <button id="resetBtn" type="button">Xoá tiến độ</button>
@@ -162,7 +162,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="box">
     <div class="ic" aria-hidden="true">⏱</div>
-    <h3 id="mTitle">Bắt đầu làm bài (01:00)</h3>
+    <h3 id="mTitle">Bắt đầu làm bài (02:00)</h3>
     <p id="mBody"></p>
     <button class="pri" id="mYes" type="button">Bắt đầu</button>
     <button id="mNo" type="button">Để sau</button>
@@ -579,11 +579,11 @@ const isMinorKey = id => /m$/.test(id);
 
 /* ---------- storage ---------- */
 const SKEY = 'kxa.v1';
-let S = { p: {}, queue: [], session: null, ex: EXERCISES[0].id, keys: {}, set: { voice: -12, count: true, rel: false, min: 1 } };
+let S = { p: {}, queue: [], session: null, ex: EXERCISES[0].id, keys: {}, set: { voice: -12, count: true, rel: false, min: 2 } };
 try { const raw = localStorage.getItem(SKEY); if (raw) { const o = JSON.parse(raw); S = { ...S, ...o, set: { ...S.set, ...(o.set || {}) } }; } } catch (e) {}
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 const P = id => (S.p[id] ||= { att: 0, status: 'new', best: null, last: null });
-if (!S.set.v2) { S.set.min = 1; S.set.v2 = true; }
+if (!S.set.v3) { S.set.min = 2; S.set.v3 = true; }
 if (!EXERCISES.find(e => e.id === S.ex)) S.ex = EXERCISES[0].id;
 S.queue = S.queue.filter(id => EXERCISES.find(e => e.id === id));
 
@@ -677,7 +677,7 @@ function renderCue() {
 function renderEx() {
   const ex = curEx(), p = P(ex.id), t = tokens();
   const k = Engine.keyById(curKey());
-  const open = active(ex.id) || ended(ex.id) || p.att > 0;
+  const open = active(ex.id) || ended(ex.id);
   const reveal = ended(ex.id);
   let colors = null;
   const shown = simShow || ((active(ex.id) || reveal) ? p.last : null);
@@ -806,7 +806,7 @@ let tick = null;
 function renderTimer() {
   const el = $('timer');
   if (!S.session) { el.style.display = 'none'; return; }
-  const left = Math.max(0, Math.round((S.session.deadline - Date.now()) / 1000));
+  const left = Math.max(0, Math.round((S.session.deadline - (S.session.pausedAt || Date.now())) / 1000));
   el.style.display = 'block';
   el.classList.toggle('low', left <= 30);
   $('tLeft').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
@@ -815,17 +815,33 @@ function startTick() {
   clearInterval(tick);
   tick = setInterval(() => {
     renderTimer();
-    if (S.session && Date.now() >= S.session.deadline) onTimeout();
+    if (S.session && !S.session.pausedAt && Date.now() >= S.session.deadline) onTimeout();
   }, 250);
 }
 function startSession(id) {
   simShow = null;
-  if (S.session && S.session.exId !== id) finalize(S.session.exId, true);
+  if (S.session && S.session.exId !== id) exitSession();
   const p = P(id);
   if (ended(id)) { p.att = 0; p.status = 'new'; p.last = null; }
   p.status = 'active';
   S.session = { exId: id, deadline: Date.now() + Number(S.set.min) * 60000 };
   save(); startTick(); renderAll();
+}
+function exitSession() {
+  if (!S.session) return;
+  const p = P(S.session.exId);
+  if (p.status === 'active') p.status = 'new';
+  S.session = null; save();
+}
+const pause = () => { if (S.session && !S.session.pausedAt) { S.session.pausedAt = Date.now(); save(); } };
+const resume = () => { if (S.session && S.session.pausedAt) { S.session.deadline += Date.now() - S.session.pausedAt; delete S.session.pausedAt; save(); renderTimer(); } };
+// while a session runs, switching key/exercise asks first; the clock stops while asking
+function guard(doIt, revert) {
+  if (!S.session) { doIt(); return; }
+  pause();
+  ask('Bạn đang làm bài', 'Đồng hồ đang tạm dừng. Bạn muốn <b>thoát</b> bài đang làm (đồng hồ dừng hẳn, bản nhạc được che lại, lượt đã dùng vẫn giữ) hay <b>tiếp tục</b> làm bài?',
+    'Thoát bài', () => { if (rec) stopRec(true); exitSession(); doIt(); },
+    'Tiếp tục làm bài', () => { revert(); resume(); });
 }
 function finalize(id, timeout) {
   const p = P(id);
@@ -844,16 +860,16 @@ async function onTimeout() {
 }
 
 /* ---------- modal ---------- */
-function ask(title, body, yes, onYes) {
-  $('mTitle').textContent = title; $('mBody').innerHTML = body; $('mYes').textContent = yes;
+function ask(title, body, yes, onYes, no = 'Để sau', onNo = () => {}) {
+  $('mTitle').textContent = title; $('mBody').innerHTML = body; $('mYes').textContent = yes; $('mNo').textContent = no;
   $('modal').style.display = 'flex';
   $('mYes').onclick = () => { $('modal').style.display = 'none'; onYes(); };
-  $('mNo').onclick = () => { $('modal').style.display = 'none'; };
+  $('mNo').onclick = () => { $('modal').style.display = 'none'; onNo(); };
   $('mYes').focus();
 }
 function askStart() {
   const id = S.ex, min = Number(S.set.min);
-  const other = S.session && S.session.exId !== id ? `<br><br>Bài đang làm dở (${esc(EXERCISES.find(e => e.id === S.session.exId).title)}) sẽ được tính là chưa đạt.` : '';
+  const other = S.session && S.session.exId !== id ? `<br><br>Bài đang làm dở (${esc(EXERCISES.find(e => e.id === S.session.exId).title)}) sẽ dừng lại.` : '';
   ask(`Bắt đầu làm bài (${String(min).padStart(2, '0')}:00)`,
     `Khi bấm <b>Bắt đầu</b>, đồng hồ sẽ đếm ngược <b>${min} phút</b>. Hết giờ chưa nộp/chưa đọc sẽ tự tính là <b>0%</b> và chuyển vào mục Luyện tập thêm.${other}`,
     'Bắt đầu', () => startSession(id));
@@ -1033,9 +1049,9 @@ $('simBtn').onclick = async () => {
 };
 
 /* ---------- controls ---------- */
-$('ex').onchange = e => { if (rec) stopRec(true); simShow = null; S.ex = e.target.value; showAlert(); save(); renderAll(); };
-$('key').onchange = e => { simShow = null; S.keys[S.ex] = e.target.value; save(); renderAll(); };
-$('queue').onclick = e => { const id = e.target.dataset.q; if (!id) return; S.ex = id; save(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); askStart(); };
+$('ex').onchange = e => { const v = e.target.value; guard(() => { simShow = null; S.ex = v; showAlert(); save(); renderAll(); }, () => { e.target.value = S.ex; }); };
+$('key').onchange = e => { const v = e.target.value; guard(() => { simShow = null; S.keys[S.ex] = v; save(); renderAll(); }, () => { e.target.value = curKey(); }); };
+$('queue').onclick = e => { const id = e.target.dataset.q; if (!id) return; guard(() => { S.ex = id; save(); renderAll(); window.scrollTo({ top: 0, behavior: 'smooth' }); askStart(); }, () => {}); };
 $('resetBtn').onclick = () => ask('Xoá tiến độ?', 'Toàn bộ điểm, lượt thử và danh sách Luyện tập thêm trên máy này sẽ bị xoá.', 'Xoá', () => { S.p = {}; S.queue = []; S.session = null; save(); renderAll(); });
 $('sVoice').value = String(S.set.voice); $('sCount').checked = S.set.count; $('sRel').checked = S.set.rel; $('sMin').value = String(S.set.min);
 $('sVoice').onchange = e => { S.set.voice = Number(e.target.value); save(); };
@@ -1047,6 +1063,7 @@ let lastW = 0;
 const ro = new ResizeObserver(() => { const w = $('exStaff').clientWidth; if (Math.abs(w - lastW) > 20) { lastW = w; renderCue(); renderEx(); } });
 ro.observe($('exStaff'));
 
+if (S.session && S.session.pausedAt) resume();
 if (S.session) { if (Date.now() >= S.session.deadline) onTimeout(); else startTick(); }
 renderAll();
 }
