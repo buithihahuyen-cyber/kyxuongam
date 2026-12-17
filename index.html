@@ -132,6 +132,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
     <button id="refBtn" type="button" disabled>Nghe mẫu chuẩn</button>
     <button id="againBtn" type="button" style="display:none">Làm lại bài này</button>
   </div>
+  <button class="link" id="saveRec" type="button" style="display:none">Lưu bản ghi vừa thu (.wav)</button>
 </section>
 
 <section id="result"></section>
@@ -316,13 +317,13 @@ const Engine = (() => {
       d[tau] = sum > 0 ? s * tau / sum : 1;
     }
     for (let tau = tMin; tau <= tMax; tau++) {
-      if (d[tau] < 0.15) {
+      if (d[tau] < 0.2) {
         while (tau + 1 <= tMax && d[tau + 1] < d[tau]) tau++;
         best = tau; bestV = d[tau]; break;
       }
       if (d[tau] < bestV) { bestV = d[tau]; best = tau; }
     }
-    if (best < 0 || bestV > 0.35) return { f0: 0, rms, ap: bestV };
+    if (best < 0 || bestV > 0.45) return { f0: 0, rms, ap: bestV };
     let t = best;
     if (best > 1 && best < tMax) {
       const a = d[best - 1], b = d[best], c = d[best + 1];
@@ -332,11 +333,28 @@ const Engine = (() => {
     return { f0: fs / t, rms, ap: bestV };
   }
 
+  // low-pass (two biquads, ~1.6 kHz) then decimate to ~11 kHz: removes hiss/aliasing from real mics
   function downsample(x, sr) {
     const f = Math.max(1, Math.floor(sr / 11000));
+    let src = x;
+    if (f > 1) {
+      const w = 2 * Math.PI * 1600 / sr, al = Math.sin(w) / (2 * 0.707), cw = Math.cos(w);
+      const a0 = 1 + al, b0 = (1 - cw) / 2 / a0, b1 = (1 - cw) / a0, b2 = b0, a1 = -2 * cw / a0, a2 = (1 - al) / a0;
+      src = new Float32Array(x.length);
+      let mean = 0; for (let i = 0; i < x.length; i++) mean += x[i]; mean /= x.length || 1;
+      for (let pass = 0; pass < 2; pass++) {
+        const inp = pass ? src : x;
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let i = 0; i < x.length; i++) {
+          const xi = pass ? inp[i] : inp[i] - mean;
+          const yi = b0 * xi + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+          x2 = x1; x1 = xi; y2 = y1; y1 = yi; src[i] = yi;
+        }
+      }
+    }
     const n = Math.floor(x.length / f);
     const y = new Float32Array(n);
-    for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < f; k++) s += x[i * f + k]; y[i] = s / f; }
+    for (let i = 0; i < n; i++) y[i] = src[i * f];
     return { y, fs: sr / f };
   }
 
@@ -375,7 +393,7 @@ const Engine = (() => {
     if (!n) return [];
     const rmsA = frames.map(f => f.rms);
     const peak = pct(rmsA, 0.95), noise = pct(rmsA, 0.1);
-    const gate = Math.max(peak * 0.08, Math.min(noise * 2.5, peak * 0.25), 0.002);
+    const gate = Math.max(peak * 0.05, Math.min(noise * 2.5, peak * 0.25), 0.002);
     const voiced = frames.map(f => f.f0 > 0 && f.rms > gate);
     let midi = frames.map((f, i) => (voiced[i] ? hzToMidi(f.f0) : NaN));
     // octave-jump repair
@@ -545,7 +563,9 @@ const Engine = (() => {
     return { ...grade(tokens, segs, opts), segs };
   }
 
-  return { VN, KEYS, keyById, parseMelody, realise, measures, midiToHz, hzToMidi, detectLive, track, segment, grade, analyse };
+  function level(x) { let pk = 0, e = 0; for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > pk) pk = a; e += a * a; } return { peak: pk, rms: Math.sqrt(e / (x.length || 1)) }; }
+
+  return { level, VN, KEYS, keyById, parseMelody, realise, measures, midiToHz, hzToMidi, detectLive, track, segment, grade, analyse };
 })();
 
 
@@ -848,7 +868,13 @@ function showAlert(title, msg) {
 function gradeSamples(x, sr, sim) {
   const id = S.ex, p = P(id);
   const r = Engine.analyse(x, sr, tokens(), { relative: S.set.rel });
-  if (!r.segCount) { showAlert('Không nghe thấy tiếng hát', 'Không tìm thấy nốt nào trong bản ghi. Hãy hát to, rõ hơn và để điện thoại gần miệng (~20–30 cm). Lượt này không bị tính.'); return null; }
+  if (!r.segCount) {
+    const lv = Engine.level(x);
+    const db = lv.peak > 0 ? Math.round(20 * Math.log10(lv.peak)) : -99;
+    if (lv.peak < 0.003) showAlert('Micro chỉ thu được im lặng', ` Bản ghi gần như không có tín hiệu (mức đỉnh ${db} dB). Trình duyệt đã được cho phép nhưng hệ điều hành có thể vẫn đang chặn micro:<br>• <b>Mac:</b> System Settings → Privacy &amp; Security → Microphone → bật cho Chrome/Safari, rồi thoát hẳn trình duyệt và mở lại.<br>• <b>iPhone:</b> Cài đặt → Safari (hoặc Chrome) → Micro → Cho phép.<br>• Kiểm tra đúng micro đang được chọn (biểu tượng micro trên thanh địa chỉ).<br>Lượt này không bị tính.`);
+    else showAlert('Không nhận ra nốt nhạc', ` Micro có thu âm (mức đỉnh ${db} dB) nhưng không tìm thấy nốt có cao độ rõ. Hãy hát nguyên âm kéo dài, rõ từng nốt, cách micro ~20–30 cm. Nếu vẫn lỗi, bấm "Lưu bản ghi vừa thu" và gửi file cho người hỗ trợ. Lượt này không bị tính.`);
+    return null;
+  }
   const res = { total: r.total, pitch: r.pitch, dur: r.dur, octaveShift: r.octaveShift, sim: !!sim,
     notes: r.notes.map(n => ({ found: n.found, d: n.found ? +n.d.toFixed(2) : 0, durOK: !!n.durOK, ratio: n.ratio ? +n.ratio.toFixed(2) : 1 })) };
   if (sim) { simShow = res; renderEx(); renderResult(); $('result').scrollIntoView({ behavior: 'smooth' }); return res; }
@@ -884,7 +910,17 @@ $('upFile').onchange = async e => {
 };
 
 /* ---------- live microphone ---------- */
-let rec = null;
+let rec = null, lastRec = null;
+$('saveRec').onclick = () => {
+  if (!lastRec) return;
+  const { x, sr } = lastRec, b = new DataView(new ArrayBuffer(44 + x.length * 2));
+  const w = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); b.setUint32(4, 36 + x.length * 2, true); w(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+  b.setUint32(24, sr, true); b.setUint32(28, sr * 2, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); w(36, 'data'); b.setUint32(40, x.length * 2, true);
+  for (let i = 0; i < x.length; i++) b.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i])) * 32767, true);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); a.download = 'ban-ghi-xuong-am.wav';
+  document.body.appendChild(a); a.click(); a.remove();
+};
 const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 const CHROM = ['Đô', 'Đô♯', 'Rê', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Son', 'Son♯', 'La', 'Si♭', 'Si'];
 function micError(err) {
@@ -928,8 +964,11 @@ async function startRec() {
     const secs = rec.chunks.length * d.length / rec.sr;
     let rms = 0; for (let i = 0; i < d.length; i++) rms += d[i] * d[i]; rms = Math.sqrt(rms / d.length);
     $('lvI').style.width = Math.min(100, rms * 600) + '%';
+    rec.maxRms = Math.max(rec.maxRms || 0, rms);
     const r = Engine.detectLive(d, rec.sr);
-    $('liveMsg').textContent = `Đang thu… ${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')} • bấm nút để dừng & chấm`;
+    $('liveMsg').textContent = secs > 2.5 && rec.maxRms < 0.002
+      ? '⚠️ Micro đang thu được im lặng — kiểm tra quyền micro của hệ điều hành (xem hướng dẫn sau khi dừng)'
+      : `Đang thu… ${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')} • bấm nút để dừng & chấm`;
     if (r.f0 > 0 && rms > 0.01) {
       const m = Engine.hzToMidi(r.f0), rm = Math.round(m), c = (m - rm) * 100;
       $('liveNote').textContent = CHROM[((rm - doPc) % 12 + 12) % 12];
@@ -951,6 +990,7 @@ async function stopRec(silent) {
   const x = new Float32Array(n); let o = 0; r.chunks.forEach(c => { x.set(c, o); o += c.length; });
   busy(true);
   await new Promise(res => setTimeout(res, 30));
+  lastRec = { x, sr: r.sr }; $('saveRec').style.display = '';
   if (n > r.sr * 0.5) gradeSamples(x, r.sr);
   else if (!silent) showAlert('Bản thu quá ngắn', 'Hãy hát hết bài rồi mới bấm dừng. Lượt này không bị tính.');
   busy(false);
