@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Solfeggio Pro — luyện ký xướng âm</title>
-<meta name="claude:search" content="Trang luyện ký xướng âm (solfège, sight-singing) cho điện thoại: chọn giọng, nghe nốt mồi, đọc bản nhạc trên khuông và hát vào micro hoặc tải file ghi âm để được chấm cao độ và trường độ từng nốt. Có đồng hồ đếm ngược 3 phút, 2 lượt thử mỗi bài và danh sách luyện tập thêm. Giao diện nâu ấm kiểu app học nhạc.">
+<meta name="claude:search" content="Trang luyện ký xướng âm (solfège, sight-singing) cho điện thoại: chọn giọng, nghe nốt mồi, đọc bản nhạc trên khuông và hát vào micro hoặc tải file ghi âm để được chấm cao độ và trường độ từng nốt. Có đồng hồ đếm ngược 1 phút, 2 lượt thử mỗi bài và danh sách luyện tập thêm. Giao diện nâu ấm kiểu app học nhạc.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -98,7 +98,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
 <body>
 <header><div class="hd">
   <div><h1>Solfeggio Pro</h1><p class="sub">Luyện ký xướng âm • bài mẫu</p></div>
-  <div id="timer"><small>THỜI GIAN</small><b id="tLeft">03:00</b></div>
+  <div id="timer"><small>THỜI GIAN</small><b id="tLeft">01:00</b></div>
 </div></header>
 
 <main>
@@ -106,7 +106,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
   <h2>Bước 1 • Chọn giọng (tông)</h2>
   <select id="key" aria-label="Chọn giọng"></select>
   <div class="row"><button class="pri" id="cueBtn" type="button"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z" fill="currentColor"/></svg>Nghe mồi giọng</button></div>
-  <p class="note">Nốt mồi (âm chủ &amp; hợp âm rải • tốc độ ~72 BPM)</p>
+  <p class="note">Nốt mồi (âm chủ &amp; hợp âm rải • tốc độ ~90 BPM)</p>
   <span class="chip" id="cueChip">Đô - Mi - Son - Đố</span>
   <div class="staff" id="cueStaff"></div>
 </section>
@@ -148,7 +148,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
     <div class="set"><span>Phát nốt mẫu ở quãng</span><select id="sVoice"><option value="-12">Giọng nam (thấp 1 quãng 8)</option><option value="0">Giọng nữ / như bản nhạc</option></select></div>
     <div class="set"><span>Đếm nhịp vào trước khi hát</span><input type="checkbox" id="sCount" checked></div>
     <div class="set"><span>Chấm theo quãng (không bắt buộc đúng tông tuyệt đối)</span><input type="checkbox" id="sRel"></div>
-    <div class="set"><span>Thời gian mỗi bài</span><select id="sMin"><option value="2">2 phút</option><option value="3" selected>3 phút</option><option value="5">5 phút</option></select></div>
+    <div class="set"><span>Thời gian mỗi bài</span><select id="sMin"><option value="1" selected>1 phút</option><option value="2">2 phút</option><option value="3">3 phút</option><option value="5">5 phút</option></select></div>
     <div class="row">
       <button id="simBtn" type="button">Thử chấm bằng giọng máy</button>
       <button id="resetBtn" type="button">Xoá tiến độ</button>
@@ -162,7 +162,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--accent2);min-height:3
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="box">
     <div class="ic" aria-hidden="true">⏱</div>
-    <h3 id="mTitle">Bắt đầu làm bài (03:00)</h3>
+    <h3 id="mTitle">Bắt đầu làm bài (01:00)</h3>
     <p id="mBody"></p>
     <button class="pri" id="mYes" type="button">Bắt đầu</button>
     <button id="mNo" type="button">Để sau</button>
@@ -196,6 +196,7 @@ const EXERCISES = [
   { id: 'demo5', title: 'Câu 5 — La thứ hoà thanh, có dấu lặng', key: 'Am', time: '4/4', bpm: 70,
     notes: "la, si, do re | mi:2 mi:2 | fa mi re do | si,:2 -:1 mi | re do si, son#, | la,:4" },
 ];
+const CUE_BPM = 90;      // tốc độ nốt mồi
 const PASS = 80;        // điểm đạt (%)
 const MAX_ATTEMPTS = 2; // số lượt mỗi bài
 </script>
@@ -578,10 +579,11 @@ const isMinorKey = id => /m$/.test(id);
 
 /* ---------- storage ---------- */
 const SKEY = 'kxa.v1';
-let S = { p: {}, queue: [], session: null, ex: EXERCISES[0].id, keys: {}, set: { voice: -12, count: true, rel: false, min: 3 } };
+let S = { p: {}, queue: [], session: null, ex: EXERCISES[0].id, keys: {}, set: { voice: -12, count: true, rel: false, min: 1 } };
 try { const raw = localStorage.getItem(SKEY); if (raw) { const o = JSON.parse(raw); S = { ...S, ...o, set: { ...S.set, ...(o.set || {}) } }; } } catch (e) {}
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 const P = id => (S.p[id] ||= { att: 0, status: 'new', best: null, last: null });
+if (!S.set.v2) { S.set.min = 1; S.set.v2 = true; }
 if (!EXERCISES.find(e => e.id === S.ex)) S.ex = EXERCISES[0].id;
 S.queue = S.queue.filter(id => EXERCISES.find(e => e.id === id));
 
@@ -796,7 +798,7 @@ function playSeq(seq, bpm, extraChord) {
   if (extraChord) { extraChord.forEach(m => tone(ctx, m + sh, t, beat * 2.5, 0.14)); t += beat * 2.5; }
   return t - ctx.currentTime;
 }
-$('cueBtn').onclick = () => { const t = cueTokens(); playSeq(t, 72, t.map(n => n.midi)); };
+$('cueBtn').onclick = () => { const t = cueTokens(); playSeq(t, CUE_BPM, t.map(n => n.midi)); };
 $('refBtn').onclick = () => { if (!ended(S.ex)) return; playSeq(tokens().filter(t => t.type !== 'bar'), curEx().bpm); };
 
 /* ---------- timer / session ---------- */
