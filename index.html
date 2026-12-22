@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solfeggio Pro — luyện ký xướng âm</title>
-<meta name="claude:search" content="App luyện ký xướng âm trên điện thoại: trang chủ theo dõi tiến độ và đặt mục tiêu, Luyện tập tự chọn câu với chỉnh tốc độ, metronome, nốt đổi màu xanh hoặc đỏ khi xướng và chấm phần trăm đúng, Kiểm tra có chấm điểm theo trình độ (thu âm micro, chấm cao độ và trường độ từng nốt). Nội dung bài nạp từ file riêng.">
+<meta name="claude:search" content="App luyện nhạc trên điện thoại gồm hai phần. Xướng âm: tự chọn câu, chỉnh tốc độ, nốt đổi màu theo kết quả hát, và kiểm tra có chấm điểm. Ký âm (nghe chép nhạc, melodic dictation): nghe nốt La và ba lượt 8 ô nhịp, chép ra giấy, nhập nốt vào app trong 1 phút rưỡi rồi app chấm, xem đáp án và nghe lại. Giao diện tông nâu kem, có tab ở cạnh dưới.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -22,6 +22,8 @@ header{position:sticky;top:0;z-index:20;background:var(--brown);color:#fff;borde
 .hd div:first-child{flex:1}
 h1{margin:0;font-size:24px;line-height:1.1;font-weight:800}
 .sub{margin:2px 0 0;color:#f6c77a;font-size:14px;font-weight:600}
+/* Xướng âm: one tab, two branches (Luyện tập / Kiểm tra) switched in the sticky header */
+.hd{flex-wrap:wrap}.seg{flex:1 0 100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{min-height:50px;padding:6px 10px;font-size:18px;font-weight:800;border:2px solid #e0a878;border-radius:14px;background:#7d4120;color:#fff}.seg button[aria-selected=true]{background:#fff;color:var(--brown);border-color:#fff}
 #timer{display:none;flex:none;text-align:center;border:1.5px solid #c9793c;border-radius:14px;padding:4px 12px;background:#7d4120}
 #timer small{display:block;font-size:11px;color:#f6c77a;font-weight:700;letter-spacing:.04em}
 #timer b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -112,7 +114,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .set:last-child{border-bottom:0}
 .set select{width:auto;min-height:44px;font-size:15px}
 .set input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent)}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px 0 calc(6px + env(safe-area-inset-bottom))}
 .tabs button{background:none;border:0;flex-direction:column;gap:0;font-size:12px;color:var(--muted);min-height:56px;padding:4px 0;border-radius:0}
 .tabs button i{font-style:normal;font-size:20px;line-height:1.2}
 .tabs button[aria-selected=true]{color:var(--accent)}
@@ -128,18 +130,33 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 .dock{display:none;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 16px #0001;padding:8px 12px}
 .scr.on .dock{display:block}.dock>*{max-width:696px;margin-left:auto;margin-right:auto}
-.dock .r1{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}.dock .r1 input[type=range]{flex:1;accent-color:var(--accent);height:28px}
+.dock .r1{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}.dock .r1 input[type=range]{flex:1 1 110px;min-width:110px;accent-color:var(--accent);height:28px}#fDock .r1{flex-wrap:wrap;row-gap:2px}#fDock .r1 .chk{margin-left:auto}#fDock .r1 .chk+.chk{margin-left:0}
 .dock .r2{display:flex;gap:6px}.dock .r2 button{flex:1 1 auto;min-height:46px;font-size:14px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.dock .r2{gap:5px}.dock .r2 button{font-size:13px;padding:4px}}.dock .r2 .star{flex:0 0 46px;font-size:22px;padding:0}.dock .r2 .star.on{color:#e0a400}
 #pScope .tsel{display:flex;gap:8px;flex-wrap:wrap;align-items:end}#pScope .tsel label{display:flex;flex-direction:column;gap:2px;margin:0}#pScope .tsel label:not(:first-child){flex:0 1 92px}#pScope .tsel select,#pScope .tsel input{min-height:40px;padding-top:4px;padding-bottom:4px}
 .keyq{margin-bottom:8px}.keyq b{font-size:14px}.keyq .ks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.keyq .ks button{min-height:44px;font-size:14px;padding:4px}@media(max-width:420px){.keyq .ks{grid-template-columns:1fr 1fr}}
 body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-bottom))}
 .rbar{margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}.rbar .rs{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer;width:100%;background:none;border:0;padding:0;min-height:0;text-align:left;font:inherit;color:inherit;justify-content:flex-start}.rbar .rs h3{margin:0;font-size:17px}.rbar .rs .tg{margin-left:auto;font-size:13px;color:var(--blue);white-space:nowrap}.rbar .rd{max-height:30vh;overflow:auto;font-size:13.5px}.rbar .rd p{margin:6px 0 0}
 .simbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:light-dark(#e8f1fd,#1a2a44);color:var(--blue);border-radius:14px;padding:6px 12px;margin-bottom:10px;font-size:14.5px;font-weight:600}.simbar select{width:auto;min-height:40px;font-size:14.5px;padding:4px 34px 4px 10px}
+/* ký âm */
+.kseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kseg button,.ked button{min-height:44px;font-size:14.5px;padding:6px 4px}.k3{grid-template-columns:repeat(3,1fr)}.k5{grid-template-columns:repeat(5,1fr)}.k5 button:first-child{grid-column:1/-1}.k5{grid-template-columns:repeat(4,1fr)}
+#sc-ky [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}.kv b{text-align:right}
+.kst{display:flex;align-items:center;min-height:46px;padding:6px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-weight:600}.kst:first-child{margin-top:0}.kst i{margin-left:auto;font-style:normal;font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums}.kst.now{background:var(--accent);border-color:var(--accent);color:#fff}.kst.dn{color:var(--ok)}
+.kerr{list-style:none;margin:0;padding:0;font-size:15px}.kerr li{padding:7px 0;border-top:1px solid var(--line)}.kerr li:first-child{border-top:0}.kul{margin:0;padding-left:20px;font-size:15px}
+.kph{border:1px solid var(--line);border-radius:14px;overflow:hidden}.kph img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:var(--soft)}
+.ksc{display:flex;gap:16px;align-items:center}.ksc .kv{flex:1}.kbig{font-size:44px;font-weight:800;line-height:1}
+.ked{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.ked.k4{grid-template-columns:repeat(4,1fr)}.ked.k2{grid-template-columns:1fr 1fr;margin-top:10px}#kyMain fieldset{border:0;margin:0;padding:0}
+.kwr .kseg{align-items:center}.kwr .kseg+.kseg{margin-top:6px}.kwr .staff{margin-top:8px}.kwr .k4{grid-template-columns:52px repeat(3,1fr)}.kwr .k3{grid-template-columns:52px 1fr 1fr}
+#kyDock .kin{white-space:normal;line-height:1.15}#kyDock .kar{flex:0 0 46px;font-size:20px;padding:0;touch-action:manipulation}#kySel{margin:0 auto 7px;min-height:20px}
+.kpad{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px}.kpad button{min-height:46px;min-width:0;padding:2px;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
+.trow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;border:1.5px dashed var(--line);border-radius:12px;padding:6px}.trow small{color:var(--muted);flex:none;padding:0 2px}.trow button{flex:1 1 auto;min-height:44px;font-size:14px;padding:4px 8px}
+.kfile{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:46px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer}.kfile input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}.kfile:focus-within{outline:3px solid #f0a35a;outline-offset:2px}
 /* short screens (phone held sideways, small phones): slim header, tabs and dock so the staff keeps room */
-@media (max-height:620px){header{border-radius:0 0 14px 14px}.hd{padding:5px 14px 6px}h1{font-size:17px}.sub{display:none}#timer{padding:1px 10px}#timer small{display:none}
+@media (max-height:620px){header{border-radius:0 0 14px 14px}.hd{padding:5px 14px 6px}h1{font-size:17px}.sub{display:none}#timer{padding:1px 10px}#timer small{display:none}.hd{gap:5px 12px}.seg button{min-height:36px;padding:2px 12px;font-size:15px}
 .tabs{padding:0 0 env(safe-area-inset-bottom)}.tabs button{min-height:40px;flex-direction:row;gap:6px;font-size:12px}.tabs button i{font-size:16px}
 .dock{bottom:calc(40px + env(safe-area-inset-bottom));padding:5px 10px}.dock .r2 button{min-height:38px}.keyq .ks button{min-height:36px}}
 @media (max-height:620px) and (min-width:600px){.scr.on .dock{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}.dock>*{flex:1 1 100%;margin-bottom:4px}.dock>.r1{flex:1 1 300px;margin:0}.dock>.r2{flex:1 1 380px}}
+@media (max-height:500px) and (min-width:560px){.kpad{grid-template-columns:repeat(11,1fr);gap:4px;margin-bottom:4px}.kpad button{min-height:36px;font-size:14px}.kpad button svg{height:24px}#kyDock #kySel{flex:1 1 180px;margin:0;order:2}#kyDock .r2{flex:2 1 380px;order:3;margin:0}#kyDock .kpad{order:1}#kyDock .trow{padding:2px;margin-bottom:4px}#kyDock .trow button{min-height:32px}.kwr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:8px 14px}.kwr .kseg+.kseg{margin-top:0}.kwr .staff{grid-column:1/-1;margin-top:6px}.kwr .kseg button{min-height:36px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -147,6 +164,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 <header id="hdr0"><div class="hd">
   <div><h1 id="hTitle">Solfeggio Pro</h1><p class="sub" id="hSub">Luyện ký xướng âm</p></div>
   <div id="timer"><small>THỜI GIAN</small><b id="tLeft">02:00</b></div>
+  <div class="seg hidden" id="modeSeg" role="tablist" aria-label="Chế độ xướng âm"><button role="tab" data-m="free">♪ Luyện tập</button><button role="tab" data-m="prac">✓ Kiểm tra</button></div>
 </div></header>
 
 <main>
@@ -174,9 +192,10 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
   </div>
   <div class="card" style="margin-top:12px">
     <p class="lb">Cài đặt</p>
-    <div class="set"><span>Giọng người hát (nốt mồi &amp; mẫu)</span><select id="sVoice"><option value="-12">Nam (thấp 1 quãng 8)</option><option value="0">Nữ / trẻ em</option></select></div>
+    <div class="set"><span>Giọng người hát (nốt mồi &amp; mẫu)</span><select id="sVoice"><option value="0">Nữ / trẻ em</option><option value="-12">Nam (thấp 1 quãng 8)</option></select></div>
     <div class="set"><span>Thời gian mỗi câu</span><select id="sMin"><option value="1">1 phút</option><option value="2">2 phút</option><option value="3">3 phút</option><option value="5">5 phút</option></select></div>
     <div class="set"><span>Kiểm tra: chấm theo cao độ tương đối<br><small class="muted">(không bắt buộc đúng cao độ tuyệt đối; chỉ áp dụng cho phần Kiểm tra)</small></span><input type="checkbox" id="sRel"></div>
+    <div class="set"><span>Chế độ thử nghiệm<br><small class="muted">(chỉ để kiểm tra app: hiện nút nghe lại bất kỳ lúc nào khi đang thi, và điền sẵn bài ở Ký âm. Tắt khi đưa cho người học.)</small></span><input type="checkbox" id="sTest"></div>
     <div class="set"><span>Giả lập xướng âm<br><small class="muted">(thử app khi không có micro: app tự "hát" thay bạn)</small></span><select id="sSim"><option value="0">Tắt</option><option value="0.95">Hát tốt</option><option value="0.75">Hát trung bình</option><option value="0.4">Hát kém</option></select></div>
   </div>
   <div class="card">
@@ -215,9 +234,9 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
     <div class="live hidden" id="pLive"><span class="pill"><i></i><span id="pLiveTxt">Đang thu</span></span><small class="muted" id="pLiveMsg"></small><small class="muted">Kết quả và màu nốt hiện sau khi xướng xong hoặc bấm Dừng.</small></div>
     <div class="alert" id="pAlert"></div>
   </div>
-  <div class="dock" id="pDock"><div class="rbar hidden" id="pRes"></div><div class="keyq hidden" id="pKeyQ"></div><div class="r2"><button id="pCue">▶ Nốt mồi</button><button id="pRef" disabled>🔒 Mẫu</button><button id="pReplay" class="hidden">▶ Nghe lại</button><span id="pMain" style="display:contents"></span><button id="pStar" class="star hidden" aria-label="Đánh dấu câu cần hát lại">☆</button></div></div>
+  <div class="dock" id="pDock"><div class="rbar hidden" id="pRes"></div><div class="keyq hidden" id="pKeyQ"></div><div class="r1 hidden" id="pNamesRow" style="margin-bottom:6px"><label class="chk" style="font-size:13.5px;gap:6px"><input type="checkbox" id="pNames" style="width:20px;height:20px"> Hiện tên nốt (để dò theo khi nghe Mẫu)</label></div><div class="trow hidden" id="pTest"><small>Thử</small><button id="pTRef">▶ Nghe mẫu</button><button id="pTPlay">▶ Nghe lại giọng hát</button></div><div class="r2"><button id="pCue">▶ Nốt mồi</button><button id="pRef" disabled>🔒 Mẫu</button><button id="pReplay" class="hidden">▶ Nghe lại</button><span id="pMain" style="display:contents"></span><button id="pStar" class="star hidden" aria-label="Đánh dấu câu cần hát lại">☆</button></div></div>
   <div class="card hidden" id="pSum"></div>
-  <div class="card hidden" id="pEmpty"><h3 id="pEmptyT">Chưa có câu nào để kiểm tra</h3><p class="muted" id="pEmptyP">Kiểm tra chỉ dùng các câu bạn đã học ở tab Luyện tập. Hãy xướng ít nhất một câu ở Luyện tập trước.</p><div class="row"><button class="pri" id="moreNew">🔀 Trộn bài mới</button><button id="toFree">Sang Luyện tập</button></div></div>
+  <div class="card hidden" id="pEmpty"><h3 id="pEmptyT">Chưa có câu nào để kiểm tra</h3><p class="muted" id="pEmptyP">Kiểm tra chỉ dùng các câu bạn đã học ở phần Luyện tập. Hãy xướng ít nhất một câu ở Luyện tập trước.</p><div class="row"><button class="pri" id="moreNew">🔀 Trộn bài mới</button><button id="toFree">Sang Luyện tập</button></div></div>
 </div>
 
 <!-- ============ LUYỆN TẬP (tự chọn câu) ============ -->
@@ -244,7 +263,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
     <div class="muted small" id="fMeta"></div>
     <div class="staff" id="fStaff"></div>
     <div class="muted small" id="fCueTxt" style="margin-top:4px"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><button class="link" id="fNames" style="min-height:40px">☐ Hiện tên nốt</button><span class="muted small">Bấm vào nốt để nghe nốt đó</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><span class="muted small">Bấm vào nốt để nghe nốt đó</span></div>
     <div class="live hidden" id="fLive">
       <div style="display:flex;justify-content:space-between"><span class="pill"><i></i><span id="fLiveT">Đang hát</span></span><span class="muted" id="fIdx"></span></div>
       <div style="display:flex;gap:22px;align-items:end;margin-top:4px"><div><small class="muted">Đang hát</small><div class="big" id="fNow">–</div></div><div><small class="muted">Cần hát</small><div class="big g" id="fWant">–</div></div></div>
@@ -254,17 +273,20 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
   </div>
   <div class="dock" id="fDock">
     <div class="rbar hidden" id="fRes"></div>
-    <div class="r1"><b id="fBpm" style="white-space:nowrap">♩ –</b><input type="range" id="fSpd" min="40" max="150" step="5" aria-label="Tốc độ"><button class="link hidden" id="fBookT" style="min-height:0;padding:0;font-size:13px">gốc</button><label class="chk" style="font-size:13.5px;gap:6px"><input type="checkbox" id="fMet" style="width:20px;height:20px"> Metronome</label></div>
+    <div class="r1"><b id="fBpm" style="white-space:nowrap">♩ –</b><input type="range" id="fSpd" min="40" max="150" step="5" aria-label="Tốc độ"><button class="link hidden" id="fBookT" style="min-height:0;padding:0;font-size:13px">gốc</button><label class="chk" style="font-size:13.5px;gap:6px"><input type="checkbox" id="fMet" style="width:20px;height:20px"> Metronome</label><label class="chk" style="font-size:13.5px;gap:6px;white-space:nowrap"><input type="checkbox" id="fNames" style="width:20px;height:20px"> Tên nốt</label></div>
     <div class="r2"><button id="fCue">▶ Nốt mồi</button><button id="fRef">▶ Nghe mẫu</button><button id="fReplay" class="hidden">▶ Nghe lại</button><button class="rec" id="fSing">● Xướng âm</button><button id="fStar" class="star" aria-label="Đánh dấu câu cần hát lại">☆</button></div>
   </div>
 </div>
+
+<!-- ============ KÝ ÂM (kyam.js) ============ -->
+<div class="scr" id="sc-ky"><div id="kyMain"></div><div class="dock" id="kyDock"></div></div>
 
 </main>
 
 <nav class="tabs" role="tablist">
   <button role="tab" data-t="home"><i>⚙</i>Cài đặt</button>
-  <button role="tab" data-t="free"><i>♪</i>Luyện tập</button>
-  <button role="tab" data-t="prac"><i>✓</i>Kiểm tra</button>
+  <button role="tab" data-t="sing"><i>♪</i>Xướng âm</button>
+  <button role="tab" data-t="ky"><i>✎</i>Ký âm</button>
 </nav>
 
 <div id="modal" role="dialog" aria-modal="true"><div class="box"><h3 id="mTitle"></h3><p id="mBody"></p><button class="pri" id="mYes"></button><button id="mNo"></button></div></div>
@@ -706,11 +728,16 @@ function tempoOf(ex) { const t = TEMPO.find(([re]) => re.test(ex.tempo || '')); 
 
 /* ---------- state ---------- */
 const SKEY = 'kxa.v2';
-let S = { p: {}, star: {}, weak: [], days: [], goal: null, plan: null, tested: false, start: null, set: { voice: -12, count: true, rel: false, min: 2, sim: 0, gen: 2 }, free: { n: null, key: '', names: false, spd: 100, met: true }, run: null, test: null };
+let S = { p: {}, star: {}, weak: [], days: [], goal: null, plan: null, tested: false, start: null, set: { voice: 0, count: true, rel: false, min: 2, sim: 0, gen: 2 }, free: { n: null, key: '', names: false, spd: 100, met: true }, run: null, test: null };
 try { const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (o) S = { ...S, ...o, set: { ...S.set, ...(o.set || {}) }, free: { ...S.free, ...(o.free || {}) } }; } catch (e) {}
 S.weak = (S.weak || []).filter(w => w.kind === 'cau'); if (S.run && S.run.items) S.run.items = S.run.items.filter(i => i.kind !== 'int');
 // 22/12: Kiểm tra now defaults to the câu studied in Luyện tập; reset the old saved choice once
 if (!S.set.tk2) { S.set.tKind = 'learned'; S.set.tk2 = 1; if (S.run && !S.run.i) S.run = null; }
+// 22/12: the default voice is now nữ / trẻ em; replace the old saved default once, later choices are kept
+if (!S.set.vo2) { S.set.voice = 0; S.set.vo2 = 1; }
+// test mode (Cài đặt → Chế độ thử nghiệm): replay buttons at any time and a ready-made answer in Ký âm. On by default inside Claude only, so GitHub visitors never see it
+const TEST = () => S.set.test ?? (!!window.claude || window.self !== window.top);
+S.free.names = false; // note names start hidden each time the app opens
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 const P = n => (S.p[n] ||= { days: {}, tries: 0, best: null, mastered: false });
 const Q = n => S.p[n] || { days: {}, tries: 0, best: null, mastered: false };
@@ -955,7 +982,7 @@ function playCue(key, ref, dest) {
 // Nốt mồi / Mẫu: the same button stops the sound; starting any sound stops the one playing; tab change stops everything
 let snd = null;
 function sndStop() { if (!snd) return; const x = snd; snd = null; clearTimeout(x.timer); (x.timers || []).forEach(clearTimeout); if (x.onEnd) x.onEnd(); try { x.bus.disconnect(); } catch (e) {} x.btn.textContent = x.label; x.btn.classList.remove('on'); }
-function stopAllSound() { sndStop(); replayStop(); if (typeof playStop === 'function') playStop(); }
+function stopAllSound() { KY.stop(); sndStop(); replayStop(); if (typeof playStop === 'function') playStop(); }
 function sndToggle(btn, play) {
   const same = snd && snd.btn === btn; stopAllSound(); if (same) return;
   const ctx = ac(), bus = ctx.createGain(); bus.connect(ctx.destination);
@@ -1081,18 +1108,23 @@ function ask(title, body, yes, onYes, no = 'Để sau', onNo = () => {}) {
 /* ---------- tabs ---------- */
 let tab = 'home';
 function show(t) {
+  if (tab === 'ky' && t !== 'ky' && KY.listening()) { ask('Rời bài thi ký âm?', 'Bài đang nghe sẽ bị huỷ và không được chấm.', 'Huỷ bài thi', () => { KY.reset(); show(t); }, 'Thi tiếp'); return; }
   stopAllSound();
   if (tab === 'prac' && t !== 'prac') pauseRun();
   if (tab === 'free' && t !== 'free') { freeStop(); playStop(); }
   tab = t; document.body.classList.toggle('docked', t !== 'home');
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
+  const sing = t === 'free' || t === 'prac'; if (sing) { S.set.mode = t; save(); }
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t || (sing && b.dataset.t === 'sing')));
+  $('modeSeg').classList.toggle('hidden', !sing); $('hSub').classList.toggle('hidden', sing);
+  $('modeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === t));
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'sc-' + t));
-  const H = { home: ['Cài đặt', 'Tiến độ, bài tập, chuyển máy'], prac: [S.test ? 'Kiểm tra trình độ' : 'Kiểm tra', 'Có chấm điểm theo trình độ'], free: ['Luyện tập', 'Tự chọn câu, chỉnh tốc độ'] }[t];
+  const H = { home: ['Cài đặt', 'Tiến độ, bài tập, chuyển máy'], prac: ['Xướng âm', ''], free: ['Xướng âm', ''], ky: ['Ký âm', 'Kiểm tra nghe chép nhạc'] }[t];
   $('hTitle').textContent = H[0]; $('hSub').textContent = H[1];
-  ({ home: renderHome, prac: enterPrac, free: renderFree })[t]();
+  ({ home: renderHome, prac: enterPrac, free: renderFree, ky: KY.enter })[t]();
   renderSim(); renderTimer(); window.scrollTo(0, 0);
 }
-document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t); };
+document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t === 'sing' ? (S.set.mode === 'prac' ? 'prac' : 'free') : b.dataset.t); };
+$('modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== tab) show(b.dataset.m); };
 
 /* ---------- book import ---------- */
 document.querySelectorAll('.bookFile').forEach(inp => inp.onchange = async e => {
@@ -1251,6 +1283,7 @@ function newIT() { IT = { phase: 'idle', att: 0, rec: null, res: null, deadline:
 function resumeRun() { if (IT && IT.pausedAt && IT.deadline) { IT.deadline += Date.now() - IT.pausedAt; IT.pausedAt = null; } }
 function pauseRun() { if (pRun) { pStop(); if (IT && IT.phase === 'sing') IT.phase = IT.pend ? 'sung' : 'ready'; } if (IT && IT.deadline && !IT.pausedAt && IT.phase !== 'graded' && IT.phase !== 'idle') IT.pausedAt = Date.now(); }
 function renderTimer() {
+  if (tab === 'ky') { KY.timer(); return; }
   const el = $('timer');
   const on = tab === 'prac' && IT && IT.deadline && IT.phase !== 'graded' && IT.phase !== 'idle' && !(curItem() || {}).kind?.startsWith('int');
   // in Kiểm tra the clock keeps its place in the header (only hidden) so the page does not jump when it appears
@@ -1273,9 +1306,11 @@ function resBar(el, sum, det) {
   const b = el.querySelector('.rs'), d = el.querySelector('.rd');
   b.onclick = () => { const h = d.classList.toggle('hidden'); b.querySelector('.tg').textContent = h ? 'Chi tiết ▾' : 'Thu gọn ▴'; };
 }
-['pDock', 'fDock'].forEach(id => new ResizeObserver(() => { const d = document.querySelector('.scr.on .dock'); document.body.style.setProperty('--dockh', (d && d.offsetHeight || 136) + 'px'); }).observe($(id)));
+['pDock', 'fDock', 'kyDock'].forEach(id => new ResizeObserver(() => { const d = document.querySelector('.scr.on .dock'); document.body.style.setProperty('--dockh', (d && d.offsetHeight || 136) + 'px'); }).observe($(id)));
 let pTok = 0;
-function pStop() { pTok++; if (pRun) micStop(); pRun = null; }
+let simTk = null; // the simulator's take, handed over when its short "recording" ends
+const takeStop = () => { const r = simTk; simTk = null; return r || micStop(); };
+function pStop() { pTok++; simTk = null; if (pRun) micStop(); pRun = null; }
 function renderPrac() {
   if (snd && !curItem()) sndStop();
   if (rp && rp.btn.id === 'pReplay' && !(IT && IT.phase === 'graded')) replayStop();
@@ -1303,15 +1338,17 @@ function renderPrac() {
   $('pCue').disabled = !keyOpen || ph === 'sing'; const sm = innerWidth < 420; $('pCue').textContent = (keyOpen ? '▶ ' : '🔒 ') + (sm ? 'Mồi' : 'Nốt mồi');
   const reveal = done;
   $('pStaff').classList.toggle('veil', ph === 'idle');
-  pEls = drawStaff($('pStaff'), Engine.measures(toks, info.time), { vf: Engine.keyById(info.key).vf, time: info.time, clef: info.clef, names: false, scale: SC(),
+  pEls = drawStaff($('pStaff'), Engine.measures(toks, info.time), { vf: Engine.keyById(info.key).vf, time: info.time, clef: info.clef, names: done && !!S.set.pNames, scale: SC(),
     tip: i => done && IT.why[i] ? { c: IT.why[i].c, t: IT.why[i].why || 'Đọc đúng ✓' } : null, onTap: reveal ? (i, t) => tapNote(pEls, i, t, toks) : null });
   if (done) IT.marks.forEach((c, i) => c && mark(pEls, i, c));
+  $('pNamesRow').classList.toggle('hidden', !reveal); $('pNames').checked = !!S.set.pNames;
   $('pRef').disabled = !reveal; $('pRef').textContent = '▶ Mẫu'; $('pRef').classList.toggle('hidden', !reveal); sndKeep($('pRef')); sndKeep($('pCue'));
+  $('pTest').classList.toggle('hidden', !TEST() || done || ph === 'idle' || ph === 'sing'); $('pTPlay').classList.toggle('hidden', !IT.pend);
   const A = [];
   if (ph === 'idle') A.push(`<div class="muted small">Bấm vào khung bản nhạc để mở bài, đồng hồ ${S.set.min} phút bắt đầu chạy. Các bước: 1 xem bản nhạc → 2 nói tông → 3 nghe nốt mồi → 4 xướng âm.</div>`);
   // the tông question sits in the sticky dock, so on a phone the staff and the choices are on one screen
   if (ph === 'key') { IT.keyOpts ||= keyOptions(info.key); $('pKeyQ').innerHTML = `<b>Bài này ở tông gì?</b> <span class="muted small">Trả lời xong mới nghe được nốt mồi.</span><div class="ks">${IT.keyOpts.map(k => `<button data-key="${k}">${esc(Engine.keyById(k).label.split(' (')[0])}</button>`).join('')}</div>`; }
-  else if (keyOpen && ph !== 'graded') $('pKeyQ').innerHTML = `<span class="small"><b class="${IT.keyOK ? 'g' : 'r'}">Tông: ${IT.keyOK ? 'đúng ✓' : 'sai ✗'}</b> ${IT.keyOK ? '' : 'đáp án '}${esc(Engine.keyById(info.key).label.split(' (')[0])} · giải thích ở dưới bản nhạc</span>`;
+  else if (keyOpen && ph !== 'graded') $('pKeyQ').innerHTML = `<span class="small"><b class="${IT.keyOK ? 'g' : 'r'}">Tông: ${IT.keyOK ? 'đúng ✓' : 'sai ✗'}</b> ${IT.keyOK ? '' : 'đáp án '}${esc(Engine.keyById(info.key).label.split(' (')[0])} · ${ph === 'sing' ? `<b>đang xướng lần ${(IT.tries || 0) + 1}</b>` : ph === 'sung' ? `<b>đã xướng lần ${IT.tries}</b>` : 'giải thích ở dưới bản nhạc'}</span>`;
   $('pKeyQ').classList.toggle('hidden', !(ph === 'key' || (keyOpen && ph !== 'graded')));
   if (keyOpen && ph !== 'idle' && ph !== 'key') A.unshift(keyFeedback(info.key, toks));
   if (ph === 'ready') A.push(`<button class="rec w" id="aRec">● Xướng âm</button>`, `<div class="muted small">Hát theo nhịp của bạn, không cần đếm vào; hát xong bấm Dừng. Còn giờ thì xướng lại bao nhiêu lần cũng được; thấy ổn thì bấm Chấm điểm. Hết giờ app tự chấm lần xướng cuối.</div>`);
@@ -1327,7 +1364,7 @@ function renderPrac() {
   $('pStar').classList.toggle('hidden', !(book && done)); $('pStar').textContent = st ? '★' : '☆'; $('pStar').classList.toggle('on', st);
   $('pReplay').classList.toggle('hidden', !(done && IT.rec));
   $('pMain').innerHTML = ''; const mb = $('pActs').querySelector(':scope > button.w'); if (mb) { if (SHORT[mb.id]) mb.textContent = SHORT[mb.id]; mb.classList.remove('w'); $('pMain').appendChild(mb); }
-  const rb = $('aRedo'); if (rb) $('pMain').prepend(rb); // Xướng lại sits in the dock next to Chấm điểm
+  const rb = $('aRedo'); if (rb) $('pMain').appendChild(rb); // Xướng lại sits in the dock, to the right of Chấm điểm
   const sk = $('aSkip'); if (sk) $('pMain').appendChild(sk); // skip a bài the singer does not want to do (not scored)
   $('pLive').classList.toggle('hidden', ph !== 'sing');
   bindActs(it, info, toks);
@@ -1351,7 +1388,9 @@ async function pSing(it, info, toks) {
   stopAllSound();
   $('pAlert').style.display = 'none';
   if (S.set.sim) { // simulator: a take at a slightly different tempo, to show that speed does not matter
-    const tk = simRecord(toks, info.bpm * (0.8 + Math.random() * 0.4)); IT.tries = (IT.tries || 0) + 1; return pTake(it, toks, tk);
+    const tk = simRecord(toks, info.bpm * (0.8 + Math.random() * 0.4)); const my = ++pTok;
+    simTk = tk; pRun = 'rec'; IT.phase = 'sing'; renderPrac(); $('pLiveTxt').textContent = 'Đang thu (giả lập)'; $('pLiveMsg').textContent = 'App tự hát thử trong 2 giây.';
+    setTimeout(() => { if (my === pTok && pRun === 'rec') pFinish(it, toks); }, 2000); return; // without a visible recording, Xướng lại looks dead
   }
   const my = ++pTok;
   try {
@@ -1378,7 +1417,7 @@ function offJudge(n) {
 // stop recording and keep the take (not scored yet: the singer may sing again while time remains, then presses Chấm điểm)
 function pFinish(it, toks) {
   if (pRun !== 'rec') return;
-  const r = micStop(); pRun = null; IT.tries = (IT.tries || 0) + 1;
+  const r = takeStop(); pRun = null; IT.tries = (IT.tries || 0) + 1;
   if (!r || r.x.length < r.sr * 0.5) { IT.phase = IT.pend ? 'sung' : 'ready'; showAlert('pAlert', 'Bản thu quá ngắn', ' Hãy hát hết câu rồi mới bấm Dừng.'); renderPrac(); return; }
   pTake(it, toks, r);
 }
@@ -1403,7 +1442,7 @@ function pTake(it, toks, r) {
   renderPrac();
 }
 function pGrade(it, toks) {
-  const p = IT.pend; if (!p) return;
+  const p = IT.pend; if (!p) return; stopAllSound();
   IT.res = p.res; IT.rec = p.rec; IT.marks = p.marks; IT.why = p.why; IT.pend = null; IT.att = 1; IT.phase = 'graded';
   applyResult(it, toks, { ...p.res, total: p.res.eff }); save(); renderPrac(); renderPSel(); showStaff();
 }
@@ -1420,8 +1459,10 @@ $('pStar').onclick = () => { const it = curItem(); if (!it || it.kind !== 'cau')
 $('pReplay').onclick = () => replayToggle($('pReplay'), IT && IT.rec);
 $('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); sndToggle($('pCue'), bus => playCue(info.key, itemToks(it), bus)); };
 // Mẫu in Kiểm tra: notes turn blue as they sound (like Luyện tập), then the result colours come back
-$('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it);
-  sndToggle($('pRef'), (bus, x) => {
+$('pNames').onchange = e => { stopAllSound(); S.set.pNames = e.target.checked; save(); renderPrac(); };
+$('pTPlay').onclick = () => { if (IT && IT.pend) replayToggle($('pTPlay'), IT.pend.rec); };
+$('pRef').onclick = $('pTRef').onclick = e => { const it = curItem(), btn = e.currentTarget; if (!it) return; const toks = itemToks(it), info = itemInfo(it);
+  sndToggle(btn, (bus, x) => {
     const ctx = ac(), beat = 60 / info.bpm, sh = regShift(toks), t0 = ctx.currentTime + 0.08; let t = t0, k = 0;
     const back = () => pEls.forEach((_, i) => mark(pEls, i, IT && IT.phase === 'graded' ? IT.marks[i] || null : null));
     toks.forEach(n => {
@@ -1474,7 +1515,7 @@ function nextItem() { stopAllSound(); $('pAlert').style.display = 'none'; const 
 function onTimeout() {
   const it = curItem(); if (!it || !IT) return; const toks = itemToks(it);
   // time is up: score the last attempt (stopping the one being sung)
-  if (pRun === 'rec') { const r = micStop(); pRun = null; pTok++; if (r && r.x.length > r.sr * 0.5) pTake(it, toks, r); }
+  if (pRun === 'rec') { const r = takeStop(); pRun = null; pTok++; if (r && r.x.length > r.sr * 0.5) pTake(it, toks, r); }
   else if (pRun) pStop(); // the mic was still opening: cancel it
   if (IT.pend) return pGrade(it, toks);
   IT.marks = []; IT.why = []; IT.res = { total: 0, ok: 0, mid: 0, bad: 0, n: 0, of: 0, part: false }; IT.att = MAX_ATT; IT.phase = 'graded';
@@ -1542,7 +1583,7 @@ function renderFree() {
   $('fTitle').textContent = `Câu ${ex.n}`; dockFree(); $('fOnlyStar').checked = !!S.free.onlyStar; $('fCueTxt').textContent = cueTxt(key, fToks());
   $('fStat').textContent = statTxt(ex.n);
   $('fMeta').textContent = `${Engine.keyById(key).label} · nhịp ${ex.time} · ${tp.vn} · ${ex.src}`;
-  $('fNames').textContent = (S.free.names ? '☑' : '☐') + ' Hiện tên nốt';
+  $('fNames').checked = !!S.free.names;
   $('fSpd').value = fSpd(); $('fMet').checked = fMet();
   $('fBpm').textContent = `${fBpm(ex)}/ph · ${fSpd()}%`;
   $('fBookT').classList.toggle('hidden', fSpd() === 100);
@@ -1601,10 +1642,10 @@ function playFree() {
   timers.push(setTimeout(playStop, (t0 + P.len * beat - ctx.currentTime) * 1000 + 300));
   fPlay = { bus, timers }; $('fRef').textContent = '■ Dừng nghe';
 }
-$('fPick').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; freeReset(); S.free.n = +b.dataset.n; save(); fClose(); renderFree(); $('fCard').scrollIntoView({ behavior: 'smooth' }); };
-$('fJump').onchange = e => { const n = +e.target.value; if (byN(n)) { freeReset(); S.free.n = n; save(); fClose(); renderFree(); $('fCard').scrollIntoView({ behavior: 'smooth' }); } else if (n) ask('Chưa có câu này', `Câu ${n} chưa được nạp. Hiện có câu ${BOOK[0].n}–${BOOK[BOOK.length - 1].n}.`, 'OK', () => {}, ''); e.target.value = ''; };
+$('fPick').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; freeReset(); S.free.names = false; S.free.n = +b.dataset.n; save(); fClose(); renderFree(); $('fCard').scrollIntoView({ behavior: 'smooth' }); };
+$('fJump').onchange = e => { const n = +e.target.value; if (byN(n)) { freeReset(); S.free.names = false; S.free.n = n; save(); fClose(); renderFree(); $('fCard').scrollIntoView({ behavior: 'smooth' }); } else if (n) ask('Chưa có câu này', `Câu ${n} chưa được nạp. Hiện có câu ${BOOK[0].n}–${BOOK[BOOK.length - 1].n}.`, 'OK', () => {}, ''); e.target.value = ''; };
 $('fKey').onchange = e => { freeReset(); S.free.key = e.target.value; save(); fClose(); renderFree(); };
-$('fNames').onclick = () => { S.free.names = !S.free.names; save(); $('fNames').textContent = (S.free.names ? '☑' : '☐') + ' Hiện tên nốt'; drawFree(); };
+$('fNames').onchange = e => { playStop(); S.free.names = e.target.checked; save(); drawFree(); };
 $('fSpd').oninput = e => { S.free.spd = +e.target.value; const ex = fEx(); $('fBpm').textContent = `${fBpm(ex)}/ph · ${fSpd()}%`; $('fBookT').classList.toggle('hidden', fSpd() === 100); };
 $('fSpd').onchange = () => { playStop(); save(); };
 $('fBookT').onclick = () => { S.free.spd = 100; save(); playStop(); renderFree(); };
@@ -1623,7 +1664,7 @@ function dockFree() {
   $('fStar').textContent = st ? '★' : '☆'; $('fStar').classList.toggle('on', st); $('fStar').title = st ? 'Bỏ đánh dấu' : 'Đánh dấu câu cần hát lại';
   $('fReplay').classList.toggle('hidden', !fRec);
   if (!fRun) $('fSing').textContent = fRec ? '↻ Xướng lại' : '● Xướng âm';
-  const busy = !!fRun; ['fCue', 'fRef', 'fReplay', 'fSpd', 'fMet', 'fBookT'].forEach(id => $(id).disabled = busy); // nothing plays into the mic, and the speed cannot change mid-take
+  const busy = !!fRun; ['fCue', 'fRef', 'fReplay', 'fSpd', 'fMet', 'fBookT', 'fNames'].forEach(id => $(id).disabled = busy); // nothing plays into the mic, and the speed cannot change mid-take
   const sm = innerWidth < 420; $('fCue').textContent = sm ? '▶ Mồi' : '▶ Nốt mồi'; sndKeep($('fCue')); if (!fPlay) $('fRef').textContent = sm ? '▶ Mẫu' : '▶ Nghe mẫu';
 }
 $('fReplay').onclick = () => replayToggle($('fReplay'), fRec);
@@ -1693,6 +1734,8 @@ function liveFrame(R, d) {
       let dp = Engine.hzToMidi(pt.f0) - pv.midi; dp -= 12 * Math.round(dp / 12);
       if (Math.abs(dp) <= 0.6) { if (!pv.done) pv.smp.push(dp); return; }
     }
+    // as before: while the previous note's grace time runs, a sound that is not yet this note (sliding in, breath, silence) is simply not counted; at most a third of the note, or a very short note could never be wrong
+    if (pv && b < Math.min(pv.e + grace, n.s + (n.e - n.s) / 3) && pv.e >= n.s - 0.01 && (diff == null || Math.abs(diff) > 0.6)) return;
     if (b < n.s + att) { (n.att ||= []).push(diff); return; } // onset samples only count if nothing else was heard
     if (b < n.e) n.smp.push(diff); else if (diff != null && Math.abs(diff) <= 0.6) n.smp.push(diff);
     if (pt.f0 > 0 && pt.rms > 0.006) { const m = Math.round(Engine.hzToMidi(pt.f0)); uiSet(R, 'Now', CHROM[(m % 12 + 12) % 12], diff == null ? null : 'big ' + (Math.abs(diff) <= 0.5 ? 'g' : Math.abs(diff) <= 1 ? 'o' : 'r')); if (diff != null && cfg.ui.Cents) $(cfg.ui.Cents).style.left = `calc(${Math.max(2, Math.min(98, 50 + diff * 50))}% - 2px)`; }
@@ -1764,21 +1807,22 @@ function freeFinish(ex, all, upto) {
 /* =================== CÀI ĐẶT =================== */
 function renderSettings() {
   ['sVoice', 'sMin'].forEach(id => $(id).value = String(S.set[id === 'sVoice' ? 'voice' : 'min']));
-  $('sRel').checked = S.set.rel; $('sSim').value = String(S.set.sim || 0);
+  $('sRel').checked = S.set.rel; $('sTest').checked = TEST(); $('sSim').value = String(S.set.sim || 0);
   $('bookInfo').textContent = BOOK.length ? `Đã nạp ${BOOK.length} câu: câu ${BOOK[0].n}–${BOOK[BOOK.length - 1].n}.` : 'Chưa nạp bài nào.';
 }
 
 $('sVoice').onchange = e => { S.set.voice = +e.target.value; save(); };
 $('sMin').onchange = e => { S.set.min = +e.target.value; save(); };
+$('sTest').onchange = e => { S.set.test = e.target.checked; save(); };
 $('sRel').onchange = e => { S.set.rel = e.target.checked; save(); };
 $('sSim').onchange = e => setSim(+e.target.value);
 /* ---------- mã tiến độ: chuyển tiến độ giữa các máy ---------- */
-const SYNC_KEYS = ['p', 'star', 'weak', 'days', 'genK', 'set', 'free', 'pick'];
+const SYNC_KEYS = ['p', 'star', 'weak', 'days', 'genK', 'set', 'free', 'pick', 'ky'];
 const b64 = u => { let s = ''; u.forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 async function pipe(bytes, Stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate'))).arrayBuffer()); }
 async function makeCode() {
-  const o = {}; SYNC_KEYS.forEach(k => o[k] = S[k]); if (o.set) { o.set = { ...o.set }; delete o.set.sim; } /* the simulator is a setting of this device only */ o.at = new Date().toISOString().slice(0, 16);
+  const o = {}; SYNC_KEYS.forEach(k => o[k] = S[k]); if (o.set) { o.set = { ...o.set }; delete o.set.sim; delete o.set.test; } /* the simulator is a setting of this device only */ o.at = new Date().toISOString().slice(0, 16);
   const raw = new TextEncoder().encode(JSON.stringify(o));
   if (window.CompressionStream) return 'KXA1.' + b64(await pipe(raw, CompressionStream));
   return 'KXA0.' + b64(raw);
@@ -1800,11 +1844,325 @@ $('syncApply').onclick = async () => {
 };
 $('resetBtn').onclick = () => ask('Xoá toàn bộ tiến độ?', 'Điểm, trình độ, chỗ yếu và mục tiêu trên máy này sẽ bị xoá. Bài tập đã nạp vẫn giữ.', 'Xoá', () => { localStorage.removeItem(SKEY); location.reload(); });
 
+/* =================== KÝ ÂM (nghe chép nhạc, chỉ có kiểm tra) =================== */
+// Flow: idle → listen (note La, 3 passes, 20 s pauses; the learner writes on paper) → write (90 s: copy the paper onto the staff, silent) → done
+// No network and no Claude: works the same on GitHub Pages. The photo version is kept in kyam.bak-1222-chup-anh.js
+// Shares $, esc, S, save, ask, ac, click, stopAllSound and tab with the rest of the app.
+const KY = (() => {
+  const BPM = 90, GAP = 20, WRITE = 90, BARS = 8, KKEY = 'kxa.kyrun';
+  const VN = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Fa', G: 'Son', A: 'La', B: 'Si' }, KN = { C: 'Đô trưởng', Am: 'La thứ' };
+  const KINDS = { C: 'Đô trưởng', Ah: 'La thứ hoà âm', Am: 'La thứ giai điệu' };
+  const DUR = [[4, 'w', 0, 'tròn'], [3, 'h', 1, 'trắng chấm'], [2, 'h', 0, 'trắng'], [1.5, 'q', 1, 'đen chấm'], [1, 'q', 0, 'đen'], [.75, '8', 1, 'móc đơn chấm'], [.5, '8', 0, 'móc đơn'], [.25, '16', 0, 'móc kép']];
+  const dur = d => DUR.find(x => Math.abs(x[0] - d) < 1e-6), cap = t => +t.split('/')[0] * 4 / +t.split('/')[1];
+  const midi = p => { const m = /^([A-G])([#b]?)(\d)$/.exec(p); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
+  const vn = n => n.p === 'R' ? 'lặng' : VN[n.p[0]].toLowerCase() + (n.p.includes('#') ? ' thăng' : n.p.includes('b') ? ' giáng' : '');
+  const say1 = n => vn(n) + ' ' + dur(n.d)[3], clone = o => JSON.parse(JSON.stringify(o));
+  const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+  /* ---------- making a piece: 8 bars, own melodies, nothing from the book ---------- */
+  const SC = 'CDEFGAB', pick = a => a[Math.floor(Math.random() * a.length)];
+  const RHY = { '2/4': [[1, 1], [1, 1], [1, .5, .5], [.5, .5, 1], [1.5, .5], [2]], '3/4': [[1, 1, 1], [1, 1, 1], [2, 1], [1, .5, .5, 1], [1.5, .5, 1], [1, 1, .5, .5]], '4/4': [[1, 1, 1, 1], [1, 1, 2], [2, 1, 1], [1.5, .5, 1, 1], [1, .5, .5, 1, 1], [1.5, .5, 2], [1, 1, .5, .5, 1]] };
+  const CAD = { '2/4': [[2], [1, 1]], '3/4': [[3], [2, 1]], '4/4': [[2, 2], [3, 1]] };
+  // chords as scale steps above the tonic; a phrase of four bars ending on the dominant, then four ending on the tonic
+  const PLAN = [[0, 4, 0, 4, 0, 3, 4, 0], [0, 3, 0, 4, 0, 3, 4, 0], [0, 0, 3, 4, 5, 3, 4, 0], [0, 5, 3, 4, 0, 0, 4, 0], [0, 4, 5, 4, 3, 0, 4, 0]];
+  // s = steps counted from C0 (7 per octave); the range is C4–E5
+  function tryPiece(kind, time) {
+    const ton = kind === 'C' ? 0 : 5, c = cap(time), plan = pick(PLAN), ns = []; let prev = null, back = 0;
+    for (let b = 0; b < BARS; b++) {
+      const end = b === BARS - 1, half = b === 3, r = end ? [c] : half ? pick(CAD[time]) : pick(RHY[time]); let q = 0;
+      for (const d of r) {
+        const strong = q === 0 || (c === 4 && q === 2), inCh = s => [0, 2, 4].includes((((s - ton - plan[b]) % 7) + 7) % 7); let opts = [];
+        for (let s = 28; s <= 37; s++) {
+          if (end && (s - ton) % 7) continue;
+          if (!ns.length) { if (inCh(s) && s >= 30 && s <= 35) opts.push(s); continue; }
+          const j = Math.abs(s - prev), leap = j > 2; if (j > 4 || (strong && !end && !inCh(s)) || (leap && (!inCh(s) || !inCh(prev))) || (end && j > 1)) continue;
+          if (back && (Math.sign(s - prev) !== back || j > 1)) continue; // after a leap, step back the other way
+          for (let k = [1, 8, 3, 1, 1][j]; k--;) opts.push(s);
+        }
+        if (!opts.length) return null;
+        const s = pick(opts); back = prev != null && Math.abs(s - prev) > 2 ? -Math.sign(s - prev) : 0; prev = s; ns.push({ s, d, b }); q += d;
+      }
+    }
+    const L = ns.map(n => n.s % 7), up = i => { let j = i; while (j < L.length && (L[j] === 3 || L[j] === 4)) j++; return j < L.length && L[j] === 5 && ns[j].s > ns[i].s; };
+    const nm = ns.map((n, i) => { const l = L[i]; let a = ''; if (kind === 'Ah' && l === 4) a = '#'; if (kind === 'Am' && (l === 3 || l === 4) && up(i)) a = '#'; return SC[l] + a + Math.floor(n.s / 7); });
+    // what each kind must show, and what is awkward to sing or hear
+    const has = (...w) => nm.some((_, i) => w.every((x, k) => nm[i + k] && nm[i + k].slice(0, -1) === x)), cnt = x => nm.filter(p => p.slice(0, -1) === x).length;
+    if (kind === 'Ah' && (cnt('G#') < 2 || !cnt('F') || has('F', 'G#') || has('G#', 'F'))) return null;
+    if (kind === 'Am' && !((has('E', 'F#', 'G#', 'A')) && has('A', 'G', 'F', 'E'))) return null;
+    for (let i = 1; i < nm.length; i++) { const m = Math.abs(midi(nm[i]) - midi(nm[i - 1])); if (m === 6 || (nm[i][0] === nm[i - 1][0] && nm[i] !== nm[i - 1])) return null; } // no tritone, no chromatic step
+    for (let i = 2; i < nm.length; i++) if (nm[i] === nm[i - 1] && nm[i] === nm[i - 2]) return null;
+    if (kind !== 'C' && L.at(-2) === 4 && !nm.at(-2).includes('#')) return null;
+    if (Math.max(...ns.map(n => n.s)) - Math.min(...ns.map(n => n.s)) < 5 || new Set(ns.map(n => n.d)).size < 3) return null;
+    if (ns.length < 14) return null;
+    return { kind, key: kind === 'C' ? 'C' : 'Am', name: KINDS[kind], time, ans: nm.map((p, i) => ({ p, d: ns[i].d })) };
+  }
+  const SAFE = { C: 'E4:1 G4:1 A4:1 G4:1 F4:1.5 E4:.5 D4:2 E4:1 F4:.5 G4:.5 A4:1 B4:1 C5:2 G4:2 A4:1 B4:.5 A4:.5 G4:1 F4:1 E4:1.5 F4:.5 G4:2 A4:1 G4:1 F4:.5 E4:.5 D4:1 C4:4|4/4', Ah: 'E4:1 A4:1 B4:1 C5:1.5 B4:.5 A4:1 G#4:1 A4:.5 B4:.5 E4:1 A4:3 C5:1 D5:.5 C5:.5 B4:1 F4:1 A4:1 F4:1 E4:1 G#4:1 B4:1 A4:3|3/4', Am: 'A4:1 E4:1 F#4:1 G#4:1 A4:1 B4:.5 C5:.5 B4:2 A4:1 G4:1 F4:1 E4:1 E4:.5 F#4:.5 G#4:1 A4:2|2/4' };
+  function make(sel) {
+    const kind = KINDS[sel] ? sel : pick(['C', 'Ah', 'Am']), time = pick(['2/4', '3/4', '4/4']);
+    for (let k = 0; k < 40000; k++) { const x = tryPiece(kind, time); if (x) return x; }
+    const [m, t] = SAFE[kind].split('|'); return { kind, key: kind === 'C' ? 'C' : 'Am', name: KINDS[kind], time: t, ans: m.split(' ').map(q => ({ p: q.split(':')[0], d: +q.split(':')[1] })) };
+  }
+
+  /* ---------- staff ---------- */
+  // fill bars one by one; a note that crosses the bar line stays in the bar where it starts (a copied piece may be wrong)
+  const barsOf = (ns, t) => { const c = cap(t), out = [[]]; let f = 0; ns.forEach((n, i) => { if (f >= c - 1e-6) { out.push([]); f = 0; } out.at(-1).push({ ...n, i }); f += n.d; }); return out; };
+  function staff(el, ns, tm, col = [], onTap, own) { // tm null: no time signature chosen yet; own: only the bar lines the learner drew (n.bar = a line after this note)
+    const time = tm || '4/4';
+    el.textContent = ''; const gs = [];
+    if (!window.Vex) { el.textContent = 'Không tải được thư viện vẽ khuông nhạc (cần mạng).'; return gs; }
+    const V = Vex.Flow, W = Math.max(290, el.clientWidth - 10), per = W > 560 ? 4 : 2, RH = 92, bars = own ? [] : barsOf(ns, time), rows = [];
+    const nw = n => (own ? 21 : 17) + (/[#b]/.test(n.p) ? 11 : 0) + (dur(n.d) && dur(n.d)[2] ? own ? 10 : 6 : 0), need = b => 26 + b.reduce((s, n) => s + nw(n), 0);
+    bars.forEach(b => { const r = rows.at(-1); if (r && r.length < per && r.reduce((s, q) => s + need(q), 0) + need(b) <= W - 66) r.push(b); else rows.push([b]); });
+    if (own) { // no line drawn means one long bar: let it run on to the next row
+      let r = [[]], w = 26; ns.forEach((n, i) => { if (w + nw(n) > W - 66) { rows.push(r); r = [[]]; w = 26; } r.at(-1).push({ ...n, i }); w += nw(n); if (n.bar) { r.push([]); w += 26; } });
+      rows.push(r); rows.forEach((q, k) => { rows[k] = q.filter(b => b.length); if (!rows[k].length) rows[k] = [[]]; }); if (rows.length > 1 && !rows.at(-1)[0].length) rows.pop();
+    }
+    const R = new V.Renderer(el, V.Renderer.Backends.SVG); R.resize(W, rows.length * RH + 14); const cx = R.getContext();
+    let acc = {}, prev = null; // own staff: a bar without a line yet may run over several rows
+    rows.forEach((r, ri) => {
+      const head = ri ? 38 : 62, tot = r.reduce((s, b) => s + need(b), 0), use = Math.min(W - 4 - head, ri < rows.length - 1 ? 1e9 : own ? tot * 1.15 : r.length < per ? tot * 1.7 : 1e9); let x = 2;
+      r.forEach((b, bi) => {
+        const w = use * need(b) / tot + (bi ? 0 : head), st = new V.Stave(x, ri * RH - 6, w);
+        if (!bi) { st.addClef('treble'); if (!ri && tm) st.addTimeSignature(time); }
+        if (own) { st.setBegBarType(V.Barline.type.NONE); st.setEndBarType(b.length && b.at(-1).bar ? V.Barline.type.SINGLE : V.Barline.type.NONE); }
+        else if (ri === rows.length - 1 && bi === r.length - 1) st.setEndBarType(V.Barline.type.END);
+        st.setContext(cx).draw(); if (!own || (ri + bi > 0 && prev && prev.bar)) acc = {}; prev = b.at(-1);
+        const vs = b.map(n => {
+          const D = dur(n.d) || dur(1), rest = n.p === 'R', m = /^([A-G])([#b]?)(\d)$/.exec(n.p);
+          const v = new V.StaveNote({ keys: [rest ? 'b/4' : m[1].toLowerCase() + '/' + m[3]], duration: D[1] + (rest ? 'r' : ''), dots: D[2], auto_stem: true });
+          if (!rest) { const k = m[1] + m[3], was = acc[k] || ''; if (m[2] !== was || (own && m[2])) { v.addModifier(new V.Accidental(m[2] || 'n'), 0); acc[k] = m[2]; } }
+          if (D[2]) V.Dot.buildAndAttach([v], { all: true });
+          if (col[n.i]) v.setStyle({ fillStyle: col[n.i], strokeStyle: col[n.i] }); return v;
+        });
+        if (vs.length) {
+          const vo = new V.Voice({ num_beats: 4, beat_value: 4 }).setMode(V.Voice.Mode.SOFT).addTickables(vs), bm = V.Beam.generateBeams(vs.filter(v => !v.isRest()));
+          new V.Formatter().joinVoices([vo]).format([vo], Math.max(20, w - (st.getNoteStartX() - x) - 16)); vo.draw(cx, st); bm.forEach(q => q.setContext(cx).draw());
+          vs.forEach((v, k) => { const g = v.getSVGElement(); if (g) { g.classList.add('nt'); g.dataset.i = b[k].i; g.dataset.x = [x, x + w]; gs[b[k].i] = g; } });
+        }
+        x += w;
+      });
+      if (own && W - 2 - x > 6) new V.Stave(x, ri * RH - 6, W - 2 - x).setBegBarType(V.Barline.type.NONE).setEndBarType(V.Barline.type.NONE).setContext(cx).draw(); // the rest of the line, empty as on paper
+    });
+    if (onTap) gs.forEach((g, i) => { const b = g.getBBox(), h = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); for (const [k, v] of Object.entries({ x: b.x - 7, y: b.y - 12, width: b.width + 14, height: b.height + 24, class: 'hit' })) h.setAttribute(k, v); g.appendChild(h); g.style.cursor = 'pointer'; g.addEventListener('click', () => onTap(i)); });
+    return gs;
+  }
+
+  /* ---------- sound: written pitch, piano-like, first beat of the bar clearly louder ---------- */
+  let bus = null, tms = [];
+  function quiet() { tms.forEach(clearTimeout); tms = []; if (bus) { const b = bus; bus = null; try { b.gain.setTargetAtTime(0, ac().currentTime, .015); } catch (e) {} setTimeout(() => b.disconnect(), 120); } document.querySelectorAll('#sc-ky .k-play').forEach(g => g.classList.remove('k-play')); if ($('kyPlay')) $('kyPlay').textContent = '▶ Nghe lại'; }
+  function open() { stopAllSound(); const c = ac(); bus = c.createGain(); bus.gain.value = .9; bus.connect(c.destination); return c.currentTime + .15; }
+  const level = (p, c) => p < 1e-6 ? 2 : c === 4 && Math.abs(p - 2) < 1e-6 ? 1 : 0;
+  function pn(m, t, d, v, soft) {
+    const c = ac(), f = 440 * 2 ** ((m - 69) / 12), g = c.createGain(), e = t + Math.max(.18, d * .96);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(v * .32, t + Math.min(.9, d * .9) + .02); g.gain.setTargetAtTime(0, e, .05); g.connect(bus);
+    (soft ? [[1, 1], [2, .15]] : [[1, 1], [2, .42], [3, .18], [4, .08]]).forEach(([k, a]) => { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f * k; q.gain.value = a; o.connect(q).connect(g); o.start(t); o.stop(e + .4); });
+  }
+  function tune(ns, time, t, o = {}) { // returns the end time
+    const b = 60 / (o.bpm || BPM), c = cap(time); let q = 0;
+    ns.forEach((n, i) => {
+      const p = q % c, T = t + q * b; if (n.p !== 'R') { const lv = level(p, c); pn(midi(n.p), T, n.d * b, o.flat ? .27 : [.17, .28, .5][lv], !o.flat && !lv); }
+      if (o.gs && o.gs[n.i ?? i]) { const g = o.gs[n.i ?? i]; tms.push(setTimeout(() => g.classList.add('k-play'), (T - ac().currentTime) * 1000), setTimeout(() => g.classList.remove('k-play'), (T + n.d * b - ac().currentTime) * 1000 - 20)); }
+      q += n.d;
+    });
+    return t + q * b;
+  }
+  const hear = n => { if (n && n.p !== 'R') { const t = open(); pn(midi(n.p), t, 1, .38); } };
+
+  /* ---------- grading ---------- */
+  const sameP = (x, y) => x.p === y.p, /* a wrong or missing sharp is a mistake, and so is E♯ written for F */ sameD = (x, y) => Math.abs(x.d - y.d) < 1e-6;
+  // any slip makes the whole note wrong (Hannah 22/12); the tiny extra only makes the line-up prefer the closest note
+  const cost = (x, y) => { const w = !sameP(x, y) + !sameD(x, y); return w && 1 + w / 1000; };
+  // line two note lists up by edit distance: [index in a | -1, index in s | -1]
+  function pairs(a, s) {
+    const D = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: s.length + 1 }, (_, j) => i && j ? 0 : i + j)), out = [];
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= s.length; j++) D[i][j] = Math.min(D[i - 1][j - 1] + cost(a[i - 1], s[j - 1]), D[i - 1][j] + 1, D[i][j - 1] + 1);
+    let i = a.length, j = s.length;
+    while (i || j) { if (i && j && Math.abs(D[i][j] - D[i - 1][j - 1] - cost(a[i - 1], s[j - 1])) < 1e-6) out.push([--i, --j]); else if (i && Math.abs(D[i][j] - D[i - 1][j] - 1) < 1e-6) out.push([--i, -1]); else out.push([-1, --j]); }
+    return out.reverse();
+  }
+  const RED = '#c8323f', ORG = '#c46a12';
+  function mark(X, F) {
+    const c = cap(X.time), bar = []; let q = 0; X.ans.forEach(n => { bar.push(Math.floor(q / c + 1e-6) + 1); q += n.d; });
+    const g = { ca: [], cs: [], p: 0, d: 0, miss: 0, ext: 0, err: [] }; let lost = 0, tot = 0, last = 1;
+    pairs(X.ans, F.ns).forEach(([i, j]) => {
+      const x = X.ans[i], y = F.ns[j]; if (x) last = bar[i]; tot++;
+      if (!y) { g.ca[i] = RED; g.miss++; lost++; g.err.push([last, `bỏ sót ${say1(x)}`]); return; }
+      if (!x) { g.cs[j] = RED; g.ext++; lost++; g.err.push([last, `thừa ${say1(y)}`]); return; }
+      if (cost(x, y)) lost++; if (!sameD(x, y)) { g.cs[j] = ORG; g.d++; } if (!sameP(x, y)) { g.cs[j] = RED; g.p++; }
+      if (cost(x, y)) g.err.push([last, `chép ${say1(y)}, đúng là ${say1(x)}`]);
+    });
+    // bar lines: a line counts as right when it stands between the same two notes as in the answer
+    const al = pairs(X.ans, F.ns).filter(([i, j]) => i >= 0 && j >= 0), used = new Set(); let want = 0;
+    X.ans.forEach((_, i) => { if (i === X.ans.length - 1 || bar[i + 1] === bar[i]) return; want++; const lo = al.filter(z => z[0] <= i).at(-1), hi = al.find(z => z[0] > i); for (let j = lo ? lo[1] : 0; j < (hi ? hi[1] : F.ns.length); j++) if (F.ns[j].bar && !used.has(j)) { used.add(j); break; } });
+    const lines = Math.max(want, F.ns.filter((n, j) => n.bar && j < F.ns.length - 1).length); g.bar = lines - used.size; // a line in the wrong place is one mistake, not two
+    // score = right items / all items; items = every note, every bar line, the time signature, the key
+    g.time = F.time === X.time; g.key = F.key === X.key; lost += g.bar + !g.time + !g.key; tot += lines + 2; g.ok = tot - lost; g.tot = tot;
+    g.pc = Math.max(0, Math.round(100 * (1 - lost / tot))); return g;
+  }
+
+  /* ---------- state and screens ---------- */
+  let K = { ph: 'idle' }, sel = -1, len1 = 1, sharp = false, who = 2, bar = -1, wake = null, playing = false, hearing = false;
+  const el = () => $('kyMain'), left = () => K.dl ? Math.max(0, Math.ceil((K.dl - Date.now()) / 1000)) : 0;
+  const STEPS = [['Nốt mồi: La', 4], ['Lượt 1', 0], ['Nghỉ để chép', GAP], ['Lượt 2', 0], ['Nghỉ để chép', GAP], ['Lượt 3', 0]], len = (s, X) => s[1] || cap(X.time) * BARS * 60 / BPM + 1;
+  const keep = () => { try { K.ph === 'write' ? localStorage.setItem(KKEY, JSON.stringify({ X: K.X, dl: K.dl, E: K.E })) : localStorage.removeItem(KKEY); } catch (e) {} };
+  const dock = (h, test = '') => { $('kyDock').innerHTML = (test && TEST() ? `<div class="trow"><small>Thử</small>${test}</div>` : '') + `<div class="r2">${h}</div>`; };
+  const HEAR = '<button id="kyHear">▶ Nghe lại đề</button>';
+  function bindHear() { const b = $('kyHear'); if (b) b.onclick = () => { if (hearing) return stop(); const t = open(); hearing = true; b.textContent = '■ Dừng'; const e = tune(K.X.ans, K.X.time, t); tms.push(setTimeout(stop, (e - ac().currentTime) * 1000 + 300)); }; }
+  function go(ph) { K.ph = ph; keep(); if (tab === 'ky') { render(); scrollTo(0, 0); } }
+
+  function render() {
+    const X = K.X, m = el();
+    if (K.ph === 'idle') {
+      const H = S.ky && S.ky.h || [], kk = S.set.kyKey || 'mix', b = (v, t) => `<button data-kk="${v}" aria-pressed="${kk === v}">${t}</button>`;
+      m.innerHTML = `<div class="card"><p class="lb">Giọng</p><div class="kseg">${b('mix', 'Trộn cả ba')}${b('C', KINDS.C)}${b('Ah', KINDS.Ah)}${b('Am', KINDS.Am)}</div></div>
+      <div class="card"><p class="lb">Đề thi</p><div class="kv"><span>Độ dài</span><b>8 ô nhịp</b><span>Nốt mồi</span><b>La</b><span>Số lượt nghe</span><b>3 lượt</b><span>Nghỉ để chép</span><b>20 giây</b><span>Nhập bài vào app</span><b>1 phút rưỡi</b></div></div>
+      <div class="card"><p>Chuẩn bị giấy kẻ nhạc và bút. App không báo giọng và nhịp, bạn tự xác định rồi ghi lên đầu bài. Nghe xong, bạn có 1 phút rưỡi để nhập bài từ giấy vào app.</p><p class="muted small" style="margin:0">Phách đầu mỗi ô nhịp được đánh mạnh hơn. Khi thi không tua lại được.</p></div>
+      ${H.length ? `<div class="card"><p class="lb">Các lần thi gần đây</p><ul class="kerr">${H.slice(-5).reverse().map(h => `<li><b class="${h.pc >= PASS ? 'g' : 'o'}">${+h.pc}%</b> ${esc(KINDS[h.k] || '')}, ${esc(fmtDate(h.t))}${h.late ? ', nộp trễ' : ''}</li>`).join('')}</ul></div>` : ''}`;
+      m.querySelectorAll('[data-kk]').forEach(b => b.onclick = () => { S.set.kyKey = b.dataset.kk; save(); render(); });
+      dock('<button class="pri" id="kyGo">Bắt đầu kiểm tra</button>'); $('kyGo').onclick = begin;
+    }
+    if (K.ph === 'listen') {
+      m.innerHTML = `<div class="card"><p style="margin:0"><b>Nghe nốt La để lấy cao độ</b>, sau đó app đánh cả bài 3 lượt. Chép lên giấy. Nghe xong lượt 3, bàn phím nốt sẽ hiện ra để bạn nhập bài.</p></div><div class="card"><div id="kySteps">${STEPS.map((s, i) => `<div class="kst">${s[0]}<i>${Math.round(len(s, X))} giây</i></div>`).join('')}</div></div>`;
+      dock('<button id="kyQuit">Huỷ bài thi</button>', '<button id="kyAgain">↻ Nghe lại lượt này</button><button id="kyNext">Qua bước sau ›</button>');
+      if ($('kyAgain')) { $('kyAgain').onclick = () => { const k = step(); from(k % 2 || !k ? k : k - 1); }; $('kyNext').onclick = () => { const k = step(); if (k + 1 < STEPS.length) from(k + 1); else K.end = 0; }; } $('kyQuit').onclick = () => ask('Huỷ bài thi này?', 'Bài đang nghe sẽ không được chấm.', 'Huỷ bài', reset, 'Thi tiếp');
+    }
+    if (K.ph === 'write') {
+      const g = (k, L) => `<div class="kseg k${L.length + 1}" role="group" aria-label="${k === 'time' ? 'Nhịp' : 'Giọng'}"><span class="small">${k === 'time' ? 'Nhịp' : 'Giọng'}</span>${L.map(([v, t]) => `<button data-${k}="${v}">${t}</button>`).join('')}</div>`, nb = (o, L) => [...L].map(l => `<button data-p="${l + o}" aria-label="${VN[l]} ${o === 4 ? 'thấp' : 'cao'}"><span>${VN[l]}${o === 5 ? '′' : ''}</span></button>`).join('');
+      m.innerHTML = `<div class="card kwr">${g('time', [['2/4', '2/4'], ['3/4', '3/4'], ['4/4', '4/4']])}${g('key', [['C', 'Đô trưởng'], ['Am', 'La thứ']])}<div class="staff" id="kyE"></div></div>`;
+      dock('<button class="pri" id="kyMark">Nộp bài</button><button class="kin" data-e="pre">Chèn trước</button><button class="kin" data-e="add">Chèn sau</button><button class="kar" data-e="up" aria-label="Dời nốt lên một bậc">↑</button><button class="kar" data-e="dn" aria-label="Dời nốt xuống một bậc">↓</button>', HEAR + '<button data-fill="0">Điền đúng</button><button data-fill="1">Điền có lỗi</button>');
+      $('kyDock').querySelector('.r2').insertAdjacentHTML('beforebegin', `<p class="small" id="kySel" role="status"></p><div class="kpad">${PADD.map(d => `<button data-d="${d}" aria-label="${dur(d)[3]}">${glyph(d)}</button>`).join('')}<button data-e="del" aria-label="Xoá nốt">⌫</button>${nb(5, 'CDEFG')}<button data-e="acc" aria-label="Thăng">♯</button><button data-e="bar" aria-label="Vạch nhịp">Vạch</button>${nb(4, 'CDEFGAB')}</div>`);
+      bindHear(); $('kyMark').onclick = grade;
+      m.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { K.E.time = b.dataset.time; drawE(); }); m.querySelectorAll('[data-key]').forEach(b => b.onclick = () => { K.E.key = b.dataset.key; drawE(); });
+      const D = $('kyDock'); D.querySelectorAll('[data-p]').forEach(b => b.onclick = () => put(b.dataset.p)); D.querySelectorAll('[data-d]').forEach(b => b.onclick = () => edit('dur', +b.dataset.d)); D.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(b.dataset.e));
+      D.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { const X = K.X; const bad = b.dataset.fill === '1', ns = bad ? spoil(X) : clone(X.ans), c = cap(X.time), at = []; let q = 0; X.ans.forEach((n, i) => { q += n.d; if (Math.abs(q % c) < 1e-6 && i < ns.length - 1) at.push(i); });
+        if (bad) at[2]++; at.forEach(i => { ns[i].bar = 1; }); K.E = { ns, time: X.time, key: X.key }; sel = -1; sharp = false; drawE(); });
+      drawE();
+    }
+    if (K.ph === 'done') result();
+  }
+
+  /* ---------- listening: everything runs off the audio clock, so sound and countdown cannot drift apart ---------- */
+  async function hold() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
+  const free = () => { try { wake && wake.release(); } catch (e) {} wake = null; };
+  function begin() {
+    drop(); K = { ph: 'listen', X: make(S.set.kyKey), at: [] }; bar = -1; who = 2; hold();
+from(0);
+    go('listen'); tick();
+  }
+  function from(i0) { // (re)start the timeline at step i0
+    quiet(); const t = open(); let q = t - STEPS.slice(0, i0).reduce((s, x) => s + len(x, K.X), 0); K.at = [];
+    STEPS.forEach((s, i) => { K.at.push(q); if (i >= i0) { if (!i) pn(69, q, 3, .4); else if (!s[1]) tune(K.X.ans, K.X.time, q); } q += len(s, K.X); }); K.end = q;
+  }
+  const step = () => { const now = ac().currentTime; let k = 0; K.at.forEach((t, i) => { if (now >= t) k = i; }); return k; };
+  function tick() {
+    if (K.ph === 'listen') {
+      const now = ac().currentTime; if (now >= K.end) { quiet(); K.dl = Date.now() + WRITE * 1000; K.E = { ns: [], time: null, key: null }; sel = -1; len1 = 1; sharp = false; go('write'); return; }
+      const k = step(); K.sec = Math.max(1, Math.ceil((K.at[k + 1] || K.end) - now));
+      [...$('kySteps').children].forEach((d, i) => { d.classList.toggle('now', i === k); d.classList.toggle('dn', i < k); d.lastChild.textContent = i === k ? K.sec + ' giây' : i < k ? 'xong' : Math.round(len(STEPS[i], K.X)) + ' giây'; });
+    }
+    if (K.ph === 'write' && !left()) grade();
+    if (tab === 'ky') timer();
+  }
+  setInterval(tick, 200);
+  function timer() { // the clock in the header
+    const on = K.ph === 'listen' || K.ph === 'write', t = $('timer'), n = K.ph === 'listen' ? K.sec || 0 : left();
+    t.style.display = 'block'; t.style.visibility = on ? 'visible' : 'hidden'; t.classList.remove('paused'); t.classList.toggle('low', !!on && K.ph !== 'listen' && n <= 10); $('tLeft').textContent = mmss(n);
+  }
+
+  /* ---------- copying the paper onto the staff (silent) → score ---------- */
+  // Test mode: a copy of the answer with a few mistakes, for someone who cannot take dictation
+  function spoil(X) {
+    const ns = clone(X.ans), used = new Set(), c = cap(X.time); let q = 0; const at = ns.map(n => { const v = q; q += n.d; return v; });
+    const free = i => i >= 0 && i < ns.length && ![i - 1, i, i + 1].some(k => used.has(k));
+    const sh = ns.findIndex((n, i) => i && n.p.includes('#') && !ns.some((m, j) => j < i && m.p === n.p && Math.floor(at[j] / c) === Math.floor(at[i] / c))); if (sh > 0) { ns[sh].p = ns[sh].p.replace('#', ''); used.add(sh); }
+    const du = ns.map((n, i) => i).filter(i => free(i) && free(i + 1) && ns[i].d === 1.5 && ns[i + 1].d === .5); if (du.length) { const i = pick(du); ns[i].d = ns[i + 1].d = 1; used.add(i).add(i + 1); }
+    for (let k = 0; k < 40 && used.size < 4; k++) { const i = Math.floor(Math.random() * (ns.length - 1)); if (!free(i) || ns[i].p.includes('#')) continue; const s = SC.indexOf(ns[i].p[0]) + 7 * +ns[i].p.at(-1) + (Math.random() < .5 ? 1 : -1); if (s < 28 || s > 38) continue; ns[i].p = SC[s % 7] + Math.floor(s / 7); used.add(i); }
+    return ns;
+  }
+  const PADD = [.5, 1, 1.5, 2, 3, 4];
+  const glyph = d => { const D = dur(d), st = d < 4 ? '<path d="M13.6 21V5" stroke="currentColor" stroke-width="1.6"/>' : ''; return `<svg viewBox="0 0 26 28" width="26" height="28" aria-hidden="true"><ellipse cx="9" cy="22" rx="5" ry="3.6" transform="rotate(-18 9 22)" fill="${d < 2 ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.6"/>${st}${d === .5 ? '<path d="M13.6 5c1 4 6 5 5 11" fill="none" stroke="currentColor" stroke-width="1.8"/>' : ''}${D[2] ? '<circle cx="19" cy="22" r="1.9" fill="currentColor"/>' : ''}</svg>`; };
+  // exactly what was pressed: with ♯ it is sharp, without it is natural, whether or not bar lines are drawn yet
+  const withAcc = nat => sharp ? nat[0] + '#' + nat[1] : nat;
+  function put(nat) { // a note key: change the selected note, or write the next one
+    const ns = K.E.ns; if (sel >= 0) { ns[sel].p = withAcc(nat); ns[sel].was = null; } else { if (ns.length > 60) return; ns.push({ p: withAcc(nat), d: len1 }); }
+    sharp = false; drawE(sel < 0);
+  }
+  function edit(k, v) {
+    const ns = K.E.ns, n = ns[sel];
+    if (k === 'up' || k === 'dn') { // one step on the staff: the selected note, or the one just written
+      const i = sel >= 0 ? sel : ns.length - 1; if (i < 0) return; const s = SC.indexOf(ns[i].p[0]) + 7 * +ns[i].p.at(-1) + (k === 'up' ? 1 : -1); if (s < 28 || s > 39) return;
+      sharp = false; const o = ns[i], nat = SC[s % 7] + Math.floor(s / 7); if (o.p.includes('#')) o.was = o.p; o.p = o.was && o.was.replace('#', '') === nat ? o.was : nat; // back on the line it left: the sharp comes back
+    }
+    if (k === 'dur') { if (n) n.d = v; else len1 = v; }
+    if (k === 'acc') { if (n) n.was = null; if (n) n.p = n.p.length > 2 ? n.p[0] + n.p.at(-1) : n.p[0] + '#' + n.p[1]; else sharp = !sharp; }
+    if (k === 'pre' && n) ns.splice(sel, 0, { p: n.p, d: n.d }); // the new note is the selected one
+    if (k === 'add' && n) { ns.splice(++sel, 0, { p: n.p, d: n.d, bar: n.bar }); n.bar = 0; }
+    if (k === 'bar') { const x = n || ns.at(-1); if (x) x.bar = x.bar ? 0 : 1; }
+    if (k === 'del') { if (n) { if (n.bar && sel) ns[sel - 1].bar = 1; ns.splice(sel, 1); sel = Math.min(sel, ns.length - 1); } else if (ns.length && ns.at(-1).bar) ns.at(-1).bar = 0; else ns.pop(); }
+    drawE(!n);
+  }
+  document.addEventListener('keydown', e => { // a computer keyboard: arrows move the note or the selection, Backspace deletes
+    if (K.ph !== 'write' || tab !== 'ky' || e.metaKey || e.ctrlKey || e.altKey) return; const m = { ArrowUp: 'up', ArrowDown: 'dn', Backspace: 'del' }[e.key], N = K.E.ns.length;
+    if (m) edit(m); else if (e.key === 'ArrowLeft' && N) { sel = sel < 0 ? N - 1 : Math.max(0, sel - 1); sharp = false; drawE(); } else if (e.key === 'ArrowRight' && sel >= 0) { sel = sel + 1 < N ? sel + 1 : -1; drawE(); } else return;
+    e.preventDefault();
+  });
+  function drawE(end) {
+    const E = K.E, n = E.ns[sel], B = E.ns.filter(x => x.bar).length; keep();
+    const gs = staff($('kyE'), E.ns, E.time, E.ns.map((x, i) => i === sel ? '#2f6fd8' : ''), i => { sel = sel === i ? -1 : i; sharp = false; drawE(); }, true);
+    $('kySel').innerHTML = n ? `Đang sửa: <b>${say1(n)}</b>. Bấm lại nốt đó để viết tiếp ở cuối.` : !E.ns.length ? 'Chọn nhịp và giọng ở trên cùng. Viết nốt: bấm hình nốt, rồi tên nốt. Hết ô nhịp thì bấm “Vạch”.' : `${E.ns.length} nốt, ${B} vạch nhịp.${E.time && E.key ? '' : ` <b class="o">Chưa chọn ${[!E.time && 'nhịp', !E.key && 'giọng'].filter(Boolean).join(' và ')} (ở trên cùng).</b>`}`;
+    el().querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', b.dataset.time === E.time)); el().querySelectorAll('[data-key]').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === E.key));
+    const D = $('kyDock'); D.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === (n ? n.d : len1))); D.querySelector('[data-e=acc]').setAttribute('aria-pressed', n ? n.p.includes('#') : sharp);
+    const be = D.querySelector('[data-e=bar]'); be.disabled = !E.ns.length; be.setAttribute('aria-pressed', !!(n && n.bar)); D.querySelectorAll('.kar').forEach(b => { b.disabled = !E.ns.length; }); D.querySelectorAll('.kin').forEach(b => { b.disabled = !n; }); D.querySelector('[data-e=del]').disabled = !E.ns.length; $('kyMark').disabled = !E.ns.length;
+    if (end && gs.length) { const y = gs.at(-1).getBoundingClientRect().bottom + 24 - D.getBoundingClientRect().top; if (y > 0) scrollBy(0, y); }
+  }
+  function grade() {
+    if (K.ph !== 'write') return; stop(); K.dl = null; const E = K.E; if (!E.ns.length) { K.F = null; K.none = 1; return go('done'); }
+    K.F = { ns: E.ns.map(n => ({ p: n.p, d: n.d, bar: n.bar ? 1 : 0 })), time: E.time, key: E.key }; const g = mark(K.X, K.F);
+    S.ky = { h: [...(S.ky && S.ky.h || []), { t: today(), k: K.X.kind, pc: g.pc }].slice(-50) }; save(); go('done');
+  }
+
+  /* ---------- result: answer against the graded piece first, the paper last ---------- */
+  function result() {
+    const { X, F } = K, g = F && mark(X, F), yn = (v, w) => v == null ? '<b class="muted">chưa ghi</b>' : v === w ? '<b class="g">đúng</b>' : '<b class="r">sai</b>', good = g && g.pc >= PASS;
+    if (!F) who = 0;
+    el().innerHTML = (F ? `<div class="card ksc"><div class="kbig ${good ? 'g' : 'o'}">${g.pc}%</div><div class="kv"><span>${good ? 'Đạt' : 'Chưa đạt'} (mốc ${PASS}%)</span><b></b><span>Đúng</span><b>${g.ok} / ${g.tot} mục</b><span>Giọng</span>${yn(F.key, X.key)}<span>Nhịp</span>${yn(F.time, X.time)}<span>Vạch nhịp</span><b class="${g.bar ? 'r' : 'g'}">${g.bar ? 'sai ' + g.bar + ' chỗ' : 'đúng'}</b><span>Sai cao độ</span><b>${g.p}</b><span>Sai trường độ</span><b>${g.d}</b><span>Thiếu / thừa</span><b>${g.miss} / ${g.ext}</b></div></div>` : '<div class="card"><p style="margin:0"><b>Hết giờ mà chưa có nốt nào.</b> Bài này không tính điểm.</p></div>')
+      + `<div class="card"><p class="lb">Đáp án: ${X.name}, nhịp ${X.time}</p><div class="staff" id="kyA"></div>${F ? '<p class="lb" style="margin-top:14px">Bài được chấm</p><div class="staff" id="kyS"></div><p class="small" style="margin:8px 0 0"><b class="r">Đỏ</b>: sai cao độ hoặc thừa nốt. <b class="o">Cam</b>: sai trường độ. Ở đáp án, <b class="r">đỏ</b> là nốt bỏ sót.</p>' : ''}<p class="muted small" style="margin:4px 0 0">Bấm vào nốt để nghe nốt đó.</p></div>
+      <div class="card"><p class="lb">Nghe lại</p>${F ? `<div class="kseg k3" id="kyWho">${['Đáp án', 'Bài của bạn', 'So sánh'].map((t, i) => `<button data-w="${i}" aria-pressed="${who === i}">${t}</button>`).join('')}</div>` : ''}
+      <div class="kseg k5" id="kyBar" style="margin-top:8px">${['Cả bài', ...Array.from({ length: BARS }, (_, i) => 'Ô ' + (i + 1))].map((t, i) => `<button data-b="${i - 1}" aria-pressed="${bar === i - 1}">${t}</button>`).join('')}</div>
+      <label class="small" for="kySpd" style="display:block;margin-top:10px">Tốc độ: <b id="kySpdT">100%</b></label><input type="range" id="kySpd" min="50" max="150" step="10" value="100" style="width:100%;accent-color:var(--accent);height:32px">
+      <label class="chk"><input type="checkbox" id="kyAcc" checked> Nhấn phách mạnh</label><label class="chk"><input type="checkbox" id="kyLoop"> Lặp lại</label></div>`
+      + (F ? `<div class="card"><p class="lb">Các chỗ sai</p><ul class="kerr">${g.err.map(([b, t]) => `<li><b>Ô ${b}:</b> ${t}</li>`).join('') || (g.ok === g.tot ? '<li>Không có chỗ sai.</li>' : '')}${g.key ? '' : `<li><b>Giọng:</b> ${F.key ? 'chọn ' + KN[F.key] : 'chưa chọn'}, đúng là ${KN[X.key]}</li>`}${g.time ? '' : `<li><b>Nhịp:</b> ${F.time ? 'chọn ' + F.time : 'chưa chọn'}, đúng là ${X.time}</li>`}${g.bar ? `<li><b>Vạch nhịp:</b> sai ${g.bar} chỗ</li>` : ''}</ul><p class="muted small" style="margin:8px 0 0">Điểm = số mục đúng chia tổng số mục. Mỗi nốt, mỗi vạch nhịp, nhịp và giọng là một mục, sai mục nào trừ mục đó.</p></div>` : '');
+    drawRes(g);
+    el().querySelectorAll('[data-w]').forEach(b => b.onclick = () => { who = +b.dataset.w; press('[data-w]', 'w', who); if (playing) play(); });
+    el().querySelectorAll('[data-b]').forEach(b => b.onclick = () => { bar = +b.dataset.b; press('[data-b]', 'b', bar); play(); });
+    $('kySpd').oninput = () => $('kySpdT').textContent = $('kySpd').value + '%';
+    dock('<button id="kyPlay">▶ Nghe lại</button><button class="pri" id="kyNew">Bài mới</button>'); $('kyPlay').onclick = () => playing ? stop() : play(); $('kyNew').onclick = reset;
+  }
+  const press = (q, k, v) => el().querySelectorAll(q).forEach(b => b.setAttribute('aria-pressed', +b.dataset[k] === v));
+  function drawRes(g = K.F && mark(K.X, K.F)) { K.ga = staff($('kyA'), K.X.ans, K.X.time, g ? g.ca : [], i => hear(K.X.ans[i])); if (K.F) K.gs = staff($('kyS'), K.F.ns, K.F.time, g.cs, i => hear(K.F.ns[i]), true); }
+  const slice = (ns, k) => { const c = cap(K.X.time), own = ns.some(n => n.bar); let q = 0, m = 0; return ns.map((n, i) => ({ ...n, i })).filter(n => { const b = own ? m : Math.floor(q / c + 1e-6); q += n.d; if (n.bar) m++; return k < 0 || b === k; }); };
+  function play() {
+    let t = open(); const o = { bpm: BPM * $('kySpd').value / 100, flat: !$('kyAcc').checked }; playing = true; $('kyPlay').textContent = '■ Dừng';
+    if (who !== 1) t = tune(slice(K.X.ans, bar), K.X.time, t, { ...o, gs: K.ga }); if (who === 2) t += .9; if (who) t = tune(slice(K.F.ns, bar), K.X.time, t, { ...o, gs: K.gs });
+    tms.push(setTimeout(() => $('kyLoop') && $('kyLoop').checked ? play() : stop(), (t - ac().currentTime) * 1000 + 350));
+  }
+  function stop() { playing = false; hearing = false; if ($('kyHear') && K.ph !== 'listen') $('kyHear').textContent = '▶ Nghe lại đề'; if (K.ph !== 'listen') quiet(); }
+  function drop() { quiet(); free(); }
+  function reset() { playing = false; drop(); K = { ph: 'idle' }; go('idle'); }
+  const saved = () => { try { const o = JSON.parse(localStorage.getItem(KKEY) || 'null'); return o && o.X && Array.isArray(o.X.ans) && o.E && Array.isArray(o.E.ns) && (o.dl > Date.now() || o.E.ns.length) ? o : null; } catch (e) { return null; } };
+  function enter() {
+    if (K.ph === 'idle') { const o = saved(); if (o) { K = { ph: 'write', X: o.X, dl: o.dl, E: o.E }; sel = -1; if (!left()) return grade(); } } // the page was reloaded while writing: go on with the time that is left, or grade what was written if it ran out meanwhile
+    render(); timer();
+  }
+  return { enter, stop, timer, reset, listening: () => K.ph === 'listen', redraw: () => { if (K.ph === 'done') { stop(); drawRes(); } else if (K.ph === 'write') drawE(); }, pending: () => !!saved(), _: { tune, open, spoil, make, mark, tryPiece, staff, get K() { return K; } } };
+})();
+
+
 let lastW = 0;
-new ResizeObserver(() => { const w = document.querySelector('main').clientWidth; if (Math.abs(w - lastW) > 20) { lastW = w; if (tab === 'prac') renderPrac(); if (tab === 'free') drawFree(); } }).observe(document.querySelector('main'));
-window.__kxa = { drawStaff, clickSched, makeCode, readCode, get S() { return S; }, get IT() { return IT; }, get fRun() { return fRun; }, genEx, fPlan, fEx, fToks, fBpm, ac, show, BOOK: () => BOOK, gradeBuffer: (x, sr) => { IT.rec = { x, sr }; IT.phase = 'recorded'; renderPrac(); } };
+new ResizeObserver(() => { const w = document.querySelector('main').clientWidth; if (Math.abs(w - lastW) > 20) { lastW = w; if (tab === 'prac') renderPrac(); if (tab === 'free') drawFree(); if (tab === 'ky') KY.redraw(); } }).observe(document.querySelector('main'));
+window.__kxa = { KY, drawStaff, clickSched, makeCode, readCode, get S() { return S; }, get IT() { return IT; }, get fRun() { return fRun; }, genEx, fPlan, fEx, fToks, fBpm, ac, show, BOOK: () => BOOK, gradeBuffer: (x, sr) => { IT.rec = { x, sr }; IT.phase = 'recorded'; renderPrac(); } };
 S.test = null; S.run = null; save(); // a fresh random order every time the page is opened
-show('home');
+show(KY.pending() ? 'ky' : 'home');
 }
 </script>
 </body>
