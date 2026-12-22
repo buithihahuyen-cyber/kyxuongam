@@ -130,13 +130,16 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .scr.on .dock{display:block}.dock>*{max-width:696px;margin-left:auto;margin-right:auto}
 .dock .r1{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}.dock .r1 input[type=range]{flex:1;accent-color:var(--accent);height:28px}
 .dock .r2{display:flex;gap:6px}.dock .r2 button{flex:1 1 auto;min-height:46px;font-size:14px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.dock .r2{gap:5px}.dock .r2 button{font-size:13px;padding:4px}}.dock .r2 .star{flex:0 0 46px;font-size:22px;padding:0}.dock .r2 .star.on{color:#e0a400}
-body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
+#pScope .tsel{display:flex;gap:8px;flex-wrap:wrap;align-items:end}#pScope .tsel label{display:flex;flex-direction:column;gap:2px;margin:0}#pScope .tsel label:not(:first-child){flex:0 1 92px}#pScope .tsel select,#pScope .tsel input{min-height:40px;padding-top:4px;padding-bottom:4px}
+.keyq{margin-bottom:8px}.keyq b{font-size:14px}.keyq .ks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}.keyq .ks button{min-height:44px;font-size:14px;padding:4px}@media(max-width:420px){.keyq .ks{grid-template-columns:1fr 1fr}}
+body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-bottom))}
+.rbar{margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}.rbar .rs{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer;width:100%;background:none;border:0;padding:0;min-height:0;text-align:left;font:inherit;color:inherit;justify-content:flex-start}.rbar .rs h3{margin:0;font-size:17px}.rbar .rs .tg{margin-left:auto;font-size:13px;color:var(--blue);white-space:nowrap}.rbar .rd{max-height:30vh;overflow:auto;font-size:13.5px}.rbar .rd p{margin:6px 0 0}
 .simbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:light-dark(#e8f1fd,#1a2a44);color:var(--blue);border-radius:14px;padding:6px 12px;margin-bottom:10px;font-size:14.5px;font-weight:600}.simbar select{width:auto;min-height:40px;font-size:14.5px;padding:4px 34px 4px 10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header><div class="hd">
+<header id="hdr0"><div class="hd">
   <div><h1 id="hTitle">Solfeggio Pro</h1><p class="sub" id="hSub">Luyện ký xướng âm</p></div>
   <div id="timer"><small>THỜI GIAN</small><b id="tLeft">02:00</b></div>
 </div></header>
@@ -189,17 +192,13 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 
 <!-- ============ KIỂM TRA (có chấm, theo trình độ) ============ -->
 <div class="scr" id="sc-prac">
-  <div class="card" id="pScope" style="padding:12px 16px">
-    <p class="lb" style="margin-bottom:6px">Trộn bài kiểm tra ngẫu nhiên <span class="muted small" id="pBarT" style="font-weight:500"></span></p>
-    <label class="chk" style="min-height:40px"><input type="radio" name="tKind" value="learned"> Câu đã học ở Luyện tập</label>
-    <label class="chk" style="min-height:40px"><input type="radio" name="tKind" value="book"> Câu trong sách (chọn từ câu – đến câu)</label>
-    <label class="chk" style="min-height:40px"><input type="radio" name="tKind" value="extra"> Kiểm tra thêm: chỉ bài ngoài sách (app tự soạn)</label>
-    <div class="row" id="tBook" style="margin-top:6px"><label class="small">Từ câu<input type="number" id="tFrom" inputmode="numeric"></label><label class="small">Đến câu<input type="number" id="tTo" inputmode="numeric"></label></div>
-    <div id="tExtra" style="margin-top:6px"><label class="small">Số bài<select id="tCount"><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label></div>
-    <div class="row"><button class="pri" id="pGo">🔀 Trộn lại</button><button id="pStarGo">★ Trộn câu đánh dấu</button></div>
+  <div class="card" id="pScope" style="padding:8px 12px">
+    <div class="tsel"><label class="small" style="flex:1 1 170px">Trộn bài kiểm tra ngẫu nhiên<select id="tKindSel"><option value="learned">Câu đã học ở Luyện tập</option><option value="book">Câu trong sách (từ – đến)</option><option value="extra">Bài ngoài sách (app tự soạn)</option><option value="star">Câu đánh dấu ★</option></select></label>
+    <label class="small" id="tBookA">Từ câu<input type="number" id="tFrom" inputmode="numeric"></label><label class="small" id="tBookB">Đến câu<input type="number" id="tTo" inputmode="numeric"></label>
+    <label class="small" id="tExtra">Số bài<select id="tCount"><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label></div>
+    <div class="muted small" id="pBarT"></div>
   </div>
   <div class="simbar hidden"></div>
-  <div class="card res hidden" id="pRes"></div>
   <div class="card" id="pCard">
     <div class="dots hidden" id="pDots"></div>
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap">
@@ -212,7 +211,7 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
     <div class="live hidden" id="pLive"><span class="pill"><i></i><span id="pLiveTxt">Đang thu</span></span><small class="muted" id="pLiveMsg"></small><small class="muted">Kết quả và màu nốt hiện sau khi xướng xong hoặc bấm Dừng.</small></div>
     <div class="alert" id="pAlert"></div>
   </div>
-  <div class="dock" id="pDock"><div class="r1 hidden" id="pSpdRow"><b id="pBpm" style="white-space:nowrap">♩ –</b><input type="range" id="pSpd" min="40" max="150" step="5" aria-label="Tốc độ"><button class="link hidden" id="pBookT" style="min-height:0;padding:0;font-size:13px">gốc</button></div><div class="r2"><button id="pCue">▶ Nốt mồi</button><button id="pRef" disabled>🔒 Mẫu</button><button id="pReplay" class="hidden">▶ Nghe lại</button><span id="pMain" style="display:contents"></span><button id="pStar" class="star hidden" aria-label="Đánh dấu câu cần hát lại">☆</button></div></div>
+  <div class="dock" id="pDock"><div class="rbar hidden" id="pRes"></div><div class="keyq hidden" id="pKeyQ"></div><div class="r2"><button id="pCue">▶ Nốt mồi</button><button id="pRef" disabled>🔒 Mẫu</button><button id="pReplay" class="hidden">▶ Nghe lại</button><span id="pMain" style="display:contents"></span><button id="pStar" class="star hidden" aria-label="Đánh dấu câu cần hát lại">☆</button></div></div>
   <div class="card hidden" id="pSum"></div>
   <div class="card hidden" id="pEmpty"><h3 id="pEmptyT">Chưa có câu nào để kiểm tra</h3><p class="muted" id="pEmptyP">Kiểm tra chỉ dùng các câu bạn đã học ở tab Luyện tập. Hãy xướng ít nhất một câu ở Luyện tập trước.</p><div class="row"><button class="pri" id="moreNew">🔀 Trộn bài mới</button><button id="toFree">Sang Luyện tập</button></div></div>
 </div>
@@ -239,7 +238,6 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
   <div class="card" id="fCard">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:4px"><h3 id="fTitle">–</h3></span><span class="chip" id="fStat"></span></div>
     <div class="muted small" id="fMeta"></div>
-    <div class="res hidden" id="fRes" style="margin-top:10px;border:1.5px solid;border-radius:14px;padding:12px"></div>
     <div class="staff" id="fStaff"></div>
     <div class="muted small" id="fCueTxt" style="margin-top:4px"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><button class="link" id="fNames" style="min-height:40px">☐ Hiện tên nốt</button><span class="muted small">Bấm vào nốt để nghe nốt đó</span></div>
@@ -251,6 +249,7 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
     <div class="alert" id="fAlert"></div>
   </div>
   <div class="dock" id="fDock">
+    <div class="rbar hidden" id="fRes"></div>
     <div class="r1"><b id="fBpm" style="white-space:nowrap">♩ –</b><input type="range" id="fSpd" min="40" max="150" step="5" aria-label="Tốc độ"><button class="link hidden" id="fBookT" style="min-height:0;padding:0;font-size:13px">gốc</button><label class="chk" style="font-size:13.5px;gap:6px"><input type="checkbox" id="fMet" style="width:20px;height:20px"> Metronome</label></div>
     <div class="r2"><button id="fCue">▶ Nốt mồi</button><button id="fRef">▶ Nghe mẫu</button><button id="fReplay" class="hidden">▶ Nghe lại</button><button class="rec" id="fSing">● Xướng âm</button><button id="fStar" class="star" aria-label="Đánh dấu câu cần hát lại">☆</button></div>
   </div>
@@ -1086,14 +1085,14 @@ function startRun(weakOnly, list) {
     const [a, b] = tRange(), cnt = +S.set.tCount || 5, kind = tKind(), extra = kind === 'extra' && !list;
     S.genK = S.genK || {};
     if (extra) items = Array.from({ length: cnt }, () => { const n = BOOK[Math.floor(Math.random() * BOOK.length)].n, k = S.genK[n] = (S.genK[n] || 0) + 1; return { kind: 'gen', base: n, k }; });
-    else items = shuffle(list ? list.filter(byN) : kind === 'learned' ? learned() : BOOK.filter(e => e.n >= a && e.n <= b).map(e => e.n)).map(n => ({ kind: 'cau', n }));
+    else items = shuffle(list ? list.filter(byN) : kind === 'star' ? starred() : kind === 'learned' ? learned() : BOOK.filter(e => e.n >= a && e.n <= b).map(e => e.n)).map(n => ({ kind: 'cau', n }));
   }
   S.run = { date: today(), items, i: 0, sum: { mastered: [], need: [], fixed: [], gen: [] } };
   save();
 }
 const starred = () => BOOK.filter(e => S.star[e.n]).map(e => e.n);
 const learned = () => BOOK.filter(e => Q(e.n).fx).map(e => e.n);
-const tKind = () => ['book', 'extra'].includes(S.set.tKind) ? S.set.tKind : 'learned';
+const tKind = () => ['book', 'extra', 'star'].includes(S.set.tKind) ? S.set.tKind : 'learned';
 function tRange() {
   const lo = BOOK.length ? BOOK[0].n : 1, hi = BOOK.length ? BOOK[BOOK.length - 1].n : 1;
   let a = Math.max(lo, Math.min(hi, +S.set.tFrom || lo)), b = Math.max(lo, Math.min(hi, +S.set.tTo || hi)); if (a > b) [a, b] = [b, a];
@@ -1102,20 +1101,16 @@ function tRange() {
 function renderPSel() {
   const [a, b] = tRange(), cnt = +S.set.tCount || 5, kind = tKind();
   $('tFrom').value = a; $('tTo').value = b; $('tCount').value = String(cnt);
-  document.querySelectorAll('[name=tKind]').forEach(r => r.checked = r.value === kind);
-  $('tBook').classList.toggle('hidden', kind !== 'book'); $('tExtra').classList.toggle('hidden', kind !== 'extra');
-  const nl = learned().length;
-  $('pBarT').textContent = kind === 'extra' ? `· ${cnt} bài ngoài sách` : kind === 'learned' ? `· ${nl} câu đã học` : `· ${BOOK.filter(e => e.n >= a && e.n <= b).length} câu`;
-  $('pGo').disabled = kind === 'learned' && !nl;
-  const k = starred().length; $('pStarGo').disabled = !k; $('pStarGo').textContent = `★ Trộn câu đánh dấu (${k})`;
+  $('tKindSel').value = kind; const k = starred().length; $('tKindSel').querySelector('[value=star]').textContent = `Câu đánh dấu ★ (${k})`;
+  $('tBookA').classList.toggle('hidden', kind !== 'book'); $('tBookB').classList.toggle('hidden', kind !== 'book'); $('tExtra').classList.toggle('hidden', kind !== 'extra');
+  const nl = learned().length, nb = BOOK.filter(e => e.n >= a && e.n <= b).length;
+  $('pBarT').textContent = kind === 'extra' ? `${cnt} bài ngoài sách, trộn ngẫu nhiên.` : `${kind === 'learned' ? nl + ' câu đã học' : kind === 'star' ? k + ' câu đánh dấu' : nb + ' câu'}, trộn ngẫu nhiên.`;
 }
-// changing the choice mixes a new set at once; the button only re-shuffles the same choice
+// changing the choice mixes a new set at once
 const newTest = (list, keep) => { pStop(); startRun(false, list); IT = null; renderPSel(); renderPrac(); if (!keep) window.scrollTo(0, 0); };
 ['tFrom', 'tTo'].forEach(id => $(id).onchange = e => { S.set[id] = +e.target.value; save(); newTest(null, 1); });
 $('tCount').onchange = e => { S.set.tCount = +e.target.value; save(); newTest(null, 1); };
-document.querySelectorAll('[name=tKind]').forEach(r => r.onchange = () => { S.set.tKind = r.value; save(); newTest(null, 1); });
-$('pGo').onclick = () => newTest();
-$('pStarGo').onclick = () => newTest(starred());
+$('tKindSel').onchange = e => { S.set.tKind = e.target.value; save(); newTest(null, 1); };
 function curItem() { const r = S.test || S.run; return r && r.items[r.i]; }
 function enterPrac() {
   if (!BOOK.length) { $('pDock').classList.add('hidden'); $('pCard').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pRes').classList.add('hidden'); $('pSum').classList.remove('hidden'); $('pSum').innerHTML = '<h3>Chưa có bài tập</h3><p class="muted">Vào Trang chủ để nạp file bài tập.</p>'; return; }
@@ -1166,9 +1161,10 @@ function pauseRun() { if (pRun) { pStop(); if (IT && IT.phase === 'sing') IT.pha
 function renderTimer() {
   const el = $('timer');
   const on = tab === 'prac' && IT && IT.deadline && IT.phase !== 'graded' && IT.phase !== 'idle' && !(curItem() || {}).kind?.startsWith('int');
-  if (!on) { el.style.display = 'none'; return; }
-  const left = Math.max(0, Math.round((IT.deadline - (IT.pausedAt || Date.now())) / 1000));
-  el.style.display = 'block'; el.classList.toggle('low', left <= 30); el.classList.toggle('paused', !!IT.pausedAt);
+  // in Kiểm tra the clock keeps its place in the header (only hidden) so the page does not jump when it appears
+  el.style.display = tab === 'prac' ? 'block' : 'none'; el.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
+  const left = Math.max(0, Math.ceil((IT.deadline - (IT.pausedAt || Date.now())) / 1000));
+  el.classList.toggle('low', left <= 30); el.classList.toggle('paused', !!IT.pausedAt);
   $('tLeft').textContent = String(Math.floor(left / 60)).padStart(2, '0') + ':' + String(left % 60).padStart(2, '0');
 }
 setInterval(() => { renderTimer(); if (tab === 'prac' && IT && IT.deadline && !IT.pausedAt && !['graded', 'idle'].includes(IT.phase) && Date.now() >= IT.deadline) onTimeout(); }, 250);
@@ -1178,10 +1174,15 @@ function pitchTxt(n) { if (!n.found) return 'Bỏ sót (không nghe thấy nốt
 function durTxt(n) { if (!n.found) return ''; if (n.durOK) return 'trường độ đúng'; const pc = Math.round(Math.abs(1 - n.ratio) * 100); return n.ratio < 1 ? `trường độ ngắn hơn ${pc}%` : `trường độ dài hơn ${pc}%`; }
 
 let pRun = null;
-const pSpdV = () => Math.min(150, Math.max(40, +S.set.tSpd || 100));
-const pBpmOf = info => Math.round(info.bpm * pSpdV() / 100);
-function pSpdTxt(info) { $('pBpm').textContent = `${pBpmOf(info)}/ph · ${pSpdV()}%`; $('pBookT').classList.toggle('hidden', pSpdV() === 100); }
-function pStop() { if (pRun && pRun !== 'starting') { liveStop(pRun); } pRun = null; }
+// result bar inside the sticky dock: one summary line, details open on tap; the staff above never moves
+function resBar(el, sum, det) {
+  el.classList.remove('hidden');
+  el.innerHTML = `<button class="rs">${sum}<span class="tg">Chi tiết ▾</span></button><div class="rd hidden">${det}</div>`;
+  const b = el.querySelector('.rs'), d = el.querySelector('.rd');
+  b.onclick = () => { const h = d.classList.toggle('hidden'); b.querySelector('.tg').textContent = h ? 'Chi tiết ▾' : 'Thu gọn ▴'; };
+}
+['pDock', 'fDock'].forEach(id => new ResizeObserver(() => { const d = document.querySelector('.scr.on .dock'); document.body.style.setProperty('--dockh', (d && d.offsetHeight || 136) + 'px'); }).observe($(id)));
+function pStop() { if (pRun === 'rec') micStop(); pRun = null; }
 function renderPrac() {
   const run = S.run, it = curItem();
   $('pRes').classList.add('hidden'); $('pSum').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pCard').classList.remove('hidden');
@@ -1190,7 +1191,7 @@ function renderPrac() {
   if (!it) {
     $('pCard').classList.add('hidden');
     if (run && (run.sum.mastered.length || run.sum.need.length || run.sum.fixed.length || (run.sum.gen || []).length)) return renderSummary();
-    const none = tKind() === 'learned' && !learned().length;
+    const none = (tKind() === 'learned' && !learned().length) || (tKind() === 'star' && !starred().length);
     $('pEmptyT').textContent = none ? 'Chưa có câu nào đã học' : 'Đã xong bài kiểm tra';
     $('pEmptyP').textContent = none ? 'Chế độ mặc định trộn các câu bạn đã xướng ở Luyện tập. Hãy học ở Luyện tập trước, hoặc chọn "Câu trong sách" / "Kiểm tra thêm" ở trên.' : 'Bấm "Trộn bài mới" để kiểm tra tiếp.';
     $('pEmpty').classList.remove('hidden'); return;
@@ -1213,11 +1214,14 @@ function renderPrac() {
   $('pRef').disabled = !reveal; $('pRef').textContent = reveal ? '▶ Mẫu' : '🔒 Mẫu';
   const A = [];
   if (ph === 'idle') A.push(`<div class="muted small">Bấm vào khung bản nhạc để mở bài, đồng hồ ${S.set.min} phút bắt đầu chạy. Các bước: 1 xem bản nhạc → 2 nói tông → 3 nghe nốt mồi → 4 xướng âm.</div>`);
-  if (ph === 'key') { IT.keyOpts ||= keyOptions(info.key); A.push(`<div class="live" style="margin-top:0"><b>Bước 2 · Bài này ở tông gì?</b><div class="muted small">Xem hoá biểu và nốt kết rồi chọn. Trả lời xong mới được nghe nốt mồi.</div><div class="row">${IT.keyOpts.map(k => `<button data-key="${k}">${esc(Engine.keyById(k).label.split(' (')[0])}</button>`).join('')}</div></div>`); }
+  // the tông question sits in the sticky dock, so on a phone the staff and the choices are on one screen
+  if (ph === 'key') { IT.keyOpts ||= keyOptions(info.key); $('pKeyQ').innerHTML = `<b>Bài này ở tông gì?</b> <span class="muted small">Trả lời xong mới nghe được nốt mồi.</span><div class="ks">${IT.keyOpts.map(k => `<button data-key="${k}">${esc(Engine.keyById(k).label.split(' (')[0])}</button>`).join('')}</div>`; }
+  else if (keyOpen && ph !== 'graded') $('pKeyQ').innerHTML = `<span class="small"><b class="${IT.keyOK ? 'g' : 'r'}">Tông: ${IT.keyOK ? 'đúng ✓' : 'sai ✗'}</b> ${IT.keyOK ? '' : 'đáp án '}${esc(Engine.keyById(info.key).label.split(' (')[0])} · giải thích ở dưới bản nhạc</span>`;
+  $('pKeyQ').classList.toggle('hidden', !(ph === 'key' || (keyOpen && ph !== 'graded')));
   if (keyOpen && ph !== 'idle' && ph !== 'key') A.unshift(keyFeedback(info.key, toks));
-  if (ph === 'ready') A.push(`<button class="rec w" id="aRec">● Xướng âm</button>`, `<div class="muted small">Chỉnh tốc độ ở thanh dưới, app đếm vào theo tốc độ đó rồi mới nghe (hiện ${pBpmOf(info)} nhịp/phút). Còn giờ thì xướng lại bao nhiêu lần cũng được; thấy ổn thì bấm Chấm điểm. Hết giờ app tự chấm lần xướng cuối.</div>`);
+  if (ph === 'ready') A.push(`<button class="rec w" id="aRec">● Xướng âm</button>`, `<div class="muted small">Hát theo nhịp của bạn, không cần đếm vào; hát xong bấm Dừng. Còn giờ thì xướng lại bao nhiêu lần cũng được; thấy ổn thì bấm Chấm điểm. Hết giờ app tự chấm lần xướng cuối.</div>`);
   if (ph === 'sing') A.push(`<button class="dark w" id="aStop">■ Dừng</button>`);
-  if (ph === 'sung') A.push(`<button class="okb w" id="aGrade">✓ Chấm điểm</button>`, `<div class="live"><b>Đã xướng xong${IT.tries > 1 ? ` (lần ${IT.tries})` : ''}</b><div class="muted small">${IT.pend.res.part ? `Dừng ở nốt ${IT.pend.res.n}/${IT.pend.res.of}. ` : ''}Chấm lần xướng này, hoặc xướng lại nếu còn giờ. Chấm rồi thì không xướng lại được nữa.</div></div>`, `<button id="aRedo">↻ Xướng lại</button>`);
+  if (ph === 'sung') A.push(`<button class="okb w" id="aGrade">✓ Chấm điểm</button>`, `<div class="live"><b>Đã xướng xong${IT.tries > 1 ? ` (lần ${IT.tries})` : ''}</b><div class="muted small">Chấm lần xướng này, hoặc xướng lại nếu còn giờ. Chấm rồi thì không xướng lại được nữa.</div></div>`, `<button id="aRedo">↻ Xướng lại</button>`);
   if (done) A.push(`<button class="pri w" id="aNext">${run.i + 1 < run.items.length ? 'Bài tiếp theo ›' : 'Xem tổng kết ›'}</button>`);
   $('pActs').innerHTML = A.join('');
   // the main action sits in the bottom dock, next to Nốt mồi / Mẫu
@@ -1228,52 +1232,74 @@ function renderPrac() {
   $('pMain').innerHTML = ''; const mb = $('pActs').querySelector(':scope > button.w'); if (mb) { if (SHORT[mb.id]) mb.textContent = SHORT[mb.id]; mb.classList.remove('w'); $('pMain').appendChild(mb); }
   const rb = $('aRedo'); if (rb) $('pMain').prepend(rb); // Xướng lại sits in the dock next to Chấm điểm
   $('pLive').classList.toggle('hidden', ph !== 'sing');
-  // after the tông is named the singer picks the speed (sticky, above Nốt mồi); the count-in follows it
-  $('pSpdRow').classList.toggle('hidden', !(ph === 'ready' || ph === 'sung' || ph === 'sing'));
-  $('pSpd').value = pSpdV(); $('pSpd').disabled = ph === 'sing'; pSpdTxt(info);
   bindActs(it, info, toks);
   if (done) renderResult(it, info);
   renderTimer();
 }
 function bindActs(it, info, toks) {
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  $('pActs').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { IT.keyAns = b.dataset.key; IT.keyOK = IT.keyAns === info.key; IT.phase = 'ready'; renderPrac(); playCue(info.key, toks); });
+  $('pKeyQ').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { IT.keyAns = b.dataset.key; IT.keyOK = IT.keyAns === info.key; IT.phase = 'ready'; renderPrac(); playCue(info.key, toks); });
   on('aRec', () => pSing(it, info, toks));
-  on('aStop', () => { const up = pRun && pRun !== 'starting' ? sungUpTo(pRun) : 0; if (up) pFinish(it, toks, up); else { pStop(); IT.phase = IT.pend ? 'sung' : 'ready'; renderPrac(); } });
+  on('aStop', () => pFinish(it, toks));
   on('aRedo', () => pSing(it, info, toks));
   on('aGrade', () => pGrade(it, toks));
   on('aNext', nextItem);
 }
 // Kiểm tra uses the same live, in-tempo grading as Luyện tập; colours are shown only once the bài is scored
+// Kiểm tra: the singer keeps their own tempo (no count-in); the take is recorded, then cut into notes by pitch changes and matched to the score
 async function pSing(it, info, toks) {
-  $('pAlert').style.display = 'none'; IT.marks = []; IT.why = [];
+  $('pAlert').style.display = 'none';
+  if (S.set.sim) { // simulator: a take at a slightly different tempo, to show that speed does not matter
+    const tk = simRecord(toks, info.bpm * (0.8 + Math.random() * 0.4)); IT.tries = (IT.tries || 0) + 1; return pTake(it, toks, tk);
+  }
   try {
     pRun = 'starting';
-    pRun = await startLive({ toks, time: info.time, bpm: pBpmOf(info), met: false, els: () => pEls, marks: IT.marks, why: IT.why, live: false, ui: { T: 'pLiveTxt', Idx: 'pLiveMsg' }, onEnd: () => pFinish(it, toks) });
-    IT.phase = 'sing'; renderPrac();
+    await micStart((d, rms, count, secs) => {
+      if (!d) return;
+      $('pLiveTxt').textContent = `Đang thu • ${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
+      $('pLiveMsg').textContent = secs > 2.5 && mic && mic.maxRms < 0.002 ? '⚠️ Micro đang thu được im lặng, kiểm tra quyền micro' : 'Hát hết câu theo nhịp của bạn rồi bấm Dừng.';
+      if (secs > 150) $('aStop') && $('aStop').click();
+    }, 0, 60);
+    pRun = 'rec'; IT.phase = 'sing'; renderPrac();
   } catch (err) { pRun = null; showAlert('pAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('pAlert'); }
 }
-// a finished (or stopped) attempt is kept, not scored: the singer may sing again while time remains, then presses Chấm điểm
-function pFinish(it, toks, upto) {
-  const R = pRun; if (!R || R === 'starting') return;
-  const res = liveScore(R, upto), rec = liveStop(R); pRun = null;
-  // a bài stopped half-way cannot pass: the unsung notes count as missed for the grade
-  res.eff = res.part ? Math.round(res.total * res.n / res.of) : res.total;
-  IT.pend = { res, rec, marks: IT.marks, why: IT.why, bpm: R.cfg.bpm }; IT.tries = (IT.tries || 0) + 1; IT.phase = 'sung';
+// one note of the offline grade → colour + reason (same wording as Luyện tập)
+function offJudge(n) {
+  if (!n.found) return { c: 'bad', why: 'Bỏ sót (sai 100%)' };
+  const ad = Math.abs(n.d), pc = Math.min(100, Math.max(1, Math.round(ad * 100)));
+  if (ad > 1) return { c: 'bad', why: `Sai cao độ ${pc}%` };
+  if (ad > 0.5) return { c: 'mid', why: `Sai cao độ ${pc}%` };
+  if (!n.durOK) { const dp = Math.min(100, Math.max(1, Math.round(Math.abs(1 - n.ratio) * 100))); return { c: n.durCredit >= 0.5 ? 'mid' : 'bad', why: `Sai trường độ ${dp}%` }; }
+  return { c: 'ok', why: '' };
+}
+// stop recording and keep the take (not scored yet: the singer may sing again while time remains, then presses Chấm điểm)
+function pFinish(it, toks) {
+  if (pRun !== 'rec') return;
+  const r = micStop(); pRun = null; IT.tries = (IT.tries || 0) + 1;
+  if (!r || r.x.length < r.sr * 0.5) { IT.phase = IT.pend ? 'sung' : 'ready'; showAlert('pAlert', 'Bản thu quá ngắn', ' Hãy hát hết câu rồi mới bấm Dừng.'); renderPrac(); return; }
+  pTake(it, toks, r);
+}
+function pTake(it, toks, r) {
+  const a = Engine.analyse(r.x, r.sr, toks, { relative: S.set.rel });
+  if (!a.segCount) {
+    const lv = Engine.level(r.x); IT.phase = IT.pend ? 'sung' : 'ready'; renderPrac();
+    showAlert('pAlert', lv.peak < 0.003 ? 'Micro chỉ thu được im lặng' : 'Không nhận ra nốt nhạc', lv.peak < 0.003 ? ' Hệ điều hành có thể đang chặn micro (Mac: System Settings → Privacy &amp; Security → Microphone; iPhone: Cài đặt → Safari → Micro). Lần này không bị tính.' : ' Hãy hát nguyên âm rõ từng nốt, cách micro 20–30 cm. Lần này không bị tính.');
+    return;
+  }
+  const J = a.notes.map(offJudge), ok = J.filter(j => j.c === 'ok').length, mid = J.filter(j => j.c === 'mid').length, n = J.length;
+  const total = n ? Math.round(100 * (ok + 0.5 * mid) / n) : 0;
+  const res = { total, eff: total, ok, mid, bad: n - ok - mid, n, of: n, part: false };
+  IT.pend = { res, rec: r, marks: J.map(j => j.c), why: J }; IT.phase = 'sung';
   renderPrac();
 }
 function pGrade(it, toks) {
   const p = IT.pend; if (!p) return;
-  IT.res = p.res; IT.rec = p.rec; IT.bpm = p.bpm; IT.marks = p.marks; IT.why = p.why; IT.pend = null; IT.att = 1; IT.phase = 'graded';
+  IT.res = p.res; IT.rec = p.rec; IT.marks = p.marks; IT.why = p.why; IT.pend = null; IT.att = 1; IT.phase = 'graded';
   applyResult(it, toks, { ...p.res, total: p.res.eff }); save(); renderPrac(); renderPSel();
-  setTimeout(() => $('pRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
 }
 $('pVeil').onclick = $('pVeil').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (IT && IT.phase === 'idle' && curItem()) { IT.phase = 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); } };
 $('pStar').onclick = () => { const it = curItem(); if (!it || it.kind !== 'cau') return; if (S.star[it.n]) delete S.star[it.n]; else S.star[it.n] = 1; save(); renderPrac(); renderPSel(); };
 $('pReplay').onclick = () => IT && IT.rec && playBuf(IT.rec.x, IT.rec.sr);
-$('pSpd').oninput = e => { S.set.tSpd = +e.target.value; const it = curItem(); if (it) pSpdTxt(itemInfo(it)); };
-$('pSpd').onchange = () => save();
-$('pBookT').onclick = () => { S.set.tSpd = 100; save(); $('pSpd').value = 100; const it = curItem(); if (it) pSpdTxt(itemInfo(it)); };
 $('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); playCue(info.key, itemToks(it)); };
 $('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it); playSeq(toks, info.bpm, null, regShift(toks)); };
 function showAlert(id, title, msg) { const a = $(id); a.innerHTML = `<b>⚠️ ${esc(title)}</b>${msg}`; a.style.display = 'block'; }
@@ -1302,23 +1328,20 @@ function applyResult(it, toks, res) {
   // wrong intervals become weak-spot drills
 }
 function renderResult(it, info) {
-  const r = IT.res, ok = (r.eff ?? r.total) >= PASS, el = $('pRes'), last = true;
-  el.classList.remove('hidden');
+  const r = IT.res, ok = (r.eff ?? r.total) >= PASS, sc = r.eff ?? r.total;
   const who = it.kind === 'gen' ? `Đây là <b>bài ngoài sách</b>, app tự soạn theo câu ${it.base} (không tính vào trình độ).` : `Đây là <b>câu ${it.n}</b> trong sách.`;
-  const head = ok ? `<h3 class="g" style="margin:0">Đạt ✓</h3>` : `<h3 class="r" style="margin:0">Chưa đạt</h3>`;
   const note = it.kind === 'gen' ? '' : ok ? 'Đã tự lưu vào trình độ.' : 'Câu này vào mục Chỗ yếu. Đã mở Nghe mẫu chuẩn.';
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">${head}<span class="chip">${it.kind === 'gen' ? 'Ngoài sách' : 'Câu ' + it.n}</span></div>
-    <p class="small" style="margin:6px 0 0">${who}${note ? ' ' + note : ''}</p>
-    ${IT.keyAns != null ? `<p class="small" style="margin:4px 0 0;font-weight:600">Tông: ${IT.keyOK ? '<span class="g">nói đúng ✓</span>' : `<span class="r">nói sai ✗</span> (đáp án ${esc(Engine.keyById(info.key).label.split(' (')[0])})`}</p>` : ''}
-    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap"><h3 class="${ok ? 'g' : r.total >= 50 ? 'o' : 'r'}" style="margin:0">Đúng ${r.total}%</h3><span class="muted small">${r.ok} đúng · ${r.mid} lệch nhẹ · ${r.bad} sai / ${r.n} nốt · ${IT.bpm || info.bpm} nhịp/phút</span></div>
-    ${r.part ? `<p class="small o" style="margin:6px 0 0;font-weight:600">Đã dừng ở nốt ${r.n}/${r.of}: phần đã xướng đúng ${r.total}%, nhưng chưa xướng hết nên cả câu chỉ tính ${r.eff}%.</p>` : ''}
-    <p class="muted small" style="margin:6px 0 0"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`;
+  resBar($('pRes'), `<h3 class="${ok ? 'g' : sc >= 50 ? 'o' : 'r'}">${ok ? 'Đạt ✓' : 'Chưa đạt'} · Đúng ${sc}%</h3><span class="muted small">${it.kind === 'gen' ? 'Bài ngoài sách' : 'Câu ' + it.n}${IT.keyAns != null ? ` · tông ${IT.keyOK ? '<span class="g">đúng</span>' : '<span class="r">sai</span>'}` : ''}</span>`,
+    `<p>${who}${note ? ' ' + note : ''}</p>
+    ${IT.keyAns != null ? `<p style="font-weight:600">Tông: ${IT.keyOK ? '<span class="g">nói đúng ✓</span>' : `<span class="r">nói sai ✗</span> (đáp án ${esc(Engine.keyById(info.key).label.split(' (')[0])})`}</p>` : ''}
+    <p class="muted">${r.ok} đúng · ${r.mid} lệch nhẹ · ${r.bad} sai / ${r.n} nốt. Trường độ so theo tỉ lệ dài ngắn giữa các nốt, theo nhịp của chính bạn.</p>
+    <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`);
 }
 function nextItem() { const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
 function onTimeout() {
   const it = curItem(); if (!it || !IT) return; const toks = itemToks(it);
   // time is up: score the last attempt (stopping the one being sung)
-  if (pRun && pRun !== 'starting') { if (sungUpTo(pRun)) pFinish(it, toks, sungUpTo(pRun)); else pStop(); }
+  if (pRun === 'rec') { const r = micStop(); pRun = null; if (r && r.x.length > r.sr * 0.5) pTake(it, toks, r); }
   if (IT.pend) return pGrade(it, toks);
   IT.marks = []; IT.why = []; IT.res = { total: 0, ok: 0, mid: 0, bad: 0, n: 0, of: 0, part: false }; IT.att = MAX_ATT; IT.phase = 'graded';
   applyResult(it, toks, IT.res); save(); renderPrac();
@@ -1581,12 +1604,10 @@ function freeFinish(ex, all, upto) {
   const d = today(); if (!S.days.includes(d)) S.days.push(d);
   save();
   $('fStat').textContent = statTxt(ex.n); renderPick(ex);
-  const el = $('fRes'); el.classList.remove('hidden');
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 class="${pct >= PASS ? 'g' : pct >= 50 ? 'o' : 'r'}" style="margin:0">Đúng ${pct}%</h3><span class="muted small">${ok} đúng · ${mid} lệch nhẹ · ${notes.length - ok - mid} sai / ${notes.length} nốt · ${fBpm(ex)} nhịp/phút</span></div>${part ? `<p class="small o" style="margin:6px 0 0;font-weight:600">Đã dừng ở nốt ${notes.length}/${all.length}: điểm tính trên ${notes.length} nốt đã xướng.</p>` : ''}
-    <p class="muted small" style="margin:6px 0 0"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Đã lưu: học câu này ${p.fx} lần, cao nhất ${p.fbest}%.</p>
-`;
+  resBar($('fRes'), `<h3 class="${pct >= PASS ? 'g' : pct >= 50 ? 'o' : 'r'}">Đúng ${pct}%</h3><span class="muted small">${ok} đúng · ${mid} lệch nhẹ · ${notes.length - ok - mid} sai${part ? ` · dừng ở nốt ${notes.length}/${all.length}` : ''}</span>`,
+    `<p class="muted">${ok} đúng · ${mid} lệch nhẹ · ${notes.length - ok - mid} sai / ${notes.length} nốt · ${fBpm(ex)} nhịp/phút</p>${part ? `<p class="o" style="font-weight:600">Đã dừng ở nốt ${notes.length}/${all.length}: điểm tính trên ${notes.length} nốt đã xướng.</p>` : ''}
+    <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi. Đã lưu: học câu này ${p.fx} lần, cao nhất ${p.fbest}%.</p>`);
   dockFree();
-  setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
 }
 
 /* =================== CÀI ĐẶT =================== */
