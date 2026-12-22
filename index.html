@@ -59,7 +59,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .staff .tip.ok{background:#2c8452}.staff .tip.mid{background:#b8650f}.staff .tip.bad{background:#c8323f}
 .staff.veil svg{filter:blur(7px);opacity:.45}
 .veilmsg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;color:#6b3618;font-weight:700;padding:20px}
-.staff.veil .veilmsg{display:flex}
+.staff.veil .veilmsg{display:flex;cursor:pointer}
 .fallback{color:#333;padding:12px;font-size:15px}
 .big{font-size:28px;font-weight:800;line-height:1.1}
 .lvl{font-size:32px;font-weight:800;color:var(--accent2);line-height:1.1}
@@ -129,7 +129,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .dock{display:none;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 16px #0001;padding:8px 12px}
 .scr.on .dock{display:block}.dock>*{max-width:696px;margin-left:auto;margin-right:auto}
 .dock .r1{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}.dock .r1 input[type=range]{flex:1;accent-color:var(--accent);height:28px}
-.dock .r2{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px}.dock .r2 button{min-height:46px;font-size:14px;padding:4px;white-space:nowrap;width:100%}
+.dock .r2{display:flex;gap:6px}.dock .r2 button{flex:1 1 auto;min-height:46px;font-size:14px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:420px){.dock .r2{gap:5px}.dock .r2 button{font-size:13px;padding:4px}}.dock .r2 .star{flex:0 0 46px;font-size:22px;padding:0}.dock .r2 .star.on{color:#e0a400}
 body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 .simbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:light-dark(#e8f1fd,#1a2a44);color:var(--blue);border-radius:14px;padding:6px 12px;margin-bottom:10px;font-size:14.5px;font-weight:600}.simbar select{width:auto;min-height:40px;font-size:14.5px;padding:4px 34px 4px 10px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -189,30 +189,32 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
 
 <!-- ============ KIỂM TRA (có chấm, theo trình độ) ============ -->
 <div class="scr" id="sc-prac">
-  <div class="mbar"><button id="pBar" aria-expanded="false"><span id="pBarT">Chọn bài kiểm tra</span><span>▾</span></button></div>
-  <div class="card hidden" id="pScope" style="padding:12px 16px">
-    <p class="lb" style="margin-bottom:6px">Chọn bài kiểm tra</p>
-    <select id="pSel" aria-label="Câu để kiểm tra"></select>
-    <div class="set" style="border:0;padding:8px 0 0"><span>Bài bổ trợ kèm theo<br><small class="muted">tự soạn cùng giọng, nhịp, tiết tấu; không có trong sách</small></span><select id="pGen" style="min-width:110px"><option value="0">Không</option><option value="1">1 bài</option><option value="2">2 bài</option><option value="3">3 bài</option><option value="5">5 bài</option></select></div>
-    <div class="row"><button class="pri" id="pGo">Bắt đầu</button><button id="pStarGo">★ Câu đánh dấu</button></div>
+  <div class="card" id="pScope" style="padding:12px 16px">
+    <p class="lb" style="margin-bottom:6px">Trộn bài kiểm tra ngẫu nhiên <span class="muted small" id="pBarT" style="font-weight:500"></span></p>
+    <label class="chk" style="min-height:40px"><input type="radio" name="tKind" value="learned"> Câu đã học ở Luyện tập</label>
+    <label class="chk" style="min-height:40px"><input type="radio" name="tKind" value="book"> Câu trong sách (chọn từ câu – đến câu)</label>
+    <label class="chk" style="min-height:40px"><input type="radio" name="tKind" value="extra"> Kiểm tra thêm: chỉ bài ngoài sách (app tự soạn)</label>
+    <div class="row" id="tBook" style="margin-top:6px"><label class="small">Từ câu<input type="number" id="tFrom" inputmode="numeric"></label><label class="small">Đến câu<input type="number" id="tTo" inputmode="numeric"></label></div>
+    <div id="tExtra" style="margin-top:6px"><label class="small">Số bài<select id="tCount"><option>3</option><option>5</option><option>10</option><option>15</option><option>20</option></select></label></div>
+    <div class="row"><button class="pri" id="pGo">🔀 Trộn lại</button><button id="pStarGo">★ Trộn câu đánh dấu</button></div>
   </div>
   <div class="simbar hidden"></div>
+  <div class="card res hidden" id="pRes"></div>
   <div class="card" id="pCard">
     <div class="dots hidden" id="pDots"></div>
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap">
       <h3 id="pTitle">–</h3><span class="chip" id="pKind"></span>
     </div>
     <div class="muted small" id="pMeta"></div>
-    <div class="staff veil" id="pStaff"><div class="veilmsg" id="pVeil">Bấm "Mở bài" để xem bản nhạc và bắt đầu tính giờ</div></div>
+    <div class="staff veil" id="pStaff"><div class="veilmsg" id="pVeil" role="button" tabindex="0">👆 Bấm vào đây để mở bài<br>và bắt đầu tính giờ</div></div>
     <div class="muted small" id="pCueTxt" style="margin-top:4px"></div>
     <div class="stack" id="pActs"></div>
-    <div class="live hidden" id="pLive"><span class="pill"><i></i><span id="pLiveTxt">Đang thu</span></span><div class="meter vol"><i id="pVol"></i></div><small class="muted" id="pLiveMsg">Chỉ hiện âm lượng để biết micro có nghe, không hiện cao độ.</small></div>
+    <div class="live hidden" id="pLive"><span class="pill"><i></i><span id="pLiveTxt">Đang thu</span></span><small class="muted" id="pLiveMsg"></small><small class="muted">Kết quả và màu nốt hiện sau khi xướng xong hoặc bấm Dừng.</small></div>
     <div class="alert" id="pAlert"></div>
   </div>
-  <div class="card res hidden" id="pRes"></div>
-  <div class="dock" id="pDock"><div class="r2"><button id="pCue">▶ Nốt mồi</button><button id="pRef" disabled>🔒 Mẫu</button><span id="pMain" style="display:contents"></span></div></div>
+  <div class="dock" id="pDock"><div class="r1 hidden" id="pSpdRow"><b id="pBpm" style="white-space:nowrap">♩ –</b><input type="range" id="pSpd" min="40" max="150" step="5" aria-label="Tốc độ"><button class="link hidden" id="pBookT" style="min-height:0;padding:0;font-size:13px">gốc</button></div><div class="r2"><button id="pCue">▶ Nốt mồi</button><button id="pRef" disabled>🔒 Mẫu</button><button id="pReplay" class="hidden">▶ Nghe lại</button><span id="pMain" style="display:contents"></span><button id="pStar" class="star hidden" aria-label="Đánh dấu câu cần hát lại">☆</button></div></div>
   <div class="card hidden" id="pSum"></div>
-  <div class="card hidden" id="pEmpty"><h3 id="pEmptyT">Chưa có câu nào để kiểm tra</h3><p class="muted" id="pEmptyP">Kiểm tra chỉ dùng các câu bạn đã học ở tab Luyện tập. Hãy xướng ít nhất một câu ở Luyện tập trước.</p><div class="row"><button class="pri" id="moreNew">Kiểm tra câu tiếp theo</button><button id="toFree">Sang Luyện tập</button></div></div>
+  <div class="card hidden" id="pEmpty"><h3 id="pEmptyT">Chưa có câu nào để kiểm tra</h3><p class="muted" id="pEmptyP">Kiểm tra chỉ dùng các câu bạn đã học ở tab Luyện tập. Hãy xướng ít nhất một câu ở Luyện tập trước.</p><div class="row"><button class="pri" id="moreNew">🔀 Trộn bài mới</button><button id="toFree">Sang Luyện tập</button></div></div>
 </div>
 
 <!-- ============ LUYỆN TẬP (tự chọn câu) ============ -->
@@ -227,7 +229,7 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
   </div>
   <div class="card" id="fPickCard">
     <p class="lb">Chọn câu</p>
-    <div class="row" style="margin-top:0;grid-template-columns:3fr 2fr"><select id="fClass"></select><input type="number" id="fJump" inputmode="numeric" placeholder="Gõ số câu"></div>
+    <input type="number" id="fJump" inputmode="numeric" placeholder="Gõ số câu để tìm nhanh">
     <div id="fPick"></div>
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="fOnlyStar"> Chỉ hiện câu đã đánh dấu ★ (câu cần hát lại)</label>
     <div class="legend"><span><b class="g">●</b> Đã thuộc</span><span><b style="color:var(--blue)">●</b> Đã học, chưa đạt</span><span><b class="o">●</b> Chỗ yếu</span><span><b style="color:var(--grey)">●</b> Chưa học</span></div>
@@ -235,8 +237,9 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
   </div>
   <div class="simbar hidden"></div>
   <div class="card" id="fCard">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:4px"><h3 id="fTitle">–</h3><button class="link" id="fStar" style="font-size:24px;text-decoration:none;min-height:40px;padding:0 6px" aria-label="Đánh dấu câu cần hát lại">☆</button></span><span class="chip" id="fStat"></span></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap"><span style="display:flex;align-items:center;gap:4px"><h3 id="fTitle">–</h3></span><span class="chip" id="fStat"></span></div>
     <div class="muted small" id="fMeta"></div>
+    <div class="res hidden" id="fRes" style="margin-top:10px;border:1.5px solid;border-radius:14px;padding:12px"></div>
     <div class="staff" id="fStaff"></div>
     <div class="muted small" id="fCueTxt" style="margin-top:4px"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><button class="link" id="fNames" style="min-height:40px">☐ Hiện tên nốt</button><span class="muted small">Bấm vào nốt để nghe nốt đó</span></div>
@@ -245,12 +248,11 @@ body.docked{padding-bottom:calc(200px + env(safe-area-inset-bottom))}
       <div style="display:flex;gap:22px;align-items:end;margin-top:4px"><div><small class="muted">Đang hát</small><div class="big" id="fNow">–</div></div><div><small class="muted">Cần hát</small><div class="big g" id="fWant">–</div></div></div>
       <div class="cents"><i id="fCents"></i></div><div style="display:flex;justify-content:space-between;font-size:11px" class="muted"><span>thấp</span><span>chuẩn</span><span>cao</span></div>
     </div>
-    <div class="res hidden" id="fRes" style="margin-top:10px;border:1.5px solid;border-radius:14px;padding:12px"></div>
     <div class="alert" id="fAlert"></div>
   </div>
   <div class="dock" id="fDock">
     <div class="r1"><b id="fBpm" style="white-space:nowrap">♩ –</b><input type="range" id="fSpd" min="40" max="150" step="5" aria-label="Tốc độ"><button class="link hidden" id="fBookT" style="min-height:0;padding:0;font-size:13px">gốc</button><label class="chk" style="font-size:13.5px;gap:6px"><input type="checkbox" id="fMet" style="width:20px;height:20px"> Metronome</label></div>
-    <div class="r2"><button id="fCue">▶ Nốt mồi</button><button id="fRef">▶ Nghe mẫu</button><button class="rec" id="fSing">● Xướng âm</button></div>
+    <div class="r2"><button id="fCue">▶ Nốt mồi</button><button id="fRef">▶ Nghe mẫu</button><button id="fReplay" class="hidden">▶ Nghe lại</button><button class="rec" id="fSing">● Xướng âm</button><button id="fStar" class="star" aria-label="Đánh dấu câu cần hát lại">☆</button></div>
   </div>
 </div>
 
@@ -349,7 +351,8 @@ const Engine = (() => {
       const cur = sk in state ? state[sk] : kacc[letter];
       let show = null;
       if (acc !== cur) { show = acc === 0 ? 'n' : acc > 0 ? '#'.repeat(acc) : 'b'.repeat(-acc); state[sk] = acc; }
-      const name = VN[t.deg] + (t.alt > 0 ? '♯' : t.alt < 0 ? '♭' : '');
+      // absolute (fixed-do) note name, as read in the book: G is always Son, whatever the key
+      const name = VN[letter] + (acc > 0 ? '♯'.repeat(acc) : acc < 0 ? '♭'.repeat(-acc) : '');
       return { ...t, midi, letter, octave, acc, show, name };
     });
   }
@@ -687,6 +690,9 @@ function tempoOf(ex) { const t = TEMPO.find(([re]) => re.test(ex.tempo || '')); 
 const SKEY = 'kxa.v2';
 let S = { p: {}, star: {}, weak: [], days: [], goal: null, plan: null, tested: false, start: null, set: { voice: -12, count: true, rel: false, min: 2, sim: 0, gen: 2 }, free: { n: null, key: '', names: false, spd: 100, met: true }, run: null, test: null };
 try { const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); if (o) S = { ...S, ...o, set: { ...S.set, ...(o.set || {}) }, free: { ...S.free, ...(o.free || {}) } }; } catch (e) {}
+S.weak = (S.weak || []).filter(w => w.kind === 'cau'); if (S.run && S.run.items) S.run.items = S.run.items.filter(i => i.kind !== 'int');
+// 22/12: Kiểm tra now defaults to the câu studied in Luyện tập; reset the old saved choice once
+if (!S.set.tk2) { S.set.tKind = 'learned'; S.set.tk2 = 1; if (S.run && !S.run.i) S.run = null; }
 const save = () => { try { localStorage.setItem(SKEY, JSON.stringify(S)); } catch (e) {} };
 const P = n => (S.p[n] ||= { days: {}, tries: 0, best: null, mastered: false });
 const Q = n => S.p[n] || { days: {}, tries: 0, best: null, mastered: false };
@@ -798,8 +804,11 @@ function drawStaff(el, ms, opt) {
     const notes = m.map(mk);
     const v = new VF.Voice({ num_beats: num, beat_value: den }).setMode(VF.Voice.Mode.SOFT); v.addTickables(notes);
     // VexFlow can't squeeze notes below ~14px apart; estimate that minimum plus room for accidentals, dots and flags
-    const need = m.reduce((s, t) => { const [, d, dots] = durOf(t.beats); return s + 16 + (t.show ? 10 : 0) + dots * 6 + (/8|16|32/.test(d) ? 3 : 0); }, 0) + 30;
-    return { notes, v, need };
+    const est = m.reduce((s, t) => { const [, d, dots] = durOf(t.beats); return s + 16 + (t.show ? 10 : 0) + dots * 6 + (/8|16|32/.test(d) ? 3 : 0) + (opt.names ? 8 : 0); }, 0) + 30;
+    // ask VexFlow for the real minimum width (note heads, accidentals, dots and note-name labels) so notes never run over the bar line
+    let min = 0; try { min = new VF.Formatter().joinVoices([v]).preCalculateMinTotalWidth([v]); } catch (e) {}
+    const need = Math.max(est, min * 1.15 + 40);
+    return { notes, v, need, min };
   });
   const headW = first => { const p = new VF.Stave(0, 0, 200).addClef(clef).addKeySignature(opt.vf); if (first && opt.time) p.addTimeSignature(opt.time); return p.getNoteStartX() - p.getX() + 6; };
   const h0 = headW(true), h1 = headW(false);
@@ -824,9 +833,10 @@ function drawStaff(el, ms, opt) {
       if (li === lines.length - 1 && mi === line.length - 1 && !opt.single) st.setEndBarType((VF.BarlineType || VF.Barline.type).END);
       st.setContext(ctx).draw();
       const beams = VF.Beam.generateBeams(b.notes.filter(n => !n.isRest()), den === 8 ? { groups: [new VF.Fraction(3, 8)] } : undefined);
-      new VF.Formatter().joinVoices([b.v]).format([b.v], Math.max(30, w - (st.getNoteStartX() - st.getX()) - 12));
+      new VF.Formatter().joinVoices([b.v]).format([b.v], Math.max(30, w - (st.getNoteStartX() - st.getX()) - 16));
       b.v.draw(ctx, st); beams.forEach(bm => bm.setContext(ctx).draw());
-      const ln = b.notes[b.notes.length - 1]; if (ln && ln.getAbsoluteX() + 12 > x + w) els.over = (els.over || 0) + 1;
+      b.notes.forEach(n => { const e = els.find(e => e.n === n); if (e) e.bar = [x, x + w]; });
+      const ln = b.notes[b.notes.length - 1]; if (ln) { const bx = ln.getBoundingBox && ln.getBoundingBox(); const right = Math.max(ln.getAbsoluteX() + 12, bx ? bx.x + bx.w : 0); if (right > x + w - 1) els.over = (els.over || 0) + 1; }
       x += w;
     });
   });
@@ -877,15 +887,14 @@ function playSeq(seq, bpm, chord, sh) {
   seq.forEach(n => { if (n.type === 'note') tone(ctx, n.midi + sh, t, n.beats * beat * 0.95); if (n.type !== 'bar') t += n.beats * beat; });
   if (chord) chord.forEach(m => tone(ctx, m + sh, t, beat * 2.5, 0.14));
 }
-function cueToks(key) { return Engine.realise(Engine.parseMelody(isMinor(key) ? "la, do mi la" : "do mi son do'"), key); }
-// nốt mồi: arpeggio + chord of the tông, a short pause, then the first note of the câu
+function cueToks(key) { return Engine.realise(Engine.parseMelody(isMinor(key) ? "la, do mi" : "do mi son"), key); }
+// nốt mồi: the three notes of the tonic triad one by one, then the same three together; nothing else
 function playCue(key, ref) {
   const t = cueToks(key), sh = regShift(ref), ctx = ac(), beat = 60 / CUE_BPM; let at = ctx.currentTime + 0.08;
   t.forEach(n => { tone(ctx, n.midi + sh, at, beat * 0.95); at += beat; });
-  t.forEach(n => tone(ctx, n.midi + sh, at, beat * 2, 0.14)); at += beat * 3;
-  const f = ref.find(n => n.type === 'note'); if (f) tone(ctx, f.midi + sh, at, beat * 1.5);
+  t.forEach(n => tone(ctx, n.midi + sh, at, beat * 2, 0.14));
 }
-function cueTxt(key, ref) { const k = Engine.keyById(key), f = ref.find(n => n.type === 'note'); return `Tông ${k.label.split(' (')[0]} · nốt mồi: hợp âm chủ ${isMinor(key) ? 'La–Đô–Mi' : 'Đô–Mi–Son'} rồi nốt đầu ${f ? f.name : ''}`; }
+function cueTxt(key) { const k = Engine.keyById(key); return `Tông ${k.label.split(' (')[0]} · nốt mồi: ${cueToks(key).map(n => n.name).join('–')} rồi đàn cùng lúc 3 nốt`; }
 function playBuf(x, sr) { const ctx = ac(), b = ctx.createBuffer(1, x.length, sr); b.copyToChannel ? b.copyToChannel(x, 0) : b.getChannelData(0).set(x); const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); }
 
 /* ---------- giả lập xướng âm (thử app khi không có micro) ---------- */
@@ -1067,30 +1076,47 @@ $('weakGo').onclick = () => { startRun(true); show('prac'); };
 // per-item live state (not saved): IT
 let IT = null, pEls = [];
 // a Kiểm tra session: any câu in the book (no need to have studied it), each followed by N bài bổ trợ
+const shuffle = a => { a = [...a]; for (let j = a.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; };
+// a Kiểm tra session: câu drawn at random from a range (or from the ★ list); "kiểm tra thêm" swaps about half of them for bài ngoài sách
 function startRun(weakOnly, list) {
-  const items = [], ng = +S.set.gen || 0;
-  if (weakOnly) S.weak.forEach(w => items.push(w.kind === 'cau' ? { kind: 'cau', n: w.n, weak: true } : { kind: 'int', name: w.name, semis: w.semis }));
-  else (list || [S.pick || (BOOK[0] || {}).n]).filter(byN).forEach(n => {
-    items.push({ kind: 'cau', n });
+  let items = [];
+  if (weakOnly) S.weak.filter(w => w.kind === 'cau').forEach(w => items.push({ kind: 'cau', n: w.n, weak: true }));
+  else {
+    // câu trong sách: every câu of the range, shuffled; kiểm tra thêm: N bài ngoài sách, each built on a random câu
+    const [a, b] = tRange(), cnt = +S.set.tCount || 5, kind = tKind(), extra = kind === 'extra' && !list;
     S.genK = S.genK || {};
-    for (let j = 0; j < ng; j++) { const k = S.genK[n] = (S.genK[n] || 0) + 1; items.push({ kind: 'gen', base: n, k }); }
-  });
+    if (extra) items = Array.from({ length: cnt }, () => { const n = BOOK[Math.floor(Math.random() * BOOK.length)].n, k = S.genK[n] = (S.genK[n] || 0) + 1; return { kind: 'gen', base: n, k }; });
+    else items = shuffle(list ? list.filter(byN) : kind === 'learned' ? learned() : BOOK.filter(e => e.n >= a && e.n <= b).map(e => e.n)).map(n => ({ kind: 'cau', n }));
+  }
   S.run = { date: today(), items, i: 0, sum: { mastered: [], need: [], fixed: [], gen: [] } };
   save();
 }
 const starred = () => BOOK.filter(e => S.star[e.n]).map(e => e.n);
-function renderPSel() {
-  if (!byN(S.pick)) S.pick = S.free.n && byN(S.free.n) ? S.free.n : (BOOK[0] || {}).n;
-  $('pSel').innerHTML = BOOK.map(e => `<option value="${e.n}" ${e.n === S.pick ? 'selected' : ''}>${S.star[e.n] ? '★ ' : ''}Câu ${e.n} · ${esc(statTxt(e.n))}</option>`).join('');
-  $('pGen').value = String(S.set.gen ?? 2);
-  $('pBarT').textContent = `Câu ${S.pick} · ${+S.set.gen ? S.set.gen + ' bài bổ trợ' : 'không bổ trợ'} · đổi bài`;
-  const k = starred().length; $('pStarGo').disabled = !k; $('pStarGo').textContent = `★ Câu đánh dấu (${k})`;
+const learned = () => BOOK.filter(e => Q(e.n).fx).map(e => e.n);
+const tKind = () => ['book', 'extra'].includes(S.set.tKind) ? S.set.tKind : 'learned';
+function tRange() {
+  const lo = BOOK.length ? BOOK[0].n : 1, hi = BOOK.length ? BOOK[BOOK.length - 1].n : 1;
+  let a = Math.max(lo, Math.min(hi, +S.set.tFrom || lo)), b = Math.max(lo, Math.min(hi, +S.set.tTo || hi)); if (a > b) [a, b] = [b, a];
+  return [a, b];
 }
-$('pSel').onchange = e => { S.pick = +e.target.value; save(); renderPSel(); };
-$('pBar').onclick = () => { const h = $('pScope').classList.toggle('hidden'); $('pBar').setAttribute('aria-expanded', !h); };
-$('pGen').onchange = e => { S.set.gen = +e.target.value; save(); renderPSel(); };
-$('pGo').onclick = () => { $('pScope').classList.add('hidden'); if (mic) recStop(true); startRun(false); IT = null; renderPrac(); $('pCard').scrollIntoView({ behavior: 'smooth' }); };
-$('pStarGo').onclick = () => { $('pScope').classList.add('hidden'); if (mic) recStop(true); startRun(false, starred()); IT = null; renderPrac(); $('pCard').scrollIntoView({ behavior: 'smooth' }); };function curItem() { const r = S.test || S.run; return r && r.items[r.i]; }
+function renderPSel() {
+  const [a, b] = tRange(), cnt = +S.set.tCount || 5, kind = tKind();
+  $('tFrom').value = a; $('tTo').value = b; $('tCount').value = String(cnt);
+  document.querySelectorAll('[name=tKind]').forEach(r => r.checked = r.value === kind);
+  $('tBook').classList.toggle('hidden', kind !== 'book'); $('tExtra').classList.toggle('hidden', kind !== 'extra');
+  const nl = learned().length;
+  $('pBarT').textContent = kind === 'extra' ? `· ${cnt} bài ngoài sách` : kind === 'learned' ? `· ${nl} câu đã học` : `· ${BOOK.filter(e => e.n >= a && e.n <= b).length} câu`;
+  $('pGo').disabled = kind === 'learned' && !nl;
+  const k = starred().length; $('pStarGo').disabled = !k; $('pStarGo').textContent = `★ Trộn câu đánh dấu (${k})`;
+}
+// changing the choice mixes a new set at once; the button only re-shuffles the same choice
+const newTest = (list, keep) => { pStop(); startRun(false, list); IT = null; renderPSel(); renderPrac(); if (!keep) window.scrollTo(0, 0); };
+['tFrom', 'tTo'].forEach(id => $(id).onchange = e => { S.set[id] = +e.target.value; save(); newTest(null, 1); });
+$('tCount').onchange = e => { S.set.tCount = +e.target.value; save(); newTest(null, 1); };
+document.querySelectorAll('[name=tKind]').forEach(r => r.onchange = () => { S.set.tKind = r.value; save(); newTest(null, 1); });
+$('pGo').onclick = () => newTest();
+$('pStarGo').onclick = () => newTest(starred());
+function curItem() { const r = S.test || S.run; return r && r.items[r.i]; }
 function enterPrac() {
   if (!BOOK.length) { $('pDock').classList.add('hidden'); $('pCard').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pRes').classList.add('hidden'); $('pSum').classList.remove('hidden'); $('pSum').innerHTML = '<h3>Chưa có bài tập</h3><p class="muted">Vào Trang chủ để nạp file bài tập.</p>'; return; }
   renderPSel();
@@ -1110,7 +1136,7 @@ function itemToks(it) {
   return [toks[0], n2];
 }
 function itemInfo(it) {
-  if (it.kind === 'gen') { const ex = genEx(it.base, it.k), tp = tempoOf(ex); return { title: `Bài bổ trợ ${it.base}.${it.k}`, key: ex.key, time: ex.time, clef: ex.clef, bpm: tp.bpm, meta: `Không có trong sách · tự soạn cùng giọng, nhịp, tiết tấu với câu ${it.base} · ${Engine.keyById(ex.key).label} · nhịp ${ex.time} · ${tp.vn}`, meta0: `Không có trong sách · tự soạn theo câu ${it.base} · nhịp ${ex.time} · ${tp.vn}`, src: ex.src }; }
+  if (it.kind === 'gen') { const ex = genEx(it.base, it.k), tp = tempoOf(ex); return { title: `Bài ngoài sách`, key: ex.key, time: ex.time, clef: ex.clef, bpm: tp.bpm, meta: `Không có trong sách · tự soạn cùng giọng, nhịp, tiết tấu với câu ${it.base} · ${Engine.keyById(ex.key).label} · nhịp ${ex.time} · ${tp.vn}`, meta0: `Không có trong sách · app tự soạn · nhịp ${ex.time} · ${tp.vn}`, src: ex.src }; }
   if (it.kind === 'cau') { const ex = byN(it.n), tp = tempoOf(ex); return { title: `Câu ${it.n}`, key: ex.key, time: ex.time, clef: ex.clef, bpm: tp.bpm, meta: `Câu trong sách · ${Engine.keyById(ex.key).label} · nhịp ${ex.time} · ${tp.vn} (${ex.tempo})`, meta0: `Câu trong sách · nhịp ${ex.time} · ${tp.vn} (${ex.tempo})`, src: ex.src }; }
   return { title: it.name, key: 'C', time: '4/4', clef: 'treble', bpm: 72, meta: 'Nghe nốt mồi (âm chủ Đô), hát nốt Đô rồi nhảy quãng. Cần đúng 3 lần liên tiếp.' };
 }
@@ -1134,9 +1160,9 @@ function keyFeedback(id, toks) {
   return IT.keyOK ? `<div class="note" style="margin-top:0"><b class="g">✓ Nói đúng tông: ${esc(name)}.</b> ${esc(why)}</div>`
     : `<div class="note" style="margin-top:0"><b class="r">✗ Chưa đúng tông.</b> Bạn chọn ${esc(Engine.keyById(IT.keyAns).label.split(' (')[0])}, đáp án là <b>${esc(name)}</b>. ${esc(why)}</div>`;
 }
-function newIT() { IT = { phase: 'idle', att: 0, rec: null, res: null, deadline: null, pausedAt: null }; }
+function newIT() { IT = { phase: 'idle', att: 0, rec: null, res: null, deadline: null, pausedAt: null, marks: [], why: [] }; }
 function resumeRun() { if (IT && IT.pausedAt && IT.deadline) { IT.deadline += Date.now() - IT.pausedAt; IT.pausedAt = null; } }
-function pauseRun() { if (mic) recStop(true); if (IT && IT.deadline && !IT.pausedAt && IT.phase !== 'graded' && IT.phase !== 'idle') IT.pausedAt = Date.now(); }
+function pauseRun() { if (pRun) { pStop(); if (IT && IT.phase === 'sing') IT.phase = IT.pend ? 'sung' : 'ready'; } if (IT && IT.deadline && !IT.pausedAt && IT.phase !== 'graded' && IT.phase !== 'idle') IT.pausedAt = Date.now(); }
 function renderTimer() {
   const el = $('timer');
   const on = tab === 'prac' && IT && IT.deadline && IT.phase !== 'graded' && IT.phase !== 'idle' && !(curItem() || {}).kind?.startsWith('int');
@@ -1151,122 +1177,107 @@ function cls(n) { if (!n.found) return 'bad'; const ad = Math.abs(n.d); if (ad <
 function pitchTxt(n) { if (!n.found) return 'Bỏ sót (không nghe thấy nốt này)'; const ad = Math.abs(n.d), hl = n.d > 0 ? 'cao' : 'thấp'; if (ad <= 0.5) return 'Cao độ đúng'; if (ad <= 0.75) return `Cao độ hơi ${hl}: lệch ${Math.round(ad * 100)}% bán cung`; return `Sai cao độ: ${hl} hơn ≈${Math.max(1, Math.round(ad))} bán cung`; }
 function durTxt(n) { if (!n.found) return ''; if (n.durOK) return 'trường độ đúng'; const pc = Math.round(Math.abs(1 - n.ratio) * 100); return n.ratio < 1 ? `trường độ ngắn hơn ${pc}%` : `trường độ dài hơn ${pc}%`; }
 
+let pRun = null;
+const pSpdV = () => Math.min(150, Math.max(40, +S.set.tSpd || 100));
+const pBpmOf = info => Math.round(info.bpm * pSpdV() / 100);
+function pSpdTxt(info) { $('pBpm').textContent = `${pBpmOf(info)}/ph · ${pSpdV()}%`; $('pBookT').classList.toggle('hidden', pSpdV() === 100); }
+function pStop() { if (pRun && pRun !== 'starting') { liveStop(pRun); } pRun = null; }
 function renderPrac() {
-  const run = S.test || S.run, it = curItem();
-  const testMode = !!S.test;
+  const run = S.run, it = curItem();
   $('pRes').classList.add('hidden'); $('pSum').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pCard').classList.remove('hidden');
-  $('pDots').classList.toggle('hidden', !testMode);
-  if (testMode) $('pDots').innerHTML = run.items.map((_, i) => `<i class="${i < run.i ? 'd' : i === run.i ? 'c' : ''}"></i>`).join('');
+  $('pDots').classList.add('hidden');
   $('pDock').classList.toggle('hidden', !it);
   if (!it) {
     $('pCard').classList.add('hidden');
-    if (testMode) return renderTestResult();
-    if (run.sum.mastered.length || run.sum.need.length || run.sum.fixed.length || (run.sum.gen || []).length) return renderSummary();
-    $('pEmptyT').textContent = 'Đã xong bài kiểm tra'; $('pEmptyP').textContent = 'Chọn câu khác ở trên rồi bấm "Bắt đầu kiểm tra".';
+    if (run && (run.sum.mastered.length || run.sum.need.length || run.sum.fixed.length || (run.sum.gen || []).length)) return renderSummary();
+    const none = tKind() === 'learned' && !learned().length;
+    $('pEmptyT').textContent = none ? 'Chưa có câu nào đã học' : 'Đã xong bài kiểm tra';
+    $('pEmptyP').textContent = none ? 'Chế độ mặc định trộn các câu bạn đã xướng ở Luyện tập. Hãy học ở Luyện tập trước, hoặc chọn "Câu trong sách" / "Kiểm tra thêm" ở trên.' : 'Bấm "Trộn bài mới" để kiểm tra tiếp.';
     $('pEmpty').classList.remove('hidden'); return;
   }
-  const ik = run.i + ':' + (it.n || it.name || 'g' + it.base + '.' + it.k);
+  const ik = run.i + ':' + (it.n || 'g' + it.base + '.' + it.k);
   if (!IT || IT.key !== ik) { newIT(); IT.key = ik; }
-  const info = itemInfo(it), toks = itemToks(it);
-  $('pTitle').textContent = info.title;
-  $('pKind').textContent = testMode ? `Câu ${run.i + 1}/${run.items.length}` : it.kind === 'int' ? `Chỗ yếu · ${(S.weak.find(w => w.name === it.name) || { streak: 0 }).streak}/${WEAK_STREAK} đúng liền` : it.weak ? `Ôn chỗ yếu · ${(weakOf(it.n) || { streak: 0 }).streak}/${WEAK_STREAK}` : `${it.kind === 'gen' ? 'Bài bổ trợ' : 'Câu trong sách'} · ${run.i + 1}/${run.items.length} · lượt ${Math.min(IT.att + 1, MAX_ATT)}/${MAX_ATT}`;
-  const keyOpen = it.kind === 'int' || IT.keyAns != null; // the tông stays hidden until the singer has named it
-  $('pMeta').textContent = it.kind === 'int' ? info.meta : info.meta0; // Kiểm tra never prints the tông: naming it is part of the test $('pCueTxt').textContent = keyOpen && it.kind !== 'int' ? cueTxt(info.key, toks) : '';
-  $('pCue').disabled = !keyOpen; $('pCue').textContent = keyOpen ? '▶ Nốt mồi' : '🔒 Nốt mồi';
-  const open = IT.phase !== 'idle' || it.kind === 'int';
-  const reveal = !testMode && IT.phase === 'graded' && (IT.res.total >= PASS || IT.att >= MAX_ATT || it.kind === 'int');
-  const colors = IT.phase === 'graded' && IT.res && IT.res.notes && !testMode ? IT.res.notes.map(n => COL[cls(n)]) : null;
-  $('pStaff').classList.toggle('veil', !open);
-  pEls = drawStaff($('pStaff'), it.kind === 'int' ? [toks] : Engine.measures(toks, info.time), { vf: Engine.keyById(info.key).vf, time: it.kind === 'int' ? null : info.time, clef: info.clef, colors, names: reveal, single: it.kind === 'int', scale: SC(), tip: i => { const n = IT.phase === 'graded' && IT.res && IT.res.notes && IT.res.notes[i]; if (!n) return null; const c = cls(n); return { c, t: c === 'ok' ? 'Đọc đúng ✓' : pitchTxt(n) + (durTxt(n) ? ', ' + durTxt(n) : '') }; }, onTap: reveal ? (i, t) => tapNote(pEls, i, t, toks) : null });
+  const info = itemInfo(it), toks = itemToks(it), ph = IT.phase, done = ph === 'graded';
+  // the câu number stays hidden until the result: the singer must not know which câu it is
+  $('pTitle').textContent = done ? info.title : `Bài ${run.i + 1}/${run.items.length}`;
+  $('pKind').textContent = it.kind === 'gen' ? 'Ngoài sách' : 'Trong sách';
+  const keyOpen = IT.keyAns != null; // the tông stays hidden until the singer has named it
+  $('pMeta').textContent = info.meta0;
+  $('pCueTxt').textContent = keyOpen ? cueTxt(info.key, toks) : '';
+  $('pCue').disabled = !keyOpen; const sm = innerWidth < 420; $('pCue').textContent = (keyOpen ? '▶ ' : '🔒 ') + (sm ? 'Mồi' : 'Nốt mồi');
+  const reveal = done;
+  $('pStaff').classList.toggle('veil', ph === 'idle');
+  pEls = drawStaff($('pStaff'), Engine.measures(toks, info.time), { vf: Engine.keyById(info.key).vf, time: info.time, clef: info.clef, names: false, scale: SC(),
+    tip: i => done && IT.why[i] ? { c: IT.why[i].c, t: IT.why[i].why || 'Đọc đúng ✓' } : null, onTap: reveal ? (i, t) => tapNote(pEls, i, t, toks) : null });
+  if (done) IT.marks.forEach((c, i) => c && mark(pEls, i, c));
   $('pRef').disabled = !reveal; $('pRef').textContent = reveal ? '▶ Mẫu' : '🔒 Mẫu';
   const A = [];
-  const ph = IT.phase;
-  if (ph === 'idle') A.push(`<button class="pri w" id="aOpen">Mở bài & bắt đầu tính giờ (${S.set.min} phút)</button>`, `<div class="muted small">Các bước: 1 xem bản nhạc → 2 nói tông → 3 nghe nốt mồi → 4 xướng âm.</div>`);
+  if (ph === 'idle') A.push(`<div class="muted small">Bấm vào khung bản nhạc để mở bài, đồng hồ ${S.set.min} phút bắt đầu chạy. Các bước: 1 xem bản nhạc → 2 nói tông → 3 nghe nốt mồi → 4 xướng âm.</div>`);
   if (ph === 'key') { IT.keyOpts ||= keyOptions(info.key); A.push(`<div class="live" style="margin-top:0"><b>Bước 2 · Bài này ở tông gì?</b><div class="muted small">Xem hoá biểu và nốt kết rồi chọn. Trả lời xong mới được nghe nốt mồi.</div><div class="row">${IT.keyOpts.map(k => `<button data-key="${k}">${esc(Engine.keyById(k).label.split(' (')[0])}</button>`).join('')}</div></div>`); }
-  if (IT.keyAns != null && ph !== 'idle' && ph !== 'key' && it.kind !== 'int') A.unshift(keyFeedback(info.key, toks));
-  if (ph === 'ready') A.push(`<button class="rec w" id="aRec">● Xướng âm</button>`, `<label class="link" style="text-align:center;position:relative;cursor:pointer">hoặc tải file ghi âm có sẵn<input type="file" accept="audio/*" id="aUp" style="position:absolute;inset:0;opacity:0"></label>`);
-  if (ph === 'rec') A.push(`<button class="dark w" id="aStop">■ Dừng thu</button>`);
-  if (ph === 'recorded') {
-    A.push(`<div class="live"><b>Đã thu ${IT.rec.x.length / IT.rec.sr | 0} giây</b><div class="muted small">Nghe lại được sau khi nộp bài.</div><div class="row"><button id="aRedo" class="w" style="grid-column:1/-1">↻ Xướng lại từ đầu</button></div></div>`);
-    A.push(`<button class="okb w" id="aGrade">✓ ${testMode ? 'Nộp câu này' : it.kind === 'int' || it.weak ? 'Chấm điểm' : `Chấm điểm (dùng lượt ${IT.att + 1}/${MAX_ATT})`}</button>`);
-  }
-  if ((ph === 'ready' || ph === 'recorded') && testMode) A.push(`<button class="link" id="aSkip">Câu này quá khó, bỏ qua (tính 0%)</button>`);
-  if (ph === 'graded') {
-    if (testMode) A.push(`<button class="pri w" id="aNext">Câu tiếp theo ›</button>`);
-    else if (it.kind === 'int' || it.weak) { const w = it.kind === 'int' ? S.weak.find(w => w.name === it.name) : weakOf(it.n); if (w) A.push(`<button class="pri w" id="aAgain">↻ Hát lại (${w.streak}/${WEAK_STREAK} đúng liền)</button>`, `<button id="aNext">Để mai, sang mục tiếp ›</button>`); else A.push(`<button class="pri w" id="aNext">Đã gỡ khỏi chỗ yếu 🎉 Tiếp ›</button>`); }
-    else if (IT.res.total < PASS && IT.att < MAX_ATT) A.push(`<button class="rec w" id="aRedo2">↻ Xướng lại (lượt ${IT.att + 1}/${MAX_ATT})</button>`);
-    else A.push(`<button class="pri w" id="aNext">Câu tiếp theo ›</button>`);
-  }
-  if (!testMode && ph !== 'rec') A.push(`<button class="link" id="aEnd">Kết thúc buổi tập</button>`);
+  if (keyOpen && ph !== 'idle' && ph !== 'key') A.unshift(keyFeedback(info.key, toks));
+  if (ph === 'ready') A.push(`<button class="rec w" id="aRec">● Xướng âm</button>`, `<div class="muted small">Chỉnh tốc độ ở thanh dưới, app đếm vào theo tốc độ đó rồi mới nghe (hiện ${pBpmOf(info)} nhịp/phút). Còn giờ thì xướng lại bao nhiêu lần cũng được; thấy ổn thì bấm Chấm điểm. Hết giờ app tự chấm lần xướng cuối.</div>`);
+  if (ph === 'sing') A.push(`<button class="dark w" id="aStop">■ Dừng</button>`);
+  if (ph === 'sung') A.push(`<button class="okb w" id="aGrade">✓ Chấm điểm</button>`, `<div class="live"><b>Đã xướng xong${IT.tries > 1 ? ` (lần ${IT.tries})` : ''}</b><div class="muted small">${IT.pend.res.part ? `Dừng ở nốt ${IT.pend.res.n}/${IT.pend.res.of}. ` : ''}Chấm lần xướng này, hoặc xướng lại nếu còn giờ. Chấm rồi thì không xướng lại được nữa.</div></div>`, `<button id="aRedo">↻ Xướng lại</button>`);
+  if (done) A.push(`<button class="pri w" id="aNext">${run.i + 1 < run.items.length ? 'Bài tiếp theo ›' : 'Xem tổng kết ›'}</button>`);
   $('pActs').innerHTML = A.join('');
   // the main action sits in the bottom dock, next to Nốt mồi / Mẫu
-  const SHORT = { aOpen: '▶ Mở bài', aRec: '● Xướng âm', aStop: '■ Dừng thu', aGrade: testMode ? '✓ Nộp bài' : '✓ Chấm điểm', aRedo2: '↻ Xướng lại', aAgain: '↻ Hát lại', aNext: 'Tiếp ›' };
+  const SHORT = { aOpen: '▶ Mở bài', aRec: '● Xướng âm', aStop: '■ Dừng', aGrade: '✓ Chấm điểm', aNext: 'Tiếp ›' };
+  const book = it.kind === 'cau', st = book && !!S.star[it.n];
+  $('pStar').classList.toggle('hidden', !(book && done)); $('pStar').textContent = st ? '★' : '☆'; $('pStar').classList.toggle('on', st);
+  $('pReplay').classList.toggle('hidden', !(done && IT.rec));
   $('pMain').innerHTML = ''; const mb = $('pActs').querySelector(':scope > button.w'); if (mb) { if (SHORT[mb.id]) mb.textContent = SHORT[mb.id]; mb.classList.remove('w'); $('pMain').appendChild(mb); }
-  $('pLive').classList.toggle('hidden', ph !== 'rec');
+  const rb = $('aRedo'); if (rb) $('pMain').prepend(rb); // Xướng lại sits in the dock next to Chấm điểm
+  $('pLive').classList.toggle('hidden', ph !== 'sing');
+  // after the tông is named the singer picks the speed (sticky, above Nốt mồi); the count-in follows it
+  $('pSpdRow').classList.toggle('hidden', !(ph === 'ready' || ph === 'sung' || ph === 'sing'));
+  $('pSpd').value = pSpdV(); $('pSpd').disabled = ph === 'sing'; pSpdTxt(info);
   bindActs(it, info, toks);
-  if (ph === 'graded' && !testMode) renderResult(it);
+  if (done) renderResult(it, info);
   renderTimer();
 }
 function bindActs(it, info, toks) {
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  const up = $('aUp'); if (up) up.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const buf = await f.arrayBuffer(), ctx = ac(); const ab = await new Promise((res, rej) => { const pr = ctx.decodeAudioData(buf, res, rej); if (pr && pr.then) pr.then(res, rej); }); const x = new Float32Array(ab.length); for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / ab.numberOfChannels; } IT.rec = { x, sr: ab.sampleRate }; IT.phase = 'recorded'; renderPrac(); } catch (err) { showAlert('pAlert', 'Không đọc được file', ' Hãy thử file .m4a, .mp3 hoặc .wav.'); } };
-  on('aOpen', () => { IT.phase = it.kind === 'int' ? 'ready' : 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); });
   $('pActs').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { IT.keyAns = b.dataset.key; IT.keyOK = IT.keyAns === info.key; IT.phase = 'ready'; renderPrac(); playCue(info.key, toks); });
-  on('aRec', () => recStart(info));
-  on('aStop', () => recStop());
-  on('aRedo', () => recStart(info));
-  on('aPlay', () => playBuf(IT.rec.x, IT.rec.sr));
-  on('aGrade', () => gradeIt(it, toks));
-  on('aSkip', () => { recordTest(0); });
-  on('aRedo2', () => { IT.phase = 'ready'; IT.rec = null; renderPrac(); });
-  on('aAgain', () => { IT.phase = 'ready'; IT.rec = null; renderPrac(); });
+  on('aRec', () => pSing(it, info, toks));
+  on('aStop', () => { const up = pRun && pRun !== 'starting' ? sungUpTo(pRun) : 0; if (up) pFinish(it, toks, up); else { pStop(); IT.phase = IT.pend ? 'sung' : 'ready'; renderPrac(); } });
+  on('aRedo', () => pSing(it, info, toks));
+  on('aGrade', () => pGrade(it, toks));
   on('aNext', nextItem);
-  on('aEnd', () => { pauseRun(); const r = S.run; r.i = r.items.length; save(); IT = null; renderPrac(); });
 }
+// Kiểm tra uses the same live, in-tempo grading as Luyện tập; colours are shown only once the bài is scored
+async function pSing(it, info, toks) {
+  $('pAlert').style.display = 'none'; IT.marks = []; IT.why = [];
+  try {
+    pRun = 'starting';
+    pRun = await startLive({ toks, time: info.time, bpm: pBpmOf(info), met: false, els: () => pEls, marks: IT.marks, why: IT.why, live: false, ui: { T: 'pLiveTxt', Idx: 'pLiveMsg' }, onEnd: () => pFinish(it, toks) });
+    IT.phase = 'sing'; renderPrac();
+  } catch (err) { pRun = null; showAlert('pAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('pAlert'); }
+}
+// a finished (or stopped) attempt is kept, not scored: the singer may sing again while time remains, then presses Chấm điểm
+function pFinish(it, toks, upto) {
+  const R = pRun; if (!R || R === 'starting') return;
+  const res = liveScore(R, upto), rec = liveStop(R); pRun = null;
+  // a bài stopped half-way cannot pass: the unsung notes count as missed for the grade
+  res.eff = res.part ? Math.round(res.total * res.n / res.of) : res.total;
+  IT.pend = { res, rec, marks: IT.marks, why: IT.why, bpm: R.cfg.bpm }; IT.tries = (IT.tries || 0) + 1; IT.phase = 'sung';
+  renderPrac();
+}
+function pGrade(it, toks) {
+  const p = IT.pend; if (!p) return;
+  IT.res = p.res; IT.rec = p.rec; IT.bpm = p.bpm; IT.marks = p.marks; IT.why = p.why; IT.pend = null; IT.att = 1; IT.phase = 'graded';
+  applyResult(it, toks, { ...p.res, total: p.res.eff }); save(); renderPrac(); renderPSel();
+  setTimeout(() => $('pRes').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+$('pVeil').onclick = $('pVeil').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (IT && IT.phase === 'idle' && curItem()) { IT.phase = 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); } };
+$('pStar').onclick = () => { const it = curItem(); if (!it || it.kind !== 'cau') return; if (S.star[it.n]) delete S.star[it.n]; else S.star[it.n] = 1; save(); renderPrac(); renderPSel(); };
+$('pReplay').onclick = () => IT && IT.rec && playBuf(IT.rec.x, IT.rec.sr);
+$('pSpd').oninput = e => { S.set.tSpd = +e.target.value; const it = curItem(); if (it) pSpdTxt(itemInfo(it)); };
+$('pSpd').onchange = () => save();
+$('pBookT').onclick = () => { S.set.tSpd = 100; save(); $('pSpd').value = 100; const it = curItem(); if (it) pSpdTxt(itemInfo(it)); };
 $('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); playCue(info.key, itemToks(it)); };
 $('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it); playSeq(toks, info.bpm, null, regShift(toks)); };
-
-async function recStart(info) {
-  const cntP = fPlan({ time: info.time }, itemToks(curItem()));
-  $('pAlert').style.display = 'none';
-  if (S.set.sim) { const it = curItem(); IT.rec = simRecord(itemToks(it), info.bpm); IT.phase = 'recorded'; renderPrac(); return; }
-  try {
-    await micStart((d, rms, count, secs) => {
-      if (count) { $('pLiveTxt').textContent = `Chuẩn bị… ${count}`; return; }
-      $('pLiveTxt').textContent = `Đang thu • ${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
-      $('pVol').style.width = Math.min(100, rms * 600) + '%';
-      $('pLiveMsg').textContent = secs > 2.5 && mic && mic.maxRms < 0.002 ? '⚠️ Micro đang thu được im lặng, kiểm tra quyền micro' : 'Chỉ hiện âm lượng để biết micro có nghe, không hiện cao độ.';
-      if (secs > 150) recStop();
-    }, S.set.count ? cntP.cnt / cntP.unit : 0, info.bpm / cntP.unit);
-    IT.phase = 'rec'; renderPrac();
-  } catch (err) { showAlert('pAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('pAlert'); }
-}
-function recStop(silent) {
-  const r = micStop(); if (!r) return;
-  if (r.x.length < r.sr * 0.5) { IT.phase = IT.rec ? 'recorded' : 'ready'; if (!silent) showAlert('pAlert', 'Bản thu quá ngắn', 'Hãy hát hết câu rồi mới bấm dừng.'); }
-  else { IT.rec = r; IT.phase = 'recorded'; }
-  if (!silent) renderPrac(); else if (IT.phase === 'rec') IT.phase = IT.rec ? 'recorded' : 'ready';
-}
 function showAlert(id, title, msg) { const a = $(id); a.innerHTML = `<b>⚠️ ${esc(title)}</b>${msg}`; a.style.display = 'block'; }
 
-function analyse(x, sr, toks) {
-  const r = Engine.analyse(x, sr, toks, { relative: S.set.rel });
-  if (!r.segCount) return null;
-  return { total: r.total, pitch: r.pitch, dur: r.dur, notes: r.notes.map(n => ({ found: n.found, d: n.found ? +n.d.toFixed(2) : 0, durOK: !!n.durOK, ratio: n.ratio ? +n.ratio.toFixed(2) : 1 })) };
-}
-function gradeIt(it, toks) {
-  const res = analyse(IT.rec.x, IT.rec.sr, toks);
-  if (!res) {
-    const lv = Engine.level(IT.rec.x);
-    showAlert('pAlert', lv.peak < 0.003 ? 'Micro chỉ thu được im lặng' : 'Không nhận ra nốt nhạc', lv.peak < 0.003 ? ' Hệ điều hành có thể đang chặn micro (Mac: System Settings → Privacy &amp; Security → Microphone; iPhone: Cài đặt → Safari → Micro). Lượt này không bị tính.' : ' Hãy hát nguyên âm rõ từng nốt, cách micro 20–30 cm. Lượt này không bị tính.');
-    return;
-  }
-  if (S.test) { IT.res = res; recordTest(res.total); return; }
-  IT.res = res; IT.att++; IT.phase = 'graded';
-  applyResult(it, toks, res);
-  save(); renderPrac(); renderPSel();
-  setTimeout(() => $('pRes').scrollIntoView({ behavior: 'smooth' }), 50);
-}
 // auto-update level: first graded attempt of the day decides "thuộc"; weak items need 3 correct in a row
 function applyResult(it, toks, res) {
   const d = today(); if (!S.days.includes(d)) S.days.push(d);
@@ -1289,42 +1300,29 @@ function applyResult(it, toks, res) {
     else { if (!weakOf(it.n)) S.weak.push({ kind: 'cau', n: it.n, streak: 0 }); if (!sum.need.find(x => x.n === it.n)) sum.need.push({ n: it.n, s: res.total }); }
   }
   // wrong intervals become weak-spot drills
-  if (!it.weak) {
-    // only intervals missed at least twice in this câu become drills (max 2 per câu)
-    const ns = toks.filter(t => t.type === 'note'), cnt = {};
-    res.notes.forEach((n, i) => {
-      if (i === 0 || cls(n) !== 'bad' || !ns[i] || !ns[i - 1] || !res.notes[i - 1].found) return;
-      const s = ns[i].midi - ns[i - 1].midi; if (s === 0 || Math.abs(s) > 12) return;
-      cnt[s] = (cnt[s] || 0) + 1;
-    });
-    Object.entries(cnt).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 2).forEach(([s]) => {
-      const name = intName(+s); if (!S.weak.find(w => w.name === name)) S.weak.push({ kind: 'int', name, semis: +s, streak: 0 });
-    });
-  }
 }
-function renderResult(it) {
-  const r = IT.res, ok = r.total >= PASS, el = $('pRes'), last = IT.att >= MAX_ATT || it.kind === 'int' || it.weak;
+function renderResult(it, info) {
+  const r = IT.res, ok = (r.eff ?? r.total) >= PASS, el = $('pRes'), last = true;
   el.classList.remove('hidden');
-  const head = it.kind === 'gen' ? (ok ? '<h3 class="g">Đạt ✓</h3><p class="muted">Bài bổ trợ (không có trong sách), không tính vào trình độ câu trong sách.</p>' : last ? '<h3 class="r">Chưa đạt</h3><p class="muted">Bài bổ trợ, không tính vào trình độ. Đã mở tên nốt và Nghe mẫu chuẩn.</p>' : `<h3 class="o">Lượt ${IT.att}/${MAX_ATT}: cần chỉnh lại</h3><p class="muted">Sửa các nốt tô cam/đỏ rồi xướng lại.</p>`)
-    : ok ? `<h3 class="g">Đạt ✓</h3><p class="muted">${it.kind === 'cau' && !it.weak && IT.att === 1 ? 'Đạt ngay lượt đầu, câu này được tính là đã thuộc. Đã tự lưu vào trình độ.' : 'Đã tự lưu vào trình độ.'}</p>`
-    : last ? `<h3 class="r">Chưa đạt</h3><p class="muted">Câu này vào mục Chỗ yếu, sẽ được ôn tới khi đúng 3 lần liên tiếp. Đã mở tên nốt và Nghe mẫu chuẩn.</p>`
-    : `<h3 class="o">Lượt ${IT.att}/${MAX_ATT}: cần chỉnh lại</h3><p class="muted">Chưa lộ đáp án. Sửa các nốt tô cam/đỏ rồi xướng lại.</p>`;
-  el.innerHTML = head + (IT.keyAns != null ? `<p class="small" style="margin:0 0 8px;font-weight:600">Tông: ${IT.keyOK ? '<span class="g">nói đúng ✓</span>' : `<span class="r">nói sai ✗</span> (đáp án ${esc(Engine.keyById(itemInfo(it).key).label.split(' (')[0])})`}</p>` : '') + `<div class="stats"><div><small>Tổng</small><div class="big">${r.total}%</div></div><div><small>Cao độ</small><div class="big">${r.pitch}%</div></div><div><small>Trường độ</small><div class="big">${r.dur}%</div></div></div>` +
-    (() => { const nm = itemToks(it).filter(t => t.type === 'note'), show = IT.res.total >= PASS || last; return noteList(r.notes.map((n, i) => [i, show ? (nm[i] || {}).name : '', { c: cls(n), why: pitchTxt(n) + (durTxt(n) ? ', ' + durTxt(n) : '') }]).filter(x => x[2].c !== 'ok')); })() +
-    `<div class="row"><button id="aPlayMe">▶ Nghe lại bài xướng</button>${IT.res.total >= PASS || last ? '<button id="aPlayRef">▶ Nghe mẫu chuẩn</button>' : ''}</div>`;
-  $('aPlayMe').onclick = () => IT.rec && playBuf(IT.rec.x, IT.rec.sr);
-  if ($('aPlayRef')) $('aPlayRef').onclick = () => $('pRef').click();
-  bindNoteList(el, () => pEls);
+  const who = it.kind === 'gen' ? `Đây là <b>bài ngoài sách</b>, app tự soạn theo câu ${it.base} (không tính vào trình độ).` : `Đây là <b>câu ${it.n}</b> trong sách.`;
+  const head = ok ? `<h3 class="g" style="margin:0">Đạt ✓</h3>` : `<h3 class="r" style="margin:0">Chưa đạt</h3>`;
+  const note = it.kind === 'gen' ? '' : ok ? 'Đã tự lưu vào trình độ.' : 'Câu này vào mục Chỗ yếu. Đã mở Nghe mẫu chuẩn.';
+  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap">${head}<span class="chip">${it.kind === 'gen' ? 'Ngoài sách' : 'Câu ' + it.n}</span></div>
+    <p class="small" style="margin:6px 0 0">${who}${note ? ' ' + note : ''}</p>
+    ${IT.keyAns != null ? `<p class="small" style="margin:4px 0 0;font-weight:600">Tông: ${IT.keyOK ? '<span class="g">nói đúng ✓</span>' : `<span class="r">nói sai ✗</span> (đáp án ${esc(Engine.keyById(info.key).label.split(' (')[0])})`}</p>` : ''}
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px;flex-wrap:wrap"><h3 class="${ok ? 'g' : r.total >= 50 ? 'o' : 'r'}" style="margin:0">Đúng ${r.total}%</h3><span class="muted small">${r.ok} đúng · ${r.mid} lệch nhẹ · ${r.bad} sai / ${r.n} nốt · ${IT.bpm || info.bpm} nhịp/phút</span></div>
+    ${r.part ? `<p class="small o" style="margin:6px 0 0;font-weight:600">Đã dừng ở nốt ${r.n}/${r.of}: phần đã xướng đúng ${r.total}%, nhưng chưa xướng hết nên cả câu chỉ tính ${r.eff}%.</p>` : ''}
+    <p class="muted small" style="margin:6px 0 0"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`;
 }
 function nextItem() { const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
-async function onTimeout() {
-  const it = curItem(); if (!it) return;
-  if (mic) recStop(true);
-  if (IT.rec && IT.phase !== 'graded') { const toks = itemToks(it); const res = analyse(IT.rec.x, IT.rec.sr, toks); if (res) { if (S.test) return recordTest(res.total); IT.res = res; IT.att = MAX_ATT; IT.phase = 'graded'; applyResult(it, toks, res); save(); renderPrac(); return; } }
-  if (S.test) return recordTest(0);
-  IT.res = { total: 0, pitch: 0, dur: 0, notes: [] }; IT.att = MAX_ATT; IT.phase = 'graded';
-  applyResult(it, itemToks(it), IT.res); save(); renderPrac();
-  showAlert('pAlert', 'Hết giờ', ' Chưa có bản thu nên câu này tính 0% và vào mục Chỗ yếu.');
+function onTimeout() {
+  const it = curItem(); if (!it || !IT) return; const toks = itemToks(it);
+  // time is up: score the last attempt (stopping the one being sung)
+  if (pRun && pRun !== 'starting') { if (sungUpTo(pRun)) pFinish(it, toks, sungUpTo(pRun)); else pStop(); }
+  if (IT.pend) return pGrade(it, toks);
+  IT.marks = []; IT.why = []; IT.res = { total: 0, ok: 0, mid: 0, bad: 0, n: 0, of: 0, part: false }; IT.att = MAX_ATT; IT.phase = 'graded';
+  applyResult(it, toks, IT.res); save(); renderPrac();
+  showAlert('pAlert', 'Hết giờ', ' Chưa xướng nên bài này tính 0%.');
 }
 function renderSummary() {
   const s = S.run.sum, el = $('pSum'); el.classList.remove('hidden');
@@ -1333,10 +1331,10 @@ function renderSummary() {
     <div class="small" style="display:grid;gap:4px">${s.mastered.length ? `<div><b class="g">✓ Thuộc:</b> câu ${s.mastered.join(', ')}</div>` : ''}${s.need.length ? `<div><b class="o">↻ Cần luyện:</b> ${s.need.map(x => `câu ${x.n} (${x.s}%)`).join(', ')}</div>` : ''}${s.fixed.length ? `<div><b class="g">✓ Hết sai:</b> ${s.fixed.join(', ')}</div>` : ''}${(s.gen || []).length ? `<div><b>Bài bổ trợ:</b> ${s.gen.map(x => `${x.t} (${x.s}%)`).join(', ')}</div>` : ''}</div>
 
     ${S.weak.length ? `<p class="lb" style="margin-top:12px">Chỗ yếu hiện tại</p>${S.weak.slice(0, 5).map(w => `<div class="bar"><span>${w.kind === 'cau' ? 'Câu ' + w.n : esc(w.name)}</span><div><i style="width:${100 * w.streak / WEAK_STREAK}%"></i></div><b>${w.streak}/${WEAK_STREAK}</b></div>`).join('')}` : ''}
-    <div class="row" style="margin-top:12px"><button class="pri" id="sumNew">Kiểm tra câu tiếp theo</button><button id="sumHome">Về trang chủ</button></div>`;
+    <div class="row" style="margin-top:12px"><button class="pri" id="sumNew">🔀 Trộn bài mới</button><button id="sumHome">Về trang chủ</button></div>`;
   $('sumHome').onclick = () => show('home'); $('sumNew').onclick = () => $('moreNew').click();
 }
-$('moreNew').onclick = () => { const i = BOOK.findIndex(e => e.n === S.pick); if (BOOK[i + 1]) S.pick = BOOK[i + 1].n; renderPSel(); startRun(false); IT = null; renderPrac(); };
+$('moreNew').onclick = () => newTest();
 $('toFree').onclick = () => show('free');
 
 /* ---------- placement test ---------- */
@@ -1381,13 +1379,10 @@ function renderFree() {
   if (!ex) return;
   $('fKey').innerHTML = `<option value="">Giọng gốc trong sách (${esc(Engine.keyById(ex.key).label)})</option>` + Engine.KEYS.filter(k => isMinor(k.id) === isMinor(ex.key) && k.id !== ex.key).map(k => `<option value="${k.id}" ${S.free.key === k.id ? 'selected' : ''}>${esc(k.label)}</option>`).join('');
   if (S.free.key && fKey(ex) !== S.free.key) $('fKey').value = '';
-  const classes = [...new Set(BOOK.map(e => classOf(e.n)))];
-  const cur = classOf(ex.n);
-  $('fClass').innerHTML = classes.map(c => { const xs = BOOK.filter(e => classOf(e.n) === c); return `<option value="${c}" ${c === cur ? 'selected' : ''}>Lớp ${c} · ${xs[0].n}–${xs[xs.length - 1].n}</option>`; }).join('');
   renderPick(ex);
   const tp = tempoOf(ex), key = fKey(ex);
-  $('fBarNT').textContent = `Câu ${ex.n} · Lớp ${classOf(ex.n)}${S.star[ex.n] ? ' ★' : ''}`; $('fBarKT').textContent = Engine.keyById(key).label.split(' (')[0];
-  $('fTitle').textContent = `Câu ${ex.n}`; $('fStar').textContent = S.star[ex.n] ? '★' : '☆'; $('fStar').style.color = S.star[ex.n] ? '#e0a400' : ''; $('fOnlyStar').checked = !!S.free.onlyStar; $('fCueTxt').textContent = cueTxt(key, fToks());
+  $('fBarNT').textContent = `Câu ${ex.n}${S.star[ex.n] ? ' ★' : ''}`; $('fBarKT').textContent = Engine.keyById(key).label.split(' (')[0];
+  $('fTitle').textContent = `Câu ${ex.n}`; dockFree(); $('fOnlyStar').checked = !!S.free.onlyStar; $('fCueTxt').textContent = cueTxt(key, fToks());
   $('fStat').textContent = statTxt(ex.n);
   $('fMeta').textContent = `${Engine.keyById(key).label} · nhịp ${ex.time} · ${tp.vn} · ${ex.src}`;
   $('fNames').textContent = (S.free.names ? '☑' : '☐') + ' Hiện tên nốt';
@@ -1397,8 +1392,8 @@ function renderFree() {
   drawFree();
 }
 function renderPick(ex) {
-  const xs = S.free.onlyStar ? BOOK.filter(e => S.star[e.n]) : BOOK.filter(e => classOf(e.n) === classOf(ex.n)), DOT = { g: 'var(--ok)', b: 'var(--blue)', o: 'var(--warn)', n: 'var(--grey)' };
-  if (!xs.length) { $('fPick').innerHTML = '<p class="muted small" style="margin:8px 0 0">Chưa đánh dấu câu nào. Bấm ☆ cạnh tên câu để đánh dấu câu cần hát lại.</p>'; return; }
+  const xs = S.free.onlyStar ? BOOK.filter(e => S.star[e.n]) : BOOK, DOT = { g: 'var(--ok)', b: 'var(--blue)', o: 'var(--warn)', n: 'var(--grey)' };
+  if (!xs.length) { $('fPick').innerHTML = '<p class="muted small" style="margin:8px 0 0">Chưa đánh dấu câu nào. Bấm ☆ ở thanh nút dưới cùng để đánh dấu câu cần hát lại.</p>'; return; }
   $('fPick').innerHTML = `<div class="list" id="fList">${xs.map(e => `<button class="it ${e.n === ex.n ? 'sel' : ''}" data-n="${e.n}"><i class="dot" style="background:${DOT[colorOf(e.n)]}"></i><b>${S.star[e.n] ? '<span style="color:#e0a400">★</span> ' : ''}Câu ${e.n}</b><span>${statTxt(e.n)}</span>${e.n === ex.n ? '<b style="margin-left:auto;width:auto">✓</b>' : ''}</button>`).join('')}</div>`;
   const sel = document.querySelector('#fList .sel'); if (sel) sel.parentElement.scrollTop = sel.offsetTop - 60;
 }
@@ -1432,7 +1427,7 @@ function clickSched(ctx, bus, t0, fromB, toB, P, beat, list) {
   }
 }
 function fBus() { const ctx = ac(), g = ctx.createGain(); g.connect(ctx.destination); return g; }
-function playStop() { if (!fPlay) return; try { fPlay.bus.disconnect(); } catch (e) {} fPlay.timers.forEach(clearTimeout); fPlay = null; fMarks = []; fEls.forEach((_, i) => mark(fEls, i, null)); $('fRef').textContent = '▶ Nghe mẫu'; }
+function playStop() { if (!fPlay) return; try { fPlay.bus.disconnect(); } catch (e) {} fPlay.timers.forEach(clearTimeout); fPlay = null; fMarks = []; fEls.forEach((_, i) => mark(fEls, i, null)); dockFree(); }
 function playFree() {
   if (fPlay) return playStop();
   freeStop(); fMarks = []; drawFree();
@@ -1448,7 +1443,6 @@ function playFree() {
   fPlay = { bus, timers }; $('fRef').textContent = '■ Dừng nghe';
 }
 $('fPick').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; freeReset(); S.free.n = +b.dataset.n; save(); fClose(); renderFree(); $('fCard').scrollIntoView({ behavior: 'smooth' }); };
-$('fClass').onchange = e => { const c = +e.target.value; const x = BOOK.find(b => classOf(b.n) === c); if (x) { freeReset(); S.free.n = x.n; save(); renderFree(); } };
 $('fJump').onchange = e => { const n = +e.target.value; if (byN(n)) { freeReset(); S.free.n = n; save(); fClose(); renderFree(); $('fCard').scrollIntoView({ behavior: 'smooth' }); } else if (n) ask('Chưa có câu này', `Câu ${n} chưa được nạp. Hiện có câu ${BOOK[0].n}–${BOOK[BOOK.length - 1].n}.`, 'OK', () => {}, ''); e.target.value = ''; };
 $('fKey').onchange = e => { freeReset(); S.free.key = e.target.value; save(); fClose(); renderFree(); };
 $('fNames').onclick = () => { S.free.names = !S.free.names; save(); $('fNames').textContent = (S.free.names ? '☑' : '☐') + ' Hiện tên nốt'; drawFree(); };
@@ -1464,12 +1458,21 @@ $('fStar').onclick = () => { const n = fEx().n; if (S.star[n]) delete S.star[n];
 $('fOnlyStar').onchange = e => { S.free.onlyStar = e.target.checked; save(); renderFree(); };
 $('fRef').onclick = playFree;
 const CHROM = ['Đô', 'Đô♯', 'Rê', 'Mi♭', 'Mi', 'Fa', 'Fa♯', 'Son', 'Son♯', 'La', 'Si♭', 'Si'];
-function freeReset() { playStop(); freeStop(); fMarks = []; fWhy = []; $('fRes').classList.add('hidden'); }
+// bottom dock of Luyện tập: ★, Nốt mồi, Nghe mẫu, Nghe lại (after singing), Xướng âm / Xướng lại
+function dockFree() {
+  const ex = fEx(); if (!ex) return; const st = !!S.star[ex.n];
+  $('fStar').textContent = st ? '★' : '☆'; $('fStar').classList.toggle('on', st); $('fStar').title = st ? 'Bỏ đánh dấu' : 'Đánh dấu câu cần hát lại';
+  $('fReplay').classList.toggle('hidden', !fRec);
+  if (!fRun) $('fSing').textContent = fRec ? '↻ Xướng lại' : '● Xướng âm';
+  const sm = innerWidth < 420; $('fCue').textContent = sm ? '▶ Mồi' : '▶ Nốt mồi'; if (!fPlay) $('fRef').textContent = sm ? '▶ Mẫu' : '▶ Nghe mẫu';
+}
+$('fReplay').onclick = () => fRec && playBuf(fRec.x, fRec.sr);
+function freeReset() { fRec = null; playStop(); freeStop(); fMarks = []; fWhy = []; $('fRes').classList.add('hidden'); }
 let fRec = null;
 function freeStop() {
-  if (!fRun) return;
-  const r = micStop(); if (r && r.x.length > r.sr * 0.5) fRec = r; try { fRun.bus.disconnect(); } catch (e) {} if (fRun.simOff) fRun.simOff();
-  fRun = null; $('fLive').classList.add('hidden'); $('fSing').textContent = '● Xướng âm'; $('fSing').className = 'rec';
+  if (!fRun || fRun === 'starting') return;
+  const r = liveStop(fRun); if (r) fRec = r;
+  fRun = null; $('fLive').classList.add('hidden'); $('fSing').className = 'rec'; dockFree();
 }
 // judge one note from the pitch samples taken inside its time window
 // judge one note from the pitch samples taken inside its time window -> { c: 'ok'|'mid'|'bad', why }
@@ -1477,61 +1480,83 @@ function freeStop() {
 function judgeN(n) {
   if (!n.smp.length && n.att) n.smp = n.att;
   const all = n.smp.length, v = n.smp.filter(x => x != null);
-  if (!v.length) return { c: 'bad', why: 'Bỏ sót (không nghe thấy tiếng hát)' };
+  if (!v.length) return { c: 'bad', why: 'Bỏ sót (sai 100%)' };
   const med = [...v].sort((a, b) => a - b)[v.length >> 1], ad = Math.abs(med), cov = all ? v.filter(d => Math.abs(d) <= 0.6).length / all : 0;
-  const hl = med > 0 ? 'cao' : 'thấp';
-  if (ad > 1) return { c: 'bad', why: `Sai cao độ: hát ${hl} hơn ≈${Math.round(ad)} bán cung` };
-  if (ad > 0.5) return { c: 'mid', why: `Cao độ hơi ${hl}: lệch ${Math.round(ad * 100)}% bán cung` };
+  // labels give only how much of the note was wrong, in %, not the direction or semitones
+  const off = Math.max(1, Math.round(v.filter(d => Math.abs(d) > 0.5).length / v.length * 100));
+  if (ad > 1) return { c: 'bad', why: `Sai cao độ ${off}%` };
+  if (ad > 0.5) return { c: 'mid', why: `Sai cao độ ${off}%` };
   if (n.sec < 0.4 && cov > 0) return { c: 'ok', why: '' }; // short notes: the pitch detector needs ~50 ms, so one good reading is enough
-  if (cov < 0.25) return { c: 'bad', why: 'Sai trường độ: vào quá trễ hoặc ngắt quá sớm' };
-  if (cov < 0.5) return { c: 'mid', why: `Trường độ hơi thiếu: chỉ ngân đủ ${Math.round(cov * 100)}% độ dài nốt` };
+  if (cov < 0.25) return { c: 'bad', why: `Sai trường độ ${Math.round((1 - cov) * 100)}%` };
+  if (cov < 0.5) return { c: 'mid', why: `Sai trường độ ${Math.round((1 - cov) * 100)}%` };
   return { c: 'ok', why: '' };
 }
 const judge = n => judgeN(n).c;
-$('fSing').onclick = async () => {
-  if (fRun) { const R = fRun, upto = R.notes.filter(n => n.s <= (R.bNow ?? -1)).length; if (upto) return freeFinish(fEx(), R.notes, upto); freeStop(); $('fIdx').textContent = ''; return; }
-  playStop(); fMarks = []; drawFree(); $('fRes').classList.add('hidden'); $('fAlert').style.display = 'none';
-  const ex = fEx(), toks = fToks(), P = fPlan(ex, toks), beat = 60 / fBpm(ex), key = Engine.keyById(fKey(ex));
-  const doPc = ([0, 2, 4, 5, 7, 9, 11][key.doL] + key.doA + 12) % 12;
+/* ---------- xướng âm theo nhịp (dùng chung cho Luyện tập và Kiểm tra) ----------
+   cfg: { toks, time, bpm, met, els(), marks[], why[], live (tô màu ngay khi hát), ui: {T, Now, Want, Idx, Cents}, onEnd(notes) } */
+async function startLive(cfg) {
+  const P = fPlan({ time: cfg.time }, cfg.toks), beat = 60 / cfg.bpm;
   const notes = P.notes.map(n => ({ ...n, smp: [], done: false, sec: (n.e - n.s) * beat }));
-  const grace = Math.min(0.5, 0.15 / beat); // beats allowed for singing a little late
+  const R = { cfg, P, beat, notes, cur: -1, clicks: [], grace: Math.min(0.5, 0.15 / beat) };
+  await micStart(d => liveFrame(R, d), 0, cfg.bpm);
+  const ctx = ac(); R.bus = fBus();
+  R.t0 = mic.startAt + 0.3 + P.cnt * beat;
+  clickSched(ctx, R.bus, R.t0, -P.cnt, cfg.met ? P.len : 0, P, beat, R.clicks);
+  if (mic.simDst) R.simOff = simLive(mic.simDst, R.t0, beat, notes);
+  return R;
+}
+const uiSet = (R, k, v, cl) => { const id = R.cfg.ui[k]; if (!id) return; $(id).textContent = v; if (cl != null) $(id).className = cl; };
+function liveFrame(R, d) {
+  if (!R.t0 || !d || R.ended) return;
+  const { P, beat, notes, grace, cfg } = R, sr = mic.sr, c0 = mic.startAt + (mic.chunks.length - 1) * d.length / sr;
+  const bNow = (c0 + d.length / sr - R.t0) / beat; R.bNow = bNow;
+  if (bNow < 0) { uiSet(R, 'T', `Chuẩn bị… ${Math.ceil(-bNow / P.unit)}`); return; }
+  uiSet(R, 'T', 'Đang xướng');
+  // join the tail of the previous chunk so detection points cover the whole chunk without gaps; skip instants right after a click
+  const tl = R.tail ? R.tail.length : 0, buf = new Float32Array(tl + d.length); if (tl) buf.set(R.tail); buf.set(d, tl);
+  R.tail = d.slice(d.length - Math.round(0.05 * sr));
+  const pts = Engine.detectMulti(buf, sr, 5), b0 = c0 - tl / sr;
+  pts.forEach(pt => {
+    const at = b0 + pt.at * buf.length / sr, b = (at - R.t0) / beat;
+    if (R.clicks.some(c => at >= c && at < c + 0.09)) return;
+    const k = notes.findIndex(n => b >= n.s && b < n.e + grace && !n.done); if (k < 0) return;
+    const n = notes[k], att = Math.min(0.15 / beat, (n.e - n.s) * 0.25);
+    let diff = null;
+    if (pt.f0 > 0 && pt.rms > 0.006) { diff = Engine.hzToMidi(pt.f0) - n.midi; diff -= 12 * Math.round(diff / 12); }
+    if (b < n.s + att) { (n.att ||= []).push(diff); return; } // onset samples only count if nothing else was heard
+    if (b < n.e) n.smp.push(diff); else if (diff != null && Math.abs(diff) <= 0.6) n.smp.push(diff);
+    if (pt.f0 > 0 && pt.rms > 0.006) { const m = Math.round(Engine.hzToMidi(pt.f0)); uiSet(R, 'Now', CHROM[(m % 12 + 12) % 12], diff == null ? null : 'big ' + (Math.abs(diff) <= 0.5 ? 'g' : Math.abs(diff) <= 1 ? 'o' : 'r')); if (diff != null && cfg.ui.Cents) $(cfg.ui.Cents).style.left = `calc(${Math.max(2, Math.min(98, 50 + diff * 50))}% - 2px)`; }
+    else uiSet(R, 'Now', '–', 'big');
+  });
+  // close notes whose window has passed; highlight the one being sung
+  notes.forEach((n, i) => { if (!n.done && bNow >= n.e + grace) { n.done = true; const j = judgeN(n); cfg.marks[i] = j.c; cfg.why[i] = j; if (cfg.live) mark(cfg.els(), i, j.c); } });
+  const ci = notes.findIndex(n => bNow >= n.s && bNow < n.e);
+  if (ci >= 0 && ci !== R.cur) { R.cur = ci; if (cfg.live && !cfg.marks[ci]) mark(cfg.els(), ci, 'cur'); uiSet(R, 'Want', notes[ci].name); uiSet(R, 'Idx', `Nốt ${ci + 1}/${notes.length}`); }
+  if (bNow >= P.len + grace + 0.2) { R.ended = true; cfg.onEnd(notes); }
+}
+// stop: returns the recording (for "Nghe lại")
+function liveStop(R) {
+  if (!R) return null; R.ended = true;
+  const r = micStop(); try { R.bus.disconnect(); } catch (e) {} if (R.simOff) R.simOff();
+  return r && r.x.length > r.sr * 0.5 ? r : null;
+}
+// score notes up to `upto` (all if omitted): marks + reasons, % with orange = half
+function liveScore(R, upto) {
+  const all = R.notes, notes = all.slice(0, upto || all.length), c = R.cfg;
+  notes.forEach((n, i) => { n.done = true; const j = judgeN(n); c.marks[i] = j.c; c.why[i] = j; });
+  const ok = c.marks.slice(0, notes.length).filter(x => x === 'ok').length, mid = c.marks.slice(0, notes.length).filter(x => x === 'mid').length;
+  return { total: notes.length ? Math.round(100 * (ok + 0.5 * mid) / notes.length) : 0, ok, mid, bad: notes.length - ok - mid, n: notes.length, of: all.length, part: notes.length < all.length };
+}
+const sungUpTo = R => R.notes.filter(n => n.s <= (R.bNow ?? -1)).length;
+$('fSing').onclick = async () => {
+  if (fRun) { const up = sungUpTo(fRun); if (up) return freeFinish(fEx(), fRun.notes, up); freeStop(); $('fIdx').textContent = ''; return; }
+  playStop(); fMarks = []; fWhy = []; drawFree(); $('fRes').classList.add('hidden'); $('fAlert').style.display = 'none';
+  const ex = fEx(), toks = fToks();
   try {
-    fRun = { notes, cur: -1, clicks: [] };
-    await micStart((d, rms) => {
-      const R = fRun; if (!R || !R.t0 || !d) return;
-      const sr = mic.sr, c0 = mic.startAt + (mic.chunks.length - 1) * d.length / sr;
-      const bNow = (c0 + d.length / sr - R.t0) / beat; R.bNow = bNow;
-      if (bNow < 0) { $('fLiveT').textContent = `Chuẩn bị… ${Math.ceil(-bNow / P.unit)}`; return; }
-      $('fLiveT').textContent = 'Đang xướng';
-      // pitch samples (skip the instants right after a metronome click)
-      // join the tail of the previous chunk so detection points cover the whole chunk without gaps
-      const tl = R.tail ? R.tail.length : 0, buf = new Float32Array(tl + d.length); if (tl) buf.set(R.tail); buf.set(d, tl);
-      R.tail = d.slice(d.length - Math.round(0.05 * sr));
-      const pts = Engine.detectMulti(buf, sr, 5), b0 = c0 - tl / sr;
-      pts.forEach(pt => {
-        const at = b0 + pt.at * buf.length / sr, b = (at - R.t0) / beat;
-        if (R.clicks.some(c => at >= c && at < c + 0.09)) return;
-        const k = notes.findIndex(n => b >= n.s && b < n.e + grace && !n.done); if (k < 0) return;
-        const n = notes[k], att = Math.min(0.15 / beat, (n.e - n.s) * 0.25);
-        let diff = null;
-        if (pt.f0 > 0 && pt.rms > 0.006) { diff = Engine.hzToMidi(pt.f0) - n.midi; diff -= 12 * Math.round(diff / 12); }
-        if (b < n.s + att) { (n.att ||= []).push(diff); return; } // onset samples only count if nothing else was heard
-        if (b < n.e) n.smp.push(diff); else if (diff != null && Math.abs(diff) <= 0.6) n.smp.push(diff);
-        if (pt.f0 > 0 && pt.rms > 0.006) { const m = Math.round(Engine.hzToMidi(pt.f0)); $('fNow').textContent = CHROM[((m - doPc) % 12 + 12) % 12]; if (diff != null) { $('fCents').style.left = `calc(${Math.max(2, Math.min(98, 50 + diff * 50))}% - 2px)`; $('fNow').className = 'big ' + (Math.abs(diff) <= 0.5 ? 'g' : Math.abs(diff) <= 1 ? 'o' : 'r'); } }
-        else { $('fNow').textContent = '–'; $('fNow').className = 'big'; }
-      });
-      // close notes whose window has passed; highlight the one being sung
-      notes.forEach((n, i) => { if (!n.done && bNow >= n.e + grace) { n.done = true; const j = judgeN(n); fMarks[i] = j.c; fWhy[i] = j; mark(fEls, i, j.c); } });
-      const ci = notes.findIndex(n => bNow >= n.s && bNow < n.e);
-      if (ci >= 0 && ci !== R.cur) { R.cur = ci; if (!fMarks[ci]) mark(fEls, ci, 'cur'); $('fWant').textContent = notes[ci].name; $('fIdx').textContent = `Nốt ${ci + 1}/${notes.length}`; }
-      if (bNow >= P.len + grace + 0.2) freeFinish(ex, notes);
-    }, 0, fBpm(ex));
-    const ctx = ac(), bus = fBus(); fRun.bus = bus;
-    fRun.t0 = mic.startAt + 0.3 + P.cnt * beat;
-    clickSched(ctx, bus, fRun.t0, -P.cnt, fMet() ? P.len : 0, P, beat, fRun.clicks);
-    if (mic.simDst) fRun.simOff = simLive(mic.simDst, fRun.t0, beat, notes);
+    fRun = 'starting';
+    fRun = await startLive({ toks, time: ex.time, bpm: fBpm(ex), met: fMet(), els: () => fEls, marks: fMarks, why: fWhy, live: true, ui: { T: 'fLiveT', Now: 'fNow', Want: 'fWant', Idx: 'fIdx', Cents: 'fCents' }, onEnd: notes => freeFinish(ex, notes) });
     $('fLive').classList.remove('hidden'); $('fSing').textContent = '■ Dừng'; $('fSing').className = 'dark';
-    $('fWant').textContent = notes[0] ? notes[0].name : '–'; $('fNow').textContent = '–'; $('fIdx').textContent = '';
+    $('fWant').textContent = fRun.notes[0] ? fRun.notes[0].name : '–'; $('fNow').textContent = '–'; $('fIdx').textContent = '';
   } catch (err) { fRun = null; showAlert('fAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('fAlert'); }
 };
 // list of wrong notes; tapping a row scrolls to the staff and makes that note blink
@@ -1559,11 +1584,8 @@ function freeFinish(ex, all, upto) {
   const el = $('fRes'); el.classList.remove('hidden');
   el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h3 class="${pct >= PASS ? 'g' : pct >= 50 ? 'o' : 'r'}" style="margin:0">Đúng ${pct}%</h3><span class="muted small">${ok} đúng · ${mid} lệch nhẹ · ${notes.length - ok - mid} sai / ${notes.length} nốt · ${fBpm(ex)} nhịp/phút</span></div>${part ? `<p class="small o" style="margin:6px 0 0;font-weight:600">Đã dừng ở nốt ${notes.length}/${all.length}: điểm tính trên ${notes.length} nốt đã xướng.</p>` : ''}
     <p class="muted small" style="margin:6px 0 0"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Đã lưu: học câu này ${p.fx} lần, cao nhất ${p.fbest}%.</p>
-    ${noteList(J.map((j, i) => [i, notes[i].name, j]).filter(x => x[2].c !== 'ok'))}
-    <div class="row"><button id="fPlayMe" ${fRec ? '' : 'disabled'}>▶ Nghe lại bài xướng</button><button class="rec" id="fAgain">↻ Xướng lại</button></div>`;
-  $('fAgain').onclick = () => $('fSing').click();
-  $('fPlayMe').onclick = () => fRec && playBuf(fRec.x, fRec.sr);
-  bindNoteList(el, () => fEls);
+`;
+  dockFree();
   setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
 }
 
