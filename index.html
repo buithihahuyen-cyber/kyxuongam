@@ -218,7 +218,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 
 <!-- ============ LUYỆN TẬP (tự chọn câu) ============ -->
 <div class="scr" id="sc-free">
-  <div class="card hidden" id="fNone"><h3>Chưa có bài tập</h3><p class="muted">Vào Trang chủ để nạp file bài tập.</p></div>
+  <div class="card hidden" id="fNone"><h3>Chưa có bài tập</h3><p class="muted">Vào tab Cài đặt để nạp file bài tập.</p></div>
   <div class="mbar"><button id="fBarN" aria-expanded="false"><span id="fBarNT">Câu –</span><span>▾</span></button><button id="fBarK" style="flex:.8" aria-expanded="false"><span id="fBarKT">Giọng</span><span>▾</span></button></div>
   <div id="fPickWrap" class="hidden">
   <div class="card" id="fKeyCard">
@@ -258,7 +258,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 </main>
 
 <nav class="tabs" role="tablist">
-  <button role="tab" data-t="home"><i>⌂</i>Trang chủ</button>
+  <button role="tab" data-t="home"><i>⚙</i>Cài đặt</button>
   <button role="tab" data-t="free"><i>♪</i>Luyện tập</button>
   <button role="tab" data-t="prac"><i>✓</i>Kiểm tra</button>
 </nav>
@@ -881,23 +881,37 @@ function tone(ctx, midi, t, dur, vol = 0.22, dest) {
 function click(ctx, t, accent, dest) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = accent ? 1600 : 1100; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06); o.connect(g).connect(dest || ctx.destination); o.start(t); o.stop(t + 0.08); }
 // keep sung/played register near the singer's voice: shift by octaves so the melody centre sits near C4 (female) / C3 (male)
 function regShift(toks) { const ns = toks.filter(t => t.type === 'note'); if (!ns.length) return 0; const c = ns.reduce((s, t) => s + t.midi, 0) / ns.length; return Math.round((60 + Number(S.set.voice) - c) / 12) * 12; }
-function playSeq(seq, bpm, chord, sh) {
-  const ctx = ac(), beat = 60 / bpm; let t = ctx.currentTime + 0.08;
-  seq.forEach(n => { if (n.type === 'note') tone(ctx, n.midi + sh, t, n.beats * beat * 0.95); if (n.type !== 'bar') t += n.beats * beat; });
-  if (chord) chord.forEach(m => tone(ctx, m + sh, t, beat * 2.5, 0.14));
+function playSeq(seq, bpm, chord, sh, dest) {
+  const ctx = ac(), beat = 60 / bpm, t0 = ctx.currentTime + 0.08; let t = t0;
+  seq.forEach(n => { if (n.type === 'note') tone(ctx, n.midi + sh, t, n.beats * beat * 0.95, 0.22, dest); if (n.type !== 'bar') t += n.beats * beat; });
+  if (chord) { chord.forEach(m => tone(ctx, m + sh, t, beat * 2.5, 0.14, dest)); t += beat * 2.5; }
+  return t - t0;
 }
 function cueToks(key) { return Engine.realise(Engine.parseMelody(isMinor(key) ? "la, do mi" : "do mi son"), key); }
 // nốt mồi: the three notes of the tonic triad one by one, then the same three together; nothing else
-function playCue(key, ref) {
-  const t = cueToks(key), sh = regShift(ref), ctx = ac(), beat = 60 / CUE_BPM; let at = ctx.currentTime + 0.08;
-  t.forEach(n => { tone(ctx, n.midi + sh, at, beat * 0.95); at += beat; });
-  t.forEach(n => tone(ctx, n.midi + sh, at, beat * 2, 0.14));
+function playCue(key, ref, dest) {
+  const t = cueToks(key), sh = regShift(ref), ctx = ac(), beat = 60 / CUE_BPM, t0 = ctx.currentTime + 0.08; let at = t0;
+  t.forEach(n => { tone(ctx, n.midi + sh, at, beat * 0.95, 0.22, dest); at += beat; });
+  t.forEach(n => tone(ctx, n.midi + sh, at, beat * 2, 0.14, dest));
+  return at + beat * 2 - t0;
 }
+// Nốt mồi / Mẫu: the same button stops the sound; starting any sound stops the one playing; tab change stops everything
+let snd = null;
+function sndStop() { if (!snd) return; const x = snd; snd = null; clearTimeout(x.timer); try { x.bus.disconnect(); } catch (e) {} x.btn.textContent = x.label; x.btn.classList.remove('on'); }
+function stopAllSound() { sndStop(); replayStop(); if (typeof playStop === 'function') playStop(); }
+function sndToggle(btn, play) {
+  const same = snd && snd.btn === btn; stopAllSound(); if (same) return;
+  const ctx = ac(), bus = ctx.createGain(); bus.connect(ctx.destination);
+  const dur = play(bus), label = btn.textContent;
+  snd = { btn, bus, label, timer: setTimeout(sndStop, dur * 1000 + 300) }; btn.textContent = '■ Dừng'; btn.classList.add('on');
+}
+const sndKeep = btn => { if (snd && snd.btn === btn) { snd.label = btn.textContent; btn.textContent = '■ Dừng'; } };
 function cueTxt(key) { const k = Engine.keyById(key); return `Tông ${k.label.split(' (')[0]} · nốt mồi: ${cueToks(key).map(n => n.name).join('–')} rồi đàn cùng lúc 3 nốt`; }
 // Nghe lại: one button toggles play / stop; it also stops on tab change, a new take or a new bài
 let rp = null;
 function replayStop() { if (!rp) return; const r = rp; rp = null; try { r.src.onended = null; r.src.stop(); } catch (e) {} r.btn.textContent = r.label; r.btn.classList.remove('on'); }
 function replayToggle(btn, rec) {
+  sndStop(); if (typeof playStop === 'function') playStop();
   if (rp) { const same = rp.btn === btn; replayStop(); if (same) return; }
   if (!rec) return;
   const src = playBuf(rec.x, rec.sr), label = btn.textContent;
@@ -1006,13 +1020,13 @@ function ask(title, body, yes, onYes, no = 'Để sau', onNo = () => {}) {
 /* ---------- tabs ---------- */
 let tab = 'home';
 function show(t) {
-  replayStop();
+  stopAllSound();
   if (tab === 'prac' && t !== 'prac') pauseRun();
   if (tab === 'free' && t !== 'free') { freeStop(); playStop(); }
   tab = t; document.body.classList.toggle('docked', t !== 'home');
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t));
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'sc-' + t));
-  const H = { home: ['Solfeggio Pro', 'Luyện ký xướng âm'], prac: [S.test ? 'Kiểm tra trình độ' : 'Kiểm tra', 'Có chấm điểm theo trình độ'], free: ['Luyện tập', 'Tự chọn câu, chỉnh tốc độ'] }[t];
+  const H = { home: ['Cài đặt', 'Tiến độ, bài tập, chuyển máy'], prac: [S.test ? 'Kiểm tra trình độ' : 'Kiểm tra', 'Có chấm điểm theo trình độ'], free: ['Luyện tập', 'Tự chọn câu, chỉnh tốc độ'] }[t];
   $('hTitle').textContent = H[0]; $('hSub').textContent = H[1];
   ({ home: renderHome, prac: enterPrac, free: renderFree })[t]();
   renderSim(); renderTimer(); window.scrollTo(0, 0);
@@ -1124,7 +1138,7 @@ $('tCount').onchange = e => { S.set.tCount = +e.target.value; save(); newTest(nu
 $('tKindSel').onchange = e => { S.set.tKind = e.target.value; save(); newTest(null, 1); };
 function curItem() { const r = S.test || S.run; return r && r.items[r.i]; }
 function enterPrac() {
-  if (!BOOK.length) { $('pDock').classList.add('hidden'); $('pCard').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pRes').classList.add('hidden'); $('pSum').classList.remove('hidden'); $('pSum').innerHTML = '<h3>Chưa có bài tập</h3><p class="muted">Vào Trang chủ để nạp file bài tập.</p>'; return; }
+  if (!BOOK.length) { $('pDock').classList.add('hidden'); $('pCard').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pRes').classList.add('hidden'); $('pSum').classList.remove('hidden'); $('pSum').innerHTML = '<h3>Chưa có bài tập</h3><p class="muted">Vào tab Cài đặt để nạp file bài tập.</p>'; return; }
   renderPSel();
   if (!S.test && !S.run) startRun(false);
   resumeRun(); renderPrac();
@@ -1195,6 +1209,7 @@ function resBar(el, sum, det) {
 ['pDock', 'fDock'].forEach(id => new ResizeObserver(() => { const d = document.querySelector('.scr.on .dock'); document.body.style.setProperty('--dockh', (d && d.offsetHeight || 136) + 'px'); }).observe($(id)));
 function pStop() { if (pRun === 'rec') micStop(); pRun = null; }
 function renderPrac() {
+  if (snd && !curItem()) sndStop();
   if (rp && rp.btn.id === 'pReplay' && !(IT && IT.phase === 'graded')) replayStop();
   const run = S.run, it = curItem();
   $('pRes').classList.add('hidden'); $('pSum').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pCard').classList.remove('hidden');
@@ -1202,7 +1217,7 @@ function renderPrac() {
   $('pDock').classList.toggle('hidden', !it);
   if (!it) {
     $('pCard').classList.add('hidden');
-    if (run && (run.sum.mastered.length || run.sum.need.length || run.sum.fixed.length || (run.sum.gen || []).length)) return renderSummary();
+    if (run && (run.sum.mastered.length || run.sum.need.length || run.sum.fixed.length || (run.sum.gen || []).length || (run.sum.skip || []).length)) return renderSummary();
     const none = (tKind() === 'learned' && !learned().length) || (tKind() === 'star' && !starred().length);
     $('pEmptyT').textContent = none ? 'Chưa có câu nào đã học' : 'Đã xong bài kiểm tra';
     $('pEmptyP').textContent = none ? 'Chế độ mặc định trộn các câu bạn đã xướng ở Luyện tập. Hãy học ở Luyện tập trước, hoặc chọn "Câu trong sách" / "Kiểm tra thêm" ở trên.' : 'Bấm "Trộn bài mới" để kiểm tra tiếp.';
@@ -1223,7 +1238,7 @@ function renderPrac() {
   pEls = drawStaff($('pStaff'), Engine.measures(toks, info.time), { vf: Engine.keyById(info.key).vf, time: info.time, clef: info.clef, names: false, scale: SC(),
     tip: i => done && IT.why[i] ? { c: IT.why[i].c, t: IT.why[i].why || 'Đọc đúng ✓' } : null, onTap: reveal ? (i, t) => tapNote(pEls, i, t, toks) : null });
   if (done) IT.marks.forEach((c, i) => c && mark(pEls, i, c));
-  $('pRef').disabled = !reveal; $('pRef').textContent = reveal ? '▶ Mẫu' : '🔒 Mẫu';
+  $('pRef').disabled = !reveal; $('pRef').textContent = '▶ Mẫu'; $('pRef').classList.toggle('hidden', !reveal); sndKeep($('pRef')); sndKeep($('pCue'));
   const A = [];
   if (ph === 'idle') A.push(`<div class="muted small">Bấm vào khung bản nhạc để mở bài, đồng hồ ${S.set.min} phút bắt đầu chạy. Các bước: 1 xem bản nhạc → 2 nói tông → 3 nghe nốt mồi → 4 xướng âm.</div>`);
   // the tông question sits in the sticky dock, so on a phone the staff and the choices are on one screen
@@ -1234,6 +1249,8 @@ function renderPrac() {
   if (ph === 'ready') A.push(`<button class="rec w" id="aRec">● Xướng âm</button>`, `<div class="muted small">Hát theo nhịp của bạn, không cần đếm vào; hát xong bấm Dừng. Còn giờ thì xướng lại bao nhiêu lần cũng được; thấy ổn thì bấm Chấm điểm. Hết giờ app tự chấm lần xướng cuối.</div>`);
   if (ph === 'sing') A.push(`<button class="dark w" id="aStop">■ Dừng</button>`);
   if (ph === 'sung') A.push(`<button class="okb w" id="aGrade">✓ Chấm điểm</button>`, `<div class="live"><b>Đã xướng xong${IT.tries > 1 ? ` (lần ${IT.tries})` : ''}</b><div class="muted small">Chấm lần xướng này, hoặc xướng lại nếu còn giờ. Chấm rồi thì không xướng lại được nữa.</div></div>`, `<button id="aRedo">↻ Xướng lại</button>`);
+  // Bỏ qua: only once the bài is open (the singer has seen it) and before it is scored
+  if (ph !== 'idle' && ph !== 'graded' && ph !== 'sing') A.push(`<button id="aSkip">Bỏ qua ›</button>`);
   if (done) A.push(`<button class="pri w" id="aNext">${run.i + 1 < run.items.length ? 'Bài tiếp theo ›' : 'Xem tổng kết ›'}</button>`);
   $('pActs').innerHTML = A.join('');
   // the main action sits in the bottom dock, next to Nốt mồi / Mẫu
@@ -1243,6 +1260,7 @@ function renderPrac() {
   $('pReplay').classList.toggle('hidden', !(done && IT.rec));
   $('pMain').innerHTML = ''; const mb = $('pActs').querySelector(':scope > button.w'); if (mb) { if (SHORT[mb.id]) mb.textContent = SHORT[mb.id]; mb.classList.remove('w'); $('pMain').appendChild(mb); }
   const rb = $('aRedo'); if (rb) $('pMain').prepend(rb); // Xướng lại sits in the dock next to Chấm điểm
+  const sk = $('aSkip'); if (sk) $('pMain').appendChild(sk); // skip a bài the singer does not want to do (not scored)
   $('pLive').classList.toggle('hidden', ph !== 'sing');
   bindActs(it, info, toks);
   if (done) renderResult(it, info);
@@ -1250,17 +1268,18 @@ function renderPrac() {
 }
 function bindActs(it, info, toks) {
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  $('pKeyQ').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { IT.keyAns = b.dataset.key; IT.keyOK = IT.keyAns === info.key; IT.phase = 'ready'; renderPrac(); playCue(info.key, toks); });
+  $('pKeyQ').querySelectorAll('[data-key]').forEach(b => b.onclick = () => { IT.keyAns = b.dataset.key; IT.keyOK = IT.keyAns === info.key; IT.phase = 'ready'; renderPrac(); sndToggle($('pCue'), bus => playCue(info.key, toks, bus)); });
   on('aRec', () => pSing(it, info, toks));
   on('aStop', () => pFinish(it, toks));
   on('aRedo', () => pSing(it, info, toks));
   on('aGrade', () => pGrade(it, toks));
   on('aNext', nextItem);
+  on('aSkip', () => { pStop(); const sm = S.run.sum; (sm.skip ||= []).push(it.kind === 'gen' ? 'bài ngoài sách (theo câu ' + it.base + ')' : 'câu ' + it.n); IT = null; nextItem(); });
 }
 // Kiểm tra uses the same live, in-tempo grading as Luyện tập; colours are shown only once the bài is scored
 // Kiểm tra: the singer keeps their own tempo (no count-in); the take is recorded, then cut into notes by pitch changes and matched to the score
 async function pSing(it, info, toks) {
-  replayStop();
+  stopAllSound();
   $('pAlert').style.display = 'none';
   if (S.set.sim) { // simulator: a take at a slightly different tempo, to show that speed does not matter
     const tk = simRecord(toks, info.bpm * (0.8 + Math.random() * 0.4)); IT.tries = (IT.tries || 0) + 1; return pTake(it, toks, tk);
@@ -1315,8 +1334,8 @@ function pGrade(it, toks) {
 $('pVeil').onclick = $('pVeil').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (IT && IT.phase === 'idle' && curItem()) { IT.phase = 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); } };
 $('pStar').onclick = () => { const it = curItem(); if (!it || it.kind !== 'cau') return; if (S.star[it.n]) delete S.star[it.n]; else S.star[it.n] = 1; save(); renderPrac(); renderPSel(); };
 $('pReplay').onclick = () => replayToggle($('pReplay'), IT && IT.rec);
-$('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); playCue(info.key, itemToks(it)); };
-$('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it); playSeq(toks, info.bpm, null, regShift(toks)); };
+$('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); sndToggle($('pCue'), bus => playCue(info.key, itemToks(it), bus)); };
+$('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it); sndToggle($('pRef'), bus => playSeq(toks, info.bpm, null, regShift(toks), bus)); };
 function showAlert(id, title, msg) { const a = $(id); a.innerHTML = `<b>⚠️ ${esc(title)}</b>${msg}`; a.style.display = 'block'; }
 
 // auto-update level: first graded attempt of the day decides "thuộc"; weak items need 3 correct in a row
@@ -1352,7 +1371,7 @@ function renderResult(it, info) {
     <p class="muted">${r.ok} đúng · ${r.mid} lệch nhẹ · ${r.bad} sai / ${r.n} nốt. Trường độ so theo tỉ lệ dài ngắn giữa các nốt, theo nhịp của chính bạn.</p>
     <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch nhẹ cao độ hoặc sai trường độ. <b class="r">Đỏ</b>: sai cao độ hoặc bỏ sót. Điểm mỗi nốt: 70% cao độ + 30% trường độ. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`);
 }
-function nextItem() { const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
+function nextItem() { stopAllSound(); const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
 function onTimeout() {
   const it = curItem(); if (!it || !IT) return; const toks = itemToks(it);
   // time is up: score the last attempt (stopping the one being sung)
@@ -1366,11 +1385,11 @@ function renderSummary() {
   const s = S.run.sum, el = $('pSum'); el.classList.remove('hidden');
   const lv = levelN(), scope = inScope(), done = scope.filter(e => Q(e.n).mastered).length;
   el.innerHTML = `<p class="lb">Tóm tắt buổi tập · đã tự cập nhật</p>
-    <div class="small" style="display:grid;gap:4px">${s.mastered.length ? `<div><b class="g">✓ Thuộc:</b> câu ${s.mastered.join(', ')}</div>` : ''}${s.need.length ? `<div><b class="o">↻ Cần luyện:</b> ${s.need.map(x => `câu ${x.n} (${x.s}%)`).join(', ')}</div>` : ''}${s.fixed.length ? `<div><b class="g">✓ Hết sai:</b> ${s.fixed.join(', ')}</div>` : ''}${(s.gen || []).length ? `<div><b>Bài bổ trợ:</b> ${s.gen.map(x => `${x.t} (${x.s}%)`).join(', ')}</div>` : ''}</div>
+    <div class="small" style="display:grid;gap:4px">${(s.skip || []).length ? `<div><b class="muted">› Đã bỏ qua:</b> ${s.skip.join(', ')}</div>` : ''}${s.mastered.length ? `<div><b class="g">✓ Thuộc:</b> câu ${s.mastered.join(', ')}</div>` : ''}${s.need.length ? `<div><b class="o">↻ Cần luyện:</b> ${s.need.map(x => `câu ${x.n} (${x.s}%)`).join(', ')}</div>` : ''}${s.fixed.length ? `<div><b class="g">✓ Hết sai:</b> ${s.fixed.join(', ')}</div>` : ''}${(s.gen || []).length ? `<div><b>Bài bổ trợ:</b> ${s.gen.map(x => `${x.t} (${x.s}%)`).join(', ')}</div>` : ''}</div>
 
     ${S.weak.length ? `<p class="lb" style="margin-top:12px">Chỗ yếu hiện tại</p>${S.weak.slice(0, 5).map(w => `<div class="bar"><span>${w.kind === 'cau' ? 'Câu ' + w.n : esc(w.name)}</span><div><i style="width:${100 * w.streak / WEAK_STREAK}%"></i></div><b>${w.streak}/${WEAK_STREAK}</b></div>`).join('')}` : ''}
-    <div class="row" style="margin-top:12px"><button class="pri" id="sumNew">🔀 Trộn bài mới</button><button id="sumHome">Về trang chủ</button></div>`;
-  $('sumHome').onclick = () => show('home'); $('sumNew').onclick = () => $('moreNew').click();
+    <div class="row" style="margin-top:12px"><button class="pri" id="sumNew">🔀 Trộn bài mới</button><button id="sumHome">Sang Luyện tập</button></div>`;
+  $('sumHome').onclick = () => show('free'); $('sumNew').onclick = () => $('moreNew').click();
 }
 $('moreNew').onclick = () => newTest();
 $('toFree').onclick = () => show('free');
@@ -1468,6 +1487,7 @@ function fBus() { const ctx = ac(), g = ctx.createGain(); g.connect(ctx.destinat
 function playStop() { if (!fPlay) return; try { fPlay.bus.disconnect(); } catch (e) {} fPlay.timers.forEach(clearTimeout); fPlay = null; fMarks = []; fEls.forEach((_, i) => mark(fEls, i, null)); dockFree(); }
 function playFree() {
   if (fPlay) return playStop();
+  sndStop(); replayStop();
   freeStop(); fMarks = []; drawFree();
   const ex = fEx(), toks = fToks(), P = fPlan(ex, toks), beat = 60 / fBpm(ex), sh = regShift(toks), ctx = ac(), bus = fBus();
   const t0 = ctx.currentTime + 0.15 + (fMet() ? P.cnt * beat : 0);
@@ -1488,7 +1508,7 @@ $('fSpd').oninput = e => { S.free.spd = +e.target.value; const ex = fEx(); $('fB
 $('fSpd').onchange = () => { playStop(); save(); };
 $('fBookT').onclick = () => { S.free.spd = 100; save(); playStop(); renderFree(); };
 $('fMet').onchange = e => { S.free.met = e.target.checked; save(); };
-$('fCue').onclick = () => playCue(fKey(fEx()), fToks());
+$('fCue').onclick = () => sndToggle($('fCue'), bus => playCue(fKey(fEx()), fToks(), bus));
 function fOpen(which) { const w = $('fPickWrap'), cur = w.classList.contains('hidden') ? null : w.dataset.on; const on = cur === which ? null : which; w.classList.toggle('hidden', !on); w.dataset.on = on || ''; $('fKeyCard').classList.toggle('hidden', on !== 'k'); $('fPickCard').classList.toggle('hidden', on !== 'n'); $('fBarN').setAttribute('aria-expanded', on === 'n'); $('fBarK').setAttribute('aria-expanded', on === 'k'); if (on === 'n') { const sel = document.querySelector('#fList .sel'); if (sel) sel.parentElement.scrollTop = sel.offsetTop - 60; } }
 const fClose = () => { $('fPickWrap').classList.add('hidden'); $('fPickWrap').dataset.on = ''; };
 $('fBarN').onclick = () => fOpen('n'); $('fBarK').onclick = () => fOpen('k');
@@ -1502,7 +1522,7 @@ function dockFree() {
   $('fStar').textContent = st ? '★' : '☆'; $('fStar').classList.toggle('on', st); $('fStar').title = st ? 'Bỏ đánh dấu' : 'Đánh dấu câu cần hát lại';
   $('fReplay').classList.toggle('hidden', !fRec);
   if (!fRun) $('fSing').textContent = fRec ? '↻ Xướng lại' : '● Xướng âm';
-  const sm = innerWidth < 420; $('fCue').textContent = sm ? '▶ Mồi' : '▶ Nốt mồi'; if (!fPlay) $('fRef').textContent = sm ? '▶ Mẫu' : '▶ Nghe mẫu';
+  const sm = innerWidth < 420; $('fCue').textContent = sm ? '▶ Mồi' : '▶ Nốt mồi'; sndKeep($('fCue')); if (!fPlay) $('fRef').textContent = sm ? '▶ Mẫu' : '▶ Nghe mẫu';
 }
 $('fReplay').onclick = () => replayToggle($('fReplay'), fRec);
 function freeReset() { replayStop(); fRec = null; playStop(); freeStop(); fMarks = []; fWhy = []; $('fRes').classList.add('hidden'); }
@@ -1587,7 +1607,7 @@ function liveScore(R, upto) {
 }
 const sungUpTo = R => R.notes.filter(n => n.s <= (R.bNow ?? -1)).length;
 $('fSing').onclick = async () => {
-  replayStop();
+  stopAllSound();
   if (fRun) { const up = sungUpTo(fRun); if (up) return freeFinish(fEx(), fRun.notes, up); freeStop(); $('fIdx').textContent = ''; return; }
   playStop(); fMarks = []; fWhy = []; drawFree(); $('fRes').classList.add('hidden'); $('fAlert').style.display = 'none';
   const ex = fEx(), toks = fToks();
@@ -1669,7 +1689,8 @@ $('resetBtn').onclick = () => ask('Xoá toàn bộ tiến độ?', 'Điểm, tr�
 let lastW = 0;
 new ResizeObserver(() => { const w = document.querySelector('main').clientWidth; if (Math.abs(w - lastW) > 20) { lastW = w; if (tab === 'prac') renderPrac(); if (tab === 'free') drawFree(); } }).observe(document.querySelector('main'));
 window.__kxa = { drawStaff, clickSched, makeCode, readCode, get S() { return S; }, get IT() { return IT; }, get fRun() { return fRun; }, genEx, fPlan, fEx, fToks, fBpm, ac, show, BOOK: () => BOOK, gradeBuffer: (x, sr) => { IT.rec = { x, sr }; IT.phase = 'recorded'; renderPrac(); } };
-S.test = null; show('home');
+S.test = null; S.run = null; save(); // a fresh random order every time the page is opened
+show('home');
 }
 </script>
 </body>
