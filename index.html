@@ -138,7 +138,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 .rbar{margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}.rbar .rs{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer;width:100%;background:none;border:0;padding:0;min-height:0;text-align:left;font:inherit;color:inherit;justify-content:flex-start}.rbar .rs h3{margin:0;font-size:17px}.rbar .rs .tg{margin-left:auto;font-size:13px;color:var(--blue);white-space:nowrap}.rbar .rd{max-height:30vh;overflow:auto;font-size:13.5px}.rbar .rd p{margin:6px 0 0}
 .simbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:light-dark(#e8f1fd,#1a2a44);color:var(--blue);border-radius:14px;padding:6px 12px;margin-bottom:10px;font-size:14.5px;font-weight:600}.simbar select{width:auto;min-height:40px;font-size:14.5px;padding:4px 34px 4px 10px}
 /* ký âm */
-.kseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kseg button,.ked button{min-height:44px;font-size:14.5px;padding:6px 4px}.k3{grid-template-columns:repeat(3,1fr)}.k5{grid-template-columns:repeat(5,1fr)}.k5 button:first-child{grid-column:1/-1}.k5{grid-template-columns:repeat(4,1fr)}
+.kseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kmix button:first-child{grid-column:1/-1}.kseg button,.ked button{min-height:44px;font-size:14.5px;padding:6px 4px}.k3{grid-template-columns:repeat(3,1fr)}.k5{grid-template-columns:repeat(5,1fr)}.k5 button:first-child{grid-column:1/-1}.k5{grid-template-columns:repeat(4,1fr)}
 #sc-ky [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}.kv b{text-align:right}
 .kst{display:flex;align-items:center;min-height:46px;padding:6px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-weight:600}.kst:first-child{margin-top:0}.kst i{margin-left:auto;font-style:normal;font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums}.kst.now{background:var(--accent);border-color:var(--accent);color:#fff}.kst.dn{color:var(--ok)}
@@ -1851,7 +1851,7 @@ $('resetBtn').onclick = () => ask('Xoá toàn bộ tiến độ?', 'Điểm, tr�
 const KY = (() => {
   const BPM = 90, GAP = 20, WRITE = 90, BARS = 8, KKEY = 'kxa.kyrun';
   const VN = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Fa', G: 'Son', A: 'La', B: 'Si' }, KN = { C: 'Đô trưởng', Am: 'La thứ' };
-  const KINDS = { C: 'Đô trưởng', Ah: 'La thứ hoà âm', Am: 'La thứ giai điệu' };
+  const KINDS = { C: 'Đô trưởng', An: 'La thứ tự nhiên', Ah: 'La thứ hoà âm', Am: 'La thứ giai điệu' };
   const DUR = [[4, 'w', 0, 'tròn'], [3, 'h', 1, 'trắng chấm'], [2, 'h', 0, 'trắng'], [1.5, 'q', 1, 'đen chấm'], [1, 'q', 0, 'đen'], [.75, '8', 1, 'móc đơn chấm'], [.5, '8', 0, 'móc đơn'], [.25, '16', 0, 'móc kép']];
   const dur = d => DUR.find(x => Math.abs(x[0] - d) < 1e-6), cap = t => +t.split('/')[0] * 4 / +t.split('/')[1];
   const midi = p => { const m = /^([A-G])([#b]?)(\d)$/.exec(p); return 12 * (+m[3] + 1) + { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0); };
@@ -1887,18 +1887,19 @@ const KY = (() => {
     const nm = ns.map((n, i) => { const l = L[i]; let a = ''; if (kind === 'Ah' && l === 4) a = '#'; if (kind === 'Am' && (l === 3 || l === 4) && up(i)) a = '#'; return SC[l] + a + Math.floor(n.s / 7); });
     // what each kind must show, and what is awkward to sing or hear
     const has = (...w) => nm.some((_, i) => w.every((x, k) => nm[i + k] && nm[i + k].slice(0, -1) === x)), cnt = x => nm.filter(p => p.slice(0, -1) === x).length;
+    if (kind === 'An' && cnt('G') < 2) return null; // the plain G is what tells it from the other two
     if (kind === 'Ah' && (cnt('G#') < 2 || !cnt('F') || has('F', 'G#') || has('G#', 'F'))) return null;
     if (kind === 'Am' && !((has('E', 'F#', 'G#', 'A')) && has('A', 'G', 'F', 'E'))) return null;
     for (let i = 1; i < nm.length; i++) { const m = Math.abs(midi(nm[i]) - midi(nm[i - 1])); if (m === 6 || (nm[i][0] === nm[i - 1][0] && nm[i] !== nm[i - 1])) return null; } // no tritone, no chromatic step
     for (let i = 2; i < nm.length; i++) if (nm[i] === nm[i - 1] && nm[i] === nm[i - 2]) return null;
-    if (kind !== 'C' && L.at(-2) === 4 && !nm.at(-2).includes('#')) return null;
+    if ((kind === 'Ah' || kind === 'Am') && L.at(-2) === 4 && !nm.at(-2).includes('#')) return null;
     if (Math.max(...ns.map(n => n.s)) - Math.min(...ns.map(n => n.s)) < 5 || new Set(ns.map(n => n.d)).size < 3) return null;
     if (ns.length < 14) return null;
     return { kind, key: kind === 'C' ? 'C' : 'Am', name: KINDS[kind], time, ans: nm.map((p, i) => ({ p, d: ns[i].d })) };
   }
-  const SAFE = { C: 'E4:1 G4:1 A4:1 G4:1 F4:1.5 E4:.5 D4:2 E4:1 F4:.5 G4:.5 A4:1 B4:1 C5:2 G4:2 A4:1 B4:.5 A4:.5 G4:1 F4:1 E4:1.5 F4:.5 G4:2 A4:1 G4:1 F4:.5 E4:.5 D4:1 C4:4|4/4', Ah: 'E4:1 A4:1 B4:1 C5:1.5 B4:.5 A4:1 G#4:1 A4:.5 B4:.5 E4:1 A4:3 C5:1 D5:.5 C5:.5 B4:1 F4:1 A4:1 F4:1 E4:1 G#4:1 B4:1 A4:3|3/4', Am: 'A4:1 E4:1 F#4:1 G#4:1 A4:1 B4:.5 C5:.5 B4:2 A4:1 G4:1 F4:1 E4:1 E4:.5 F#4:.5 G#4:1 A4:2|2/4' };
+  const SAFE = { C: 'E4:1 G4:1 A4:1 G4:1 F4:1.5 E4:.5 D4:2 E4:1 F4:.5 G4:.5 A4:1 B4:1 C5:2 G4:2 A4:1 B4:.5 A4:.5 G4:1 F4:1 E4:1.5 F4:.5 G4:2 A4:1 G4:1 F4:.5 E4:.5 D4:1 C4:4|4/4', An: 'A4:1 B4:1 C5:1 B4:1 A4:1.5 G4:.5 E4:2 F4:1 G4:1 A4:1 B4:1 G4:2 E4:2 A4:1 C5:1 D5:1 C5:1 A4:1 G4:.5 F4:.5 E4:2 F4:1 A4:1 B4:1 G4:1 A4:4|4/4', Ah: 'E4:1 A4:1 B4:1 C5:1.5 B4:.5 A4:1 G#4:1 A4:.5 B4:.5 E4:1 A4:3 C5:1 D5:.5 C5:.5 B4:1 F4:1 A4:1 F4:1 E4:1 G#4:1 B4:1 A4:3|3/4', Am: 'A4:1 E4:1 F#4:1 G#4:1 A4:1 B4:.5 C5:.5 B4:2 A4:1 G4:1 F4:1 E4:1 E4:.5 F#4:.5 G#4:1 A4:2|2/4' };
   function make(sel) {
-    const kind = KINDS[sel] ? sel : pick(['C', 'Ah', 'Am']), time = pick(['2/4', '3/4', '4/4']);
+    const kind = KINDS[sel] ? sel : pick(Object.keys(KINDS)), time = pick(['2/4', '3/4', '4/4']);
     for (let k = 0; k < 40000; k++) { const x = tryPiece(kind, time); if (x) return x; }
     const [m, t] = SAFE[kind].split('|'); return { kind, key: kind === 'C' ? 'C' : 'Am', name: KINDS[kind], time: t, ans: m.split(' ').map(q => ({ p: q.split(':')[0], d: +q.split(':')[1] })) };
   }
@@ -1954,7 +1955,8 @@ const KY = (() => {
   const level = (p, c) => p < 1e-6 ? 2 : c === 4 && Math.abs(p - 2) < 1e-6 ? 1 : 0;
   // one oscillator per note (all harmonics in one wave). The decay must end before the release starts: when they crossed
   // (short notes from tempo 90 up) the note kept sounding and was then cut off, heard as a pop
-  const waves = {}, H = [[0, 1, .26, .08], [0, 1, .36, .14, .05], [0, 1, .6, .4, .25, .14, .08]], wave = k => { const c = ac(); if (!waves[k] || waves[k].c !== c) waves[k] = { c, w: c.createPeriodicWave(new Float32Array(H[k].length), new Float32Array(H[k]), { disableNormalization: true }) }; return waves[k].w; };
+  // the minus signs do not change the tone, they only keep the peaks low, so the strong beat can be loud without distortion
+  const waves = {}, H = [[0, 1, .26, .08], [0, 1, .46, .24, -.12], [0, 1, .62, -.44, .28, -.16, -.09]], wave = k => { const c = ac(); if (!waves[k] || waves[k].c !== c) waves[k] = { c, w: c.createPeriodicWave(new Float32Array(H[k].length), new Float32Array(H[k]), { disableNormalization: true }) }; return waves[k].w; };
   function pn(m, t, d, v, lv = 1) { // lv 2 = strong beat: louder, brighter, struck harder; 0 = weak beat: softer but still clear on small speakers
     const c = ac(), g = c.createGain(), o = c.createOscillator(), hold = Math.max(.16, d * .95), e = t + hold;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + [.016, .01, .005][lv]); g.gain.exponentialRampToValueAtTime(v * .32, t + Math.min(.92, hold - .02)); g.gain.setTargetAtTime(0, e, .045);
@@ -1963,7 +1965,7 @@ const KY = (() => {
   function tune(ns, time, t, o = {}) { // returns the end time
     const b = 60 / (o.bpm || BPM), c = cap(time); let q = 0;
     ns.forEach((n, i) => {
-      const p = q % c, T = t + q * b; if (n.p !== 'R') { const lv = level(p, c); pn(midi(n.p), T, n.d * b, o.flat ? .27 : [.23, .33, .58][lv], o.flat ? 1 : lv); }
+      const p = q % c, T = t + q * b; if (n.p !== 'R') { const lv = level(p, c); pn(midi(n.p), T, n.d * b, o.flat ? .4 : [.31, .48, .72][lv], o.flat ? 1 : lv); }
       if (o.gs && o.gs[n.i ?? i]) { const g = o.gs[n.i ?? i]; tms.push(setTimeout(() => g.classList.add('k-play'), (T - ac().currentTime) * 1000), setTimeout(() => g.classList.remove('k-play'), (T + n.d * b - ac().currentTime) * 1000 - 20)); }
       q += n.d;
     });
@@ -2018,9 +2020,9 @@ const KY = (() => {
     const X = K.X, m = el();
     if (K.ph === 'idle') {
       const H = S.ky && S.ky.h || [], kk = S.set.kyKey || 'mix', b = (v, t) => `<button data-kk="${v}" aria-pressed="${kk === v}">${t}</button>`;
-      m.innerHTML = `<div class="card"><p class="lb">Giọng</p><div class="kseg">${b('mix', 'Trộn cả ba')}${b('C', KINDS.C)}${b('Ah', KINDS.Ah)}${b('Am', KINDS.Am)}</div></div>
+      m.innerHTML = `<div class="card"><p class="lb">Giọng</p><div class="kseg kmix">${b('mix', 'Trộn cả bốn')}${b('C', KINDS.C)}${b('An', KINDS.An)}${b('Ah', KINDS.Ah)}${b('Am', KINDS.Am)}</div></div>
       <div class="card"><p class="lb">Đề thi</p><div class="kv"><span>Độ dài</span><b>8 ô nhịp</b><span>Nốt mồi</span><b>La</b><span>Số lượt nghe</span><b>3 lượt</b><span>Nghỉ để chép</span><b>20 giây</b><span>Nhập bài vào app</span><b>1 phút rưỡi</b></div></div>
-      <div class="card"><p>Chuẩn bị giấy kẻ nhạc và bút. App không báo giọng và nhịp, bạn tự xác định rồi ghi lên đầu bài. Nghe xong, bạn có 1 phút rưỡi để nhập bài từ giấy vào app.</p><p class="muted small" style="margin:0">Phách đầu mỗi ô nhịp được đánh mạnh hơn. Khi thi không tua lại được.</p></div>
+      <div class="card"><p>Chuẩn bị giấy kẻ nhạc và bút. App không báo giọng và nhịp, bạn tự xác định rồi ghi lên đầu bài. Nghe xong, bạn có 1 phút rưỡi để nhập bài từ giấy vào app.</p><p class="muted small" style="margin:0">Phách đầu mỗi ô nhịp được đánh mạnh. Nhịp 4/4 có thêm phách 3 mạnh vừa. Khi thi không tua lại được.</p></div>
       ${H.length ? `<div class="card"><p class="lb">Các lần thi gần đây</p><ul class="kerr">${H.slice(-5).reverse().map(h => `<li><b class="${h.pc >= PASS ? 'g' : 'o'}">${+h.pc}%</b> ${esc(KINDS[h.k] || '')}, ${esc(fmtDate(h.t))}${h.late ? ', nộp trễ' : ''}</li>`).join('')}</ul></div>` : ''}`;
       m.querySelectorAll('[data-kk]').forEach(b => b.onclick = () => { S.set.kyKey = b.dataset.kk; save(); render(); });
       dock('<button class="pri" id="kyGo">Bắt đầu kiểm tra</button>'); $('kyGo').onclick = begin;
