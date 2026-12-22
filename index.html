@@ -125,7 +125,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 #mNo{background:none;border:0;color:var(--muted);font-size:15px;margin-top:6px}
 .hidden{display:none!important}
 .mbar{display:flex;gap:8px;margin-bottom:10px}.mbar button{flex:1;min-height:44px;font-size:15px;justify-content:space-between;background:var(--card)}
-.staff{max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+
 .dock{display:none;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:25;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 16px #0001;padding:8px 12px}
 .scr.on .dock{display:block}.dock>*{max-width:696px;margin-left:auto;margin-right:auto}
 .dock .r1{display:flex;gap:8px;align-items:center;font-size:13.5px;margin-bottom:8px}.dock .r1 input[type=range]{flex:1;accent-color:var(--accent);height:28px}
@@ -135,6 +135,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-bottom))}
 .rbar{margin-bottom:8px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px}.rbar .rs{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;cursor:pointer;width:100%;background:none;border:0;padding:0;min-height:0;text-align:left;font:inherit;color:inherit;justify-content:flex-start}.rbar .rs h3{margin:0;font-size:17px}.rbar .rs .tg{margin-left:auto;font-size:13px;color:var(--blue);white-space:nowrap}.rbar .rd{max-height:30vh;overflow:auto;font-size:13.5px}.rbar .rd p{margin:6px 0 0}
 .simbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:light-dark(#e8f1fd,#1a2a44);color:var(--blue);border-radius:14px;padding:6px 12px;margin-bottom:10px;font-size:14.5px;font-weight:600}.simbar select{width:auto;min-height:40px;font-size:14.5px;padding:4px 34px 4px 10px}
+/* short screens (phone held sideways, small phones): slim header, tabs and dock so the staff keeps room */
+@media (max-height:620px){header{border-radius:0 0 14px 14px}.hd{padding:5px 14px 6px}h1{font-size:17px}.sub{display:none}#timer{padding:1px 10px}#timer small{display:none}
+.tabs{padding:0 0 env(safe-area-inset-bottom)}.tabs button{min-height:40px;flex-direction:row;gap:6px;font-size:12px}.tabs button i{font-size:16px}
+.dock{bottom:calc(40px + env(safe-area-inset-bottom));padding:5px 10px}.dock .r2 button{min-height:38px}.keyq .ks button{min-height:36px}}
+@media (max-height:620px) and (min-width:600px){.scr.on .dock{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}.dock>*{flex:1 1 100%;margin-bottom:4px}.dock>.r1{flex:1 1 300px;margin:0}.dock>.r2{flex:1 1 380px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -171,8 +176,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
     <p class="lb">Cài đặt</p>
     <div class="set"><span>Giọng người hát (nốt mồi &amp; mẫu)</span><select id="sVoice"><option value="-12">Nam (thấp 1 quãng 8)</option><option value="0">Nữ / trẻ em</option></select></div>
     <div class="set"><span>Thời gian mỗi câu</span><select id="sMin"><option value="1">1 phút</option><option value="2">2 phút</option><option value="3">3 phút</option><option value="5">5 phút</option></select></div>
-    <div class="set"><span>Gõ nhịp đếm trước khi hát</span><input type="checkbox" id="sCount"></div>
-    <div class="set"><span>Chấm theo cao độ tương đối<br><small class="muted">(không bắt buộc đúng cao độ tuyệt đối)</small></span><input type="checkbox" id="sRel"></div>
+    <div class="set"><span>Kiểm tra: chấm theo cao độ tương đối<br><small class="muted">(không bắt buộc đúng cao độ tuyệt đối; chỉ áp dụng cho phần Kiểm tra)</small></span><input type="checkbox" id="sRel"></div>
     <div class="set"><span>Giả lập xướng âm<br><small class="muted">(thử app khi không có micro: app tự "hát" thay bạn)</small></span><select id="sSim"><option value="0">Tắt</option><option value="0.95">Hát tốt</option><option value="0.75">Hát trung bình</option><option value="0.4">Hát kém</option></select></div>
   </div>
   <div class="card">
@@ -570,6 +574,10 @@ const Engine = (() => {
             if (v2 < v) { v = v2; b = 1; }
           }
           const v3 = D[i - 1][j] + SE; if (v3 < v) { v = v3; b = 2; }
+          // legato repeated notes (mi mi) are often heard as one segment: let a note share the segment of the previous note of the same pitch
+          if (i >= 2 && notes[i - 1].midi === notes[i - 2].midi && (B[i - 1][j] === 0 || B[i - 1][j] === 1 || B[i - 1][j] === 4)) {
+            const v5 = D[i - 1][j] + mc(i - 1, segs[j - 1].pitch) + 0.3; if (v5 < v) { v = v5; b = 4; }
+          }
           const v4 = D[i][j - 1] + ssCost(segs[j - 1]) * (i === n ? 0.6 : 1); if (v4 < v) { v = v4; b = 3; }
           D[i][j] = v; B[i][j] = b;
         }
@@ -579,7 +587,8 @@ const Engine = (() => {
       let i = n, j = m;
       while (i > 0 || j > 0) {
         const b = B[i][j];
-        if (i > 0 && j > 0 && b === 0) { map[i - 1] = [j - 1]; i--; j--; }
+        if (i > 0 && j > 0 && b === 4) { map[i - 1] = [j - 1]; i--; }
+        else if (i > 0 && j > 0 && b === 0) { map[i - 1] = [j - 1]; i--; j--; }
         else if (i > 0 && j > 1 && b === 1) { map[i - 1] = [j - 2, j - 1]; i--; j -= 2; }
         else if (i > 0 && (b === 2 || j === 0)) { i--; }
         else { j--; }
@@ -611,6 +620,16 @@ const Engine = (() => {
         pitchOK: ad <= 0.5, pitchCredit: ad <= 0.5 ? 1 : ad <= 0.75 ? 0.5 : 0,
       };
     });
+    // notes sharing one segment: split its time in proportion to their written lengths
+    for (let i = 0; i < n;) {
+      const m0 = best.map[i]; let k = i + 1;
+      if (m0) while (k < n && best.map[k] && best.map[k][0] === m0[m0.length - 1] && best.map[k].length === 1) k++;
+      if (k - i > 1) {
+        const a = res[i].onset, e = res[k - 1].end, tot = notes.slice(i, k).reduce((t, x) => t + x.ioiBeats, 0); let t = a;
+        for (let q = i; q < k; q++) { const L = (e - a) * notes[q].ioiBeats / tot; res[q].onset = t; res[q].end = t + L; t += L; }
+      }
+      i = k;
+    }
     // duration (relative to the singer's own tempo)
     const ratios = [];
     res.forEach((r, i) => {
@@ -774,14 +793,44 @@ const intName = s => s === 0 ? 'Quãng đồng âm' : `Quãng ${INT[Math.min(12,
 const DUR = [[4, 'w', 0], [6, 'w', 1], [3, 'h', 1], [3.5, 'h', 2], [2, 'h', 0], [1.5, 'q', 1], [1.75, 'q', 2], [1, 'q', 0], [0.75, '8', 1], [0.875, '8', 2], [0.5, '8', 0], [0.375, '16', 1], [0.25, '16', 0], [0.125, '32', 0]];
 const durOf = b => DUR.reduce((a, d) => Math.abs(d[0] - b) < Math.abs(a[0] - b) ? d : a);
 const COL = { ok: '#2c8452', mid: '#d0802a', bad: '#c8323f', cur: '#2f5fa8' };
+// a very narrow screen: if a bar still runs past its bar line, draw again a little smaller (only then, so normal phones keep the full size)
 function drawStaff(el, ms, opt) {
+  let els = drawStaff1(el, ms, opt), sc = opt.scale || 1; el.dataset.shrink = '';
+  const cross = e => { const bb = e.g && e.bar && e.g.getBBox && e.g.getBBox(); return bb && (bb.x < e.bar[0] - 1 || bb.x + bb.width > e.bar[1] + 1); };
+  for (let k = 0; k < 6 && !opt.single && (els.over || els.some(cross)); k++) { sc *= 0.92; els = drawStaff1(el, ms, { ...opt, scale: sc }); el.dataset.shrink = (sc / (opt.scale || 1)).toFixed(2); }
+  return els;
+}
+function drawStaff1(el, ms, opt) {
   [...el.querySelectorAll('svg,.fallback,.vh')].forEach(n => n.remove());
   const els = [];
   if (!window.Vex || !Vex.Flow) { const d = document.createElement('div'); d.className = 'fallback'; d.textContent = 'Không tải được thư viện vẽ khuông nhạc (cần mạng).'; el.appendChild(d); return els; }
   const VF = Vex.Flow, clef = opt.clef || 'treble';
-  const sc = opt.scale || 1, W = Math.max(280, el.clientWidth - 8) / sc;
+  const sc = opt.scale || 1, W = Math.max(220, el.clientWidth - 8) / sc;
   const [num, den] = (opt.time || '4/4').split('/').map(Number);
   const lineH = opt.names ? 130 : 110;
+  // a note longer than what is left of its bar (tied notes are stored joined) or with a length no single glyph can show
+  // is drawn as tied pieces; the pieces still count as one note for colours, taps and grading
+  const cap = num * 4 / den, rep = b => DUR.some(d => Math.abs(d[0] - b) < 1e-6), split = b => { const out = []; let r = b; while (r > 1e-6) { const d = DUR.find(d => d[0] <= r + 1e-6); if (!d) break; out.push(d[0]); r -= d[0]; } return out; };
+  if (!opt.single) {
+    const q = ms.map(m => [...m]); ms = [];
+    for (let mi = 0; mi < q.length; mi++) {
+      const m = q[mi], out = []; let fill = 0;
+      for (let ti = 0; ti < m.length; ti++) {
+        const t = m[ti], room = cap - fill;
+        if (t.beats > room + 1e-6 && room > 1e-6) { // overflow: keep what fits, carry the rest into the next bar
+          const rest = t.beats - room; (q[mi + 1] ||= []).unshift({ ...t, beats: rest, cont: t.type === 'note' }); m[ti] = { ...t, beats: room, tieNext: t.type === 'note' || t.tieNext };
+          if (t.type === 'note') q[mi + 1][0].tieNext = t.tieNext;
+        }
+        const u = m[ti];
+        if (!rep(u.beats)) { const parts = split(u.beats); parts.forEach((b, k) => out.push({ ...u, beats: b, cont: u.cont || (k > 0 && u.type === 'note'), tieNext: u.type === 'note' && (k < parts.length - 1 || u.tieNext) })); }
+        else out.push(u);
+        fill += u.beats;
+      }
+      ms.push(out);
+    }
+    ms = ms.filter(m => m.length);
+  }
+  const ties = []; let prevNote = null;
   let ni = 0;
   const mk = t => {
     const [, d, dots] = durOf(t.beats); let n;
@@ -790,9 +839,9 @@ function drawStaff(el, ms, opt) {
       n = new VF.StaveNote({ keys: ['cdefgab'[t.letter] + '/' + t.octave], duration: d, dots, auto_stem: true, clef });
       if (t.show) n.addModifier(new VF.Accidental(t.show), 0);
       if (opt.names) { const a = new VF.Annotation(t.name); a.setFont('Arial', 11); a.setVerticalJustification(VF.Annotation.VerticalJustify.BOTTOM); n.addModifier(a, 0); }
-      const c = opt.colors && opt.colors[ni]; ni++;
-      if (c) n.setStyle({ fillStyle: c, strokeStyle: c });
-      els.push({ n, t });
+      if (t.cont && els.length) { const h = els[els.length - 1]; (h.tails ||= []).push(n); const c = opt.colors && opt.colors[ni - 1]; if (c) n.setStyle({ fillStyle: c, strokeStyle: c }); if (prevNote) ties.push([prevNote, n]); }
+      else { const c = opt.colors && opt.colors[ni]; ni++; if (c) n.setStyle({ fillStyle: c, strokeStyle: c }); els.push({ n, t }); }
+      prevNote = t.tieNext ? n : null;
     }
     if (VF.Dot.buildAndAttach) for (let k = 0; k < dots; k++) VF.Dot.buildAndAttach([n], { all: true });
     else for (let k = 0; k < dots; k++) n.addModifier(new VF.Dot(), 0);
@@ -834,15 +883,18 @@ function drawStaff(el, ms, opt) {
       const beams = VF.Beam.generateBeams(b.notes.filter(n => !n.isRest()), den === 8 ? { groups: [new VF.Fraction(3, 8)] } : undefined);
       new VF.Formatter().joinVoices([b.v]).format([b.v], Math.max(30, w - (st.getNoteStartX() - st.getX()) - 16));
       b.v.draw(ctx, st); beams.forEach(bm => bm.setContext(ctx).draw());
-      b.notes.forEach(n => { const e = els.find(e => e.n === n); if (e) e.bar = [x, x + w]; });
+      b.notes.forEach(n => { n._li = li; const e = els.find(e => e.n === n); if (e) e.bar = [x, x + w]; });
       const ln = b.notes[b.notes.length - 1]; if (ln) { const bx = ln.getBoundingBox && ln.getBoundingBox(); const right = Math.max(ln.getAbsoluteX() + 12, bx ? bx.x + bx.w : 0); if (right > x + w - 1) els.over = (els.over || 0) + 1; }
       x += w;
     });
   });
+  // ties between pieces (split in two half-ties when the pieces sit on different lines)
+  ties.forEach(([a, b]) => { try { const T = (f, l) => new VF.StaveTie({ first_note: f, last_note: l, first_indices: [0], last_indices: [0] }).setContext(ctx).draw(); if (a._li === b._li) T(a, b); else { T(a, null); T(null, b); } } catch (e) {} });
   // tappable note groups (for colouring live and for "bấm nốt nghe tiếng")
   const svgNS = 'http://www.w3.org/2000/svg';
   els.forEach((e, i) => {
     const g = e.n.getSVGElement ? e.n.getSVGElement() : null; e.g = g; if (!g) return;
+    e.tg = (e.tails || []).map(n => n.getSVGElement && n.getSVGElement()).filter(Boolean); e.tg.forEach(t => t.classList.add('nt'));
     g.classList.add('nt');
     const bb = e.n.getBoundingBox && e.n.getBoundingBox();
     if (bb) { const rc = document.createElementNS(svgNS, 'rect'); rc.setAttribute('class', 'hit'); rc.setAttribute('x', bb.x - 6); rc.setAttribute('y', bb.y - 6); rc.setAttribute('width', bb.w + 12); rc.setAttribute('height', bb.h + 12); g.appendChild(rc); }
@@ -864,9 +916,14 @@ function showTip(box, g, txt) {
   t.style.top = (y - h - 6 < box.scrollTop ? y + r.height + 6 : y - h - 6) + 'px';
 }
 function hideTip(box) { const t = box.querySelector('.tip'); if (t) t.style.display = 'none'; }
-function mark(els, i, c) { const e = els && els[i]; if (!e || !e.g) return; e.g.classList.remove('k-ok', 'k-bad', 'k-cur', 'k-mid', 'k-play'); if (c) e.g.classList.add('k-' + c); if (c === 'cur' || c === 'play') staffTo(e.g); }
+function mark(els, i, c) { const e = els && els[i]; if (!e || !e.g) return; [e.g, ...(e.tg || [])].forEach(g => { g.classList.remove('k-ok', 'k-bad', 'k-cur', 'k-mid', 'k-play'); if (c) g.classList.add('k-' + c); }); if (c === 'cur' || c === 'play') staffTo(e.g); }
 // keep a note visible inside the (height-limited) staff box
-function staffTo(g, center) { const box = g.closest('.staff'); if (!box || box.scrollHeight <= box.clientHeight) return; const r = g.getBoundingClientRect(), b = box.getBoundingClientRect(), y = r.top - b.top + box.scrollTop; if (center || r.top < b.top + 10 || r.bottom > b.bottom - 10) box.scrollTo({ top: Math.max(0, y - box.clientHeight / 3), behavior: 'smooth' }); }
+// only the page scrolls (no scroll box inside the staff); keep the note between the sticky header and the bottom dock
+function staffTo(g, center) {
+  const r = g.getBoundingClientRect(), top = (document.querySelector('header') || {}).offsetHeight || 0;
+  const d = document.querySelector('.scr.on .dock'), bot = d ? d.getBoundingClientRect().top : innerHeight - 58;
+  if (center || r.top < top + 10 || r.bottom > bot - 10) scrollBy({ top: r.top - (top + (bot - top) / 3), behavior: 'smooth' });
+}
 const SC = () => (document.querySelector('main').clientWidth < 600 ? 0.8 : 1);
 
 /* ---------- audio ---------- */
@@ -897,13 +954,13 @@ function playCue(key, ref, dest) {
 }
 // Nốt mồi / Mẫu: the same button stops the sound; starting any sound stops the one playing; tab change stops everything
 let snd = null;
-function sndStop() { if (!snd) return; const x = snd; snd = null; clearTimeout(x.timer); try { x.bus.disconnect(); } catch (e) {} x.btn.textContent = x.label; x.btn.classList.remove('on'); }
+function sndStop() { if (!snd) return; const x = snd; snd = null; clearTimeout(x.timer); (x.timers || []).forEach(clearTimeout); if (x.onEnd) x.onEnd(); try { x.bus.disconnect(); } catch (e) {} x.btn.textContent = x.label; x.btn.classList.remove('on'); }
 function stopAllSound() { sndStop(); replayStop(); if (typeof playStop === 'function') playStop(); }
 function sndToggle(btn, play) {
   const same = snd && snd.btn === btn; stopAllSound(); if (same) return;
   const ctx = ac(), bus = ctx.createGain(); bus.connect(ctx.destination);
-  const dur = play(bus), label = btn.textContent;
-  snd = { btn, bus, label, timer: setTimeout(sndStop, dur * 1000 + 300) }; btn.textContent = '■ Dừng'; btn.classList.add('on');
+  const label = btn.textContent, x = { btn, bus, label, timers: [] }; snd = x;
+  const dur = play(bus, x); x.timer = setTimeout(sndStop, dur * 1000 + 300); btn.textContent = '■ Dừng'; btn.classList.add('on');
 }
 const sndKeep = btn => { if (snd && snd.btn === btn) { snd.label = btn.textContent; btn.textContent = '■ Dừng'; } };
 function cueTxt(key) { const k = Engine.keyById(key); return `Tông ${k.label.split(' (')[0]} · nốt mồi: ${cueToks(key).map(n => n.name).join('–')} rồi đàn cùng lúc 3 nốt`; }
@@ -978,14 +1035,17 @@ function micMsg(err) {
   return 'Không truy cập được micro (' + esc(name || 'lỗi') + ').';
 }
 let mic = null;
+let micGen = 0; // each start or stop gets a new number, so a mic that finishes opening after it was cancelled or replaced is closed at once
 async function micStart(onFrame, countBeats, bpm) {
-  const ctx = ac();
+  const ctx = ac(), gen = ++micGen;
   let stream, simDst = null;
   if (S.set.sim) { simDst = ctx.createMediaStreamDestination(); stream = simDst.stream; }
   else {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw { name: 'Unsupported' };
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    if (gen !== micGen) { stream.getTracks().forEach(t => t.stop()); throw { name: 'Cancelled' }; }
   }
+  if (mic) micStop();
   const src = ctx.createMediaStreamSource(stream), proc = ctx.createScriptProcessor(4096, 1, 1), mute = ctx.createGain(); mute.gain.value = 0;
   src.connect(proc); proc.connect(mute); mute.connect(ctx.destination);
   const beat = 60 / bpm; let startAt = ctx.currentTime + 0.1;
@@ -1001,6 +1061,7 @@ async function micStart(onFrame, countBeats, bpm) {
   };
 }
 function micStop() {
+  micGen++;
   if (!mic) return null;
   const r = mic; mic = null;
   try { r.proc.disconnect(); r.src.disconnect(); r.mute.disconnect(); } catch (e) {}
@@ -1100,9 +1161,12 @@ $('weakGo').onclick = () => { startRun(true); show('prac'); };
 // per-item live state (not saved): IT
 let IT = null, pEls = [];
 // a Kiểm tra session: any câu in the book (no need to have studied it), each followed by N bài bổ trợ
+// Kiểm tra order: first câu scored under 70% in Kiểm tra, then câu under 70% in Luyện tập, then câu never tested, then the rest; random inside each group
+const prioShuffle = ns => { const g = n => { const p = Q(n); return p.tlast != null && p.tlast < 70 ? 0 : p.fx && p.last < 70 ? 1 : !p.tries ? 2 : 3; }; return [0, 1, 2, 3].flatMap(k => shuffle(ns.filter(n => g(n) === k))); };
 const shuffle = a => { a = [...a]; for (let j = a.length - 1; j > 0; j--) { const r = Math.floor(Math.random() * (j + 1)); [a[j], a[r]] = [a[r], a[j]]; } return a; };
 // a Kiểm tra session: câu drawn at random from a range (or from the ★ list); "kiểm tra thêm" swaps about half of them for bài ngoài sách
 function startRun(weakOnly, list) {
+  IT = null; if (typeof pStop === 'function') pStop();
   let items = [];
   if (weakOnly) S.weak.filter(w => w.kind === 'cau').forEach(w => items.push({ kind: 'cau', n: w.n, weak: true }));
   else {
@@ -1110,7 +1174,7 @@ function startRun(weakOnly, list) {
     const [a, b] = tRange(), cnt = +S.set.tCount || 5, kind = tKind(), extra = kind === 'extra' && !list;
     S.genK = S.genK || {};
     if (extra) items = Array.from({ length: cnt }, () => { const n = BOOK[Math.floor(Math.random() * BOOK.length)].n, k = S.genK[n] = (S.genK[n] || 0) + 1; return { kind: 'gen', base: n, k }; });
-    else items = shuffle(list ? list.filter(byN) : kind === 'star' ? starred() : kind === 'learned' ? learned() : BOOK.filter(e => e.n >= a && e.n <= b).map(e => e.n)).map(n => ({ kind: 'cau', n }));
+    else items = prioShuffle(list ? list.filter(byN) : kind === 'star' ? starred() : kind === 'learned' ? learned() : BOOK.filter(e => e.n >= a && e.n <= b).map(e => e.n)).map(n => ({ kind: 'cau', n }));
   }
   S.run = { date: today(), items, i: 0, sum: { mastered: [], need: [], fixed: [], gen: [] } };
   save();
@@ -1140,7 +1204,7 @@ function curItem() { const r = S.test || S.run; return r && r.items[r.i]; }
 function enterPrac() {
   if (!BOOK.length) { $('pDock').classList.add('hidden'); $('pCard').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pRes').classList.add('hidden'); $('pSum').classList.remove('hidden'); $('pSum').innerHTML = '<h3>Chưa có bài tập</h3><p class="muted">Vào tab Cài đặt để nạp file bài tập.</p>'; return; }
   renderPSel();
-  if (!S.test && !S.run) startRun(false);
+  if (!S.test && (!S.run || (!S.run.items.length && !S.run.i))) startRun(false);
   resumeRun(); renderPrac();
 }
 function itemToks(it) {
@@ -1176,7 +1240,10 @@ const ABS = ['Đô', 'Rê', 'Mi', 'Fa', 'Son', 'La', 'Si'];
 function keyFeedback(id, toks) {
   const ns = toks.filter(t => t.type === 'note'), last = ns[ns.length - 1], k = Engine.keyById(id), name = k.label.split(' (')[0];
   const lastName = last ? ABS[last.letter] + (last.acc > 0 ? '♯' : last.acc < 0 ? '♭' : '') : '';
-  const why = `Hoá biểu ${SIG[majOf(id).id] || ''} là ${Engine.keyById(majOf(id).id).label.split(' (')[0]} hoặc ${(relOf(majOf(id).id) ? relOf(majOf(id).id).label : '').split(' (')[0]}; giai điệu kết ở ${lastName} nên là ${name}.`;
+  const tl = 'CDEFGAB'.indexOf(k.vf[0]), ta = k.vf[1] === '#' ? 1 : k.vf[1] === 'b' ? -1 : 0, endsHome = last && last.letter === tl && (last.acc || 0) === ta;
+  const tonicName = name.replace(/ (trưởng|thứ)$/, '');
+  const why = `Hoá biểu ${SIG[majOf(id).id] || ''} là ${Engine.keyById(majOf(id).id).label.split(' (')[0]} hoặc ${(relOf(majOf(id).id) ? relOf(majOf(id).id).label : '').split(' (')[0]}; ` +
+    (endsHome ? `giai điệu kết ở ${lastName} nên là ${name}.` : `câu này kết ở ${lastName} (chưa về âm chủ), nhưng giai điệu xoay quanh hợp âm chủ ${tonicName} nên là ${name}.`);
   return IT.keyOK ? `<div class="note" style="margin-top:0"><b class="g">✓ Nói đúng tông: ${esc(name)}.</b> ${esc(why)}</div>`
     : `<div class="note" style="margin-top:0"><b class="r">✗ Chưa đúng tông.</b> Bạn chọn ${esc(Engine.keyById(IT.keyAns).label.split(' (')[0])}, đáp án là <b>${esc(name)}</b>. ${esc(why)}</div>`;
 }
@@ -1207,7 +1274,8 @@ function resBar(el, sum, det) {
   b.onclick = () => { const h = d.classList.toggle('hidden'); b.querySelector('.tg').textContent = h ? 'Chi tiết ▾' : 'Thu gọn ▴'; };
 }
 ['pDock', 'fDock'].forEach(id => new ResizeObserver(() => { const d = document.querySelector('.scr.on .dock'); document.body.style.setProperty('--dockh', (d && d.offsetHeight || 136) + 'px'); }).observe($(id)));
-function pStop() { if (pRun === 'rec') micStop(); pRun = null; }
+let pTok = 0;
+function pStop() { pTok++; if (pRun) micStop(); pRun = null; }
 function renderPrac() {
   if (snd && !curItem()) sndStop();
   if (rp && rp.btn.id === 'pReplay' && !(IT && IT.phase === 'graded')) replayStop();
@@ -1232,7 +1300,7 @@ function renderPrac() {
   const keyOpen = IT.keyAns != null; // the tông stays hidden until the singer has named it
   $('pMeta').textContent = info.meta0;
   $('pCueTxt').textContent = keyOpen ? cueTxt(info.key, toks) : '';
-  $('pCue').disabled = !keyOpen; const sm = innerWidth < 420; $('pCue').textContent = (keyOpen ? '▶ ' : '🔒 ') + (sm ? 'Mồi' : 'Nốt mồi');
+  $('pCue').disabled = !keyOpen || ph === 'sing'; const sm = innerWidth < 420; $('pCue').textContent = (keyOpen ? '▶ ' : '🔒 ') + (sm ? 'Mồi' : 'Nốt mồi');
   const reveal = done;
   $('pStaff').classList.toggle('veil', ph === 'idle');
   pEls = drawStaff($('pStaff'), Engine.measures(toks, info.time), { vf: Engine.keyById(info.key).vf, time: info.time, clef: info.clef, names: false, scale: SC(),
@@ -1279,11 +1347,13 @@ function bindActs(it, info, toks) {
 // Kiểm tra uses the same live, in-tempo grading as Luyện tập; colours are shown only once the bài is scored
 // Kiểm tra: the singer keeps their own tempo (no count-in); the take is recorded, then cut into notes by pitch changes and matched to the score
 async function pSing(it, info, toks) {
+  if (pRun) return; // already recording or the mic is still opening
   stopAllSound();
   $('pAlert').style.display = 'none';
   if (S.set.sim) { // simulator: a take at a slightly different tempo, to show that speed does not matter
     const tk = simRecord(toks, info.bpm * (0.8 + Math.random() * 0.4)); IT.tries = (IT.tries || 0) + 1; return pTake(it, toks, tk);
   }
+  const my = ++pTok;
   try {
     pRun = 'starting';
     await micStart((d, rms, count, secs) => {
@@ -1292,14 +1362,16 @@ async function pSing(it, info, toks) {
       $('pLiveMsg').textContent = secs > 2.5 && mic && mic.maxRms < 0.002 ? '⚠️ Micro đang thu được im lặng, kiểm tra quyền micro' : 'Hát hết câu theo nhịp của bạn rồi bấm Dừng.';
       if (secs > 150) $('aStop') && $('aStop').click();
     }, 0, 60);
+    if (my !== pTok) return; // cancelled or replaced while the mic was opening (that already closed it)
+    if (tab !== 'prac' || !IT || curItem() !== it || IT.phase === 'graded') { micStop(); pRun = null; return; } // cancelled while the mic was opening
     pRun = 'rec'; IT.phase = 'sing'; renderPrac();
-  } catch (err) { pRun = null; showAlert('pAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('pAlert'); }
+  } catch (err) { if (my !== pTok || err.name === 'Cancelled') return; pRun = null; showAlert('pAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('pAlert'); }
 }
 // one note of the offline grade → colour + reason (same wording as Luyện tập)
 // same weighting as before 22/12: each note = 70% cao độ + 30% trường độ (a duration slip alone never turns a note red)
 function offJudge(n) {
   if (!n.found) return { c: 'bad', why: 'Bỏ sót (sai 100%)', v: 0 };
-  const ad = Math.abs(n.d), pc = ad <= 0.5 ? 1 : ad <= 0.75 ? 0.5 : 0, dc = n.durCredit ?? 1, v = 0.7 * pc + 0.3 * dc;
+  const ad = Math.abs(n.d), pc = ad <= 0.5 ? 1 : ad <= 0.75 ? 0.5 : 0, dc = n.durCredit ?? 1, v = pc ? 0.7 * pc + 0.3 * dc : 0; // a wrong pitch earns nothing for its length
   const why = [pc < 1 ? `Sai cao độ ${Math.min(100, Math.round(ad * 100))}%` : '', dc < 1 ? `Sai trường độ ${Math.min(100, Math.max(1, Math.round(Math.abs(1 - n.ratio) * 100)))}%` : ''].filter(Boolean).join(', ');
   return { c: pc === 0 ? 'bad' : v >= 0.999 ? 'ok' : 'mid', why, v };
 }
@@ -1317,9 +1389,13 @@ function pTake(it, toks, r) {
     showAlert('pAlert', lv.peak < 0.003 ? 'Micro chỉ thu được im lặng' : 'Không nhận ra nốt nhạc', lv.peak < 0.003 ? ' Hệ điều hành có thể đang chặn micro (Mac: System Settings → Privacy &amp; Security → Microphone; iPhone: Cài đặt → Safari → Micro). Lần này không bị tính.' : ' Hãy hát nguyên âm rõ từng nốt, cách micro 20–30 cm. Lần này không bị tính.');
     return;
   }
-  // unaccompanied singing drifts slowly up or down: judge each note against the local tonal centre (median of its neighbours, at most 1.5 semitone), so right intervals count as right and a single wrong note still stands out
-  const F = a.notes.filter(n => n.found), ds = F.map(n => n.d);
-  F.forEach((n, k) => { const w = ds.slice(Math.max(0, k - 4), k + 5).sort((p, q) => p - q); n.d -= Math.max(-1.5, Math.min(1.5, w[w.length >> 1])); });
+  // unaccompanied singing drifts slowly up or down: fit one straight drift line through the whole take (median slope, median start),
+  // start within half a semitone of the nốt mồi, at most 1 semitone anywhere; a run of wrong notes or a wrong starting pitch still counts as wrong
+  { const med = v => { v = v.slice().sort((p, q) => p - q); return v.length ? v[v.length >> 1] : 0; };
+    const F = a.notes.map((n, i) => [i, n]).filter(([, n]) => n.found), sl = [];
+    for (let j = 0; j < F.length; j++) for (let k = j + 1; k < F.length; k++) if (F[k][0] - F[j][0] >= 4) sl.push((F[k][1].d - F[j][1].d) / (F[k][0] - F[j][0]));
+    const m = med(sl), b0 = S.set.rel ? med(F.map(([i, n]) => n.d - m * i)) : Math.max(-0.5, Math.min(0.5, med(F.map(([i, n]) => n.d - m * i))));
+    F.forEach(([i, n]) => { n.d -= S.set.rel ? b0 + m * i : Math.max(-1, Math.min(1, b0 + m * i)); }); }
   const J = a.notes.map(offJudge), ok = J.filter(j => j.c === 'ok').length, mid = J.filter(j => j.c === 'mid').length, n = J.length;
   const total = n ? Math.round(100 * J.reduce((t, j) => t + j.v, 0) / n) : 0;
   const res = { total, eff: total, ok, mid, bad: n - ok - mid, n, of: n, part: false };
@@ -1329,13 +1405,32 @@ function pTake(it, toks, r) {
 function pGrade(it, toks) {
   const p = IT.pend; if (!p) return;
   IT.res = p.res; IT.rec = p.rec; IT.marks = p.marks; IT.why = p.why; IT.pend = null; IT.att = 1; IT.phase = 'graded';
-  applyResult(it, toks, { ...p.res, total: p.res.eff }); save(); renderPrac(); renderPSel();
+  applyResult(it, toks, { ...p.res, total: p.res.eff }); save(); renderPrac(); renderPSel(); showStaff();
 }
-$('pVeil').onclick = $('pVeil').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (IT && IT.phase === 'idle' && curItem()) { IT.phase = 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); } };
+// small or sideways screens: bring the staff into view (just under the header) when it is hidden behind the bottom bar
+function showStaff() {
+  requestAnimationFrame(() => {
+    const st = $('pStaff'), r = st.getBoundingClientRect(), top = (document.querySelector('header') || {}).offsetHeight || 0;
+    const d = document.querySelector('.scr.on .dock'), bot = d ? d.getBoundingClientRect().top : innerHeight;
+    if (r.top < top || r.top > bot - Math.min(140, r.height)) scrollBy({ top: r.top - top - 6, behavior: 'smooth' });
+  });
+}
+$('pVeil').onclick = $('pVeil').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (IT && IT.phase === 'idle' && curItem()) { IT.phase = 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); showStaff(); } };
 $('pStar').onclick = () => { const it = curItem(); if (!it || it.kind !== 'cau') return; if (S.star[it.n]) delete S.star[it.n]; else S.star[it.n] = 1; save(); renderPrac(); renderPSel(); };
 $('pReplay').onclick = () => replayToggle($('pReplay'), IT && IT.rec);
 $('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); sndToggle($('pCue'), bus => playCue(info.key, itemToks(it), bus)); };
-$('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it); sndToggle($('pRef'), bus => playSeq(toks, info.bpm, null, regShift(toks), bus)); };
+// Mẫu in Kiểm tra: notes turn blue as they sound (like Luyện tập), then the result colours come back
+$('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it);
+  sndToggle($('pRef'), (bus, x) => {
+    const ctx = ac(), beat = 60 / info.bpm, sh = regShift(toks), t0 = ctx.currentTime + 0.08; let t = t0, k = 0;
+    const back = () => pEls.forEach((_, i) => mark(pEls, i, IT && IT.phase === 'graded' ? IT.marks[i] || null : null));
+    toks.forEach(n => {
+      if (n.type === 'note') { const i = k++; tone(ctx, n.midi + sh, t, n.beats * beat * 0.95, 0.22, bus);
+        x.timers.push(setTimeout(() => { if (i) mark(pEls, i - 1, IT && IT.phase === 'graded' ? IT.marks[i - 1] || null : null); mark(pEls, i, 'play'); }, (t - ctx.currentTime) * 1000)); }
+      if (n.type !== 'bar') t += n.beats * beat;
+    });
+    x.onEnd = back; return t - t0;
+  }); };
 function showAlert(id, title, msg) { const a = $(id); a.innerHTML = `<b>⚠️ ${esc(title)}</b>${msg}`; a.style.display = 'block'; }
 
 // auto-update level: first graded attempt of the day decides "thuộc"; weak items need 3 correct in a row
@@ -1349,15 +1444,19 @@ function applyResult(it, toks, res) {
     return;
   }
   if (it.kind === 'gen') { (sum.gen ||= []).push({ t: `bổ trợ ${it.base}.${it.k}`, s: res.total }); return; }
-  const p = P(it.n); p.tries++; p.best = Math.max(p.best ?? 0, res.total);
+  const p = P(it.n); p.tries++; p.best = Math.max(p.best ?? 0, res.total); p.tlast = res.total;
   const first = p.days[d] == null; if (first) p.days[d] = res.total;
   const w = weakOf(it.n);
   if (w) {
     w.streak = ok ? w.streak + 1 : 0;
     if (w.streak >= WEAK_STREAK) { S.weak = S.weak.filter(x => x !== w); p.mastered = true; sum.fixed.push('câu ' + it.n); }
   } else if (first) {
-    if (ok) { p.mastered = true; if (!sum.mastered.includes(it.n)) sum.mastered.push(it.n); }
-    else { if (!weakOf(it.n)) S.weak.push({ kind: 'cau', n: it.n, streak: 0 }); if (!sum.need.find(x => x.n === it.n)) sum.need.push({ n: it.n, s: res.total }); }
+    if (ok) p.mastered = true;
+    else if (!weakOf(it.n)) S.weak.push({ kind: 'cau', n: it.n, streak: 0 });
+  }
+  if (!sum.fixed.includes('câu ' + it.n)) { // the summary always shows the latest result of each câu
+    sum.mastered = sum.mastered.filter(n => n !== it.n); sum.need = sum.need.filter(x => x.n !== it.n);
+    if (ok) sum.mastered.push(it.n); else sum.need.push({ n: it.n, s: res.total });
   }
   // wrong intervals become weak-spot drills
 }
@@ -1371,11 +1470,12 @@ function renderResult(it, info) {
     <p class="muted">${r.ok} đúng · ${r.mid} lệch nhẹ · ${r.bad} sai / ${r.n} nốt. Trường độ so theo tỉ lệ dài ngắn giữa các nốt, theo nhịp của chính bạn.</p>
     <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch nhẹ cao độ hoặc sai trường độ. <b class="r">Đỏ</b>: sai cao độ hoặc bỏ sót. Điểm mỗi nốt: 70% cao độ + 30% trường độ. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`);
 }
-function nextItem() { stopAllSound(); const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
+function nextItem() { stopAllSound(); $('pAlert').style.display = 'none'; const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
 function onTimeout() {
   const it = curItem(); if (!it || !IT) return; const toks = itemToks(it);
   // time is up: score the last attempt (stopping the one being sung)
-  if (pRun === 'rec') { const r = micStop(); pRun = null; if (r && r.x.length > r.sr * 0.5) pTake(it, toks, r); }
+  if (pRun === 'rec') { const r = micStop(); pRun = null; pTok++; if (r && r.x.length > r.sr * 0.5) pTake(it, toks, r); }
+  else if (pRun) pStop(); // the mic was still opening: cancel it
   if (IT.pend) return pGrade(it, toks);
   IT.marks = []; IT.why = []; IT.res = { total: 0, ok: 0, mid: 0, bad: 0, n: 0, of: 0, part: false }; IT.att = MAX_ATT; IT.phase = 'graded';
   applyResult(it, toks, IT.res); save(); renderPrac();
@@ -1462,9 +1562,10 @@ function drawFree() {
 }
 // tap a note: it sounds (in the singer's register) and flashes blue
 function tapNote(els, i, t, toks) {
-  if (fRun) return;
+  if (fRun || pRun) return;
+  stopAllSound();
   const ctx = ac(); tone(ctx, t.midi + regShift(toks), ctx.currentTime + 0.02, 0.7);
-  const keep = els === fEls ? fMarks[i] : null; mark(els, i, 'play'); setTimeout(() => mark(els, i, keep), 450);
+  const keep = els === fEls ? fMarks[i] : els === pEls && IT && IT.phase === 'graded' ? IT.marks[i] || null : null; mark(els, i, 'play'); setTimeout(() => mark(els, i, keep), 450);
 }
 // timeline of a câu: note windows in beats, measure length, pick-up offset, click unit
 function fPlan(ex, toks) {
@@ -1484,18 +1585,18 @@ function clickSched(ctx, bus, t0, fromB, toB, P, beat, list) {
   }
 }
 function fBus() { const ctx = ac(), g = ctx.createGain(); g.connect(ctx.destination); return g; }
-function playStop() { if (!fPlay) return; try { fPlay.bus.disconnect(); } catch (e) {} fPlay.timers.forEach(clearTimeout); fPlay = null; fMarks = []; fEls.forEach((_, i) => mark(fEls, i, null)); dockFree(); }
+function playStop() { if (!fPlay) return; try { fPlay.bus.disconnect(); } catch (e) {} fPlay.timers.forEach(clearTimeout); fPlay = null; fEls.forEach((_, i) => mark(fEls, i, fMarks[i] || null)); dockFree(); } // the sung result colours come back
 function playFree() {
   if (fPlay) return playStop();
+  if (fRun) return; // no Mẫu while singing
   sndStop(); replayStop();
-  freeStop(); fMarks = []; drawFree();
   const ex = fEx(), toks = fToks(), P = fPlan(ex, toks), beat = 60 / fBpm(ex), sh = regShift(toks), ctx = ac(), bus = fBus();
   const t0 = ctx.currentTime + 0.15 + (fMet() ? P.cnt * beat : 0);
   if (fMet()) clickSched(ctx, bus, t0, -P.cnt, P.len, P, beat);
   const timers = [];
   P.notes.forEach((n, i) => {
     tone(ctx, n.midi + sh, t0 + n.s * beat, (n.e - n.s) * beat * 0.95, 0.22, bus);
-    timers.push(setTimeout(() => { if (i) mark(fEls, i - 1, null); mark(fEls, i, 'play'); }, (t0 + n.s * beat - ctx.currentTime) * 1000));
+    timers.push(setTimeout(() => { if (i) mark(fEls, i - 1, fMarks[i - 1] || null); mark(fEls, i, 'play'); }, (t0 + n.s * beat - ctx.currentTime) * 1000));
   });
   timers.push(setTimeout(playStop, (t0 + P.len * beat - ctx.currentTime) * 1000 + 300));
   fPlay = { bus, timers }; $('fRef').textContent = '■ Dừng nghe';
@@ -1522,13 +1623,15 @@ function dockFree() {
   $('fStar').textContent = st ? '★' : '☆'; $('fStar').classList.toggle('on', st); $('fStar').title = st ? 'Bỏ đánh dấu' : 'Đánh dấu câu cần hát lại';
   $('fReplay').classList.toggle('hidden', !fRec);
   if (!fRun) $('fSing').textContent = fRec ? '↻ Xướng lại' : '● Xướng âm';
+  const busy = !!fRun; ['fCue', 'fRef', 'fReplay', 'fSpd', 'fMet', 'fBookT'].forEach(id => $(id).disabled = busy); // nothing plays into the mic, and the speed cannot change mid-take
   const sm = innerWidth < 420; $('fCue').textContent = sm ? '▶ Mồi' : '▶ Nốt mồi'; sndKeep($('fCue')); if (!fPlay) $('fRef').textContent = sm ? '▶ Mẫu' : '▶ Nghe mẫu';
 }
 $('fReplay').onclick = () => replayToggle($('fReplay'), fRec);
 function freeReset() { replayStop(); fRec = null; playStop(); freeStop(); fMarks = []; fWhy = []; $('fRes').classList.add('hidden'); }
 let fRec = null;
 function freeStop() {
-  if (!fRun || fRun === 'starting') return;
+  if (fRun === 'starting') { fRun = 'cancel'; return; } // the mic is still opening: close it as soon as it opens
+  if (!fRun || fRun === 'cancel') return;
   const r = liveStop(fRun); if (r) fRec = r;
   fRun = null; $('fLive').classList.add('hidden'); $('fSing').className = 'rec'; dockFree();
 }
@@ -1577,10 +1680,19 @@ function liveFrame(R, d) {
   pts.forEach(pt => {
     const at = b0 + pt.at * buf.length / sr, b = (at - R.t0) / beat;
     if (R.clicks.some(c => at >= c && at < c + 0.09)) return;
-    const k = notes.findIndex(n => b >= n.s && b < n.e + grace && !n.done); if (k < 0) return;
+    // the note whose own time this is wins; the grace after a note only covers a rest or the end, never the next note's time
+    let k = notes.findIndex(n => b >= n.s && b < n.e && !n.done);
+    if (k < 0) k = notes.findIndex((n, i) => b >= n.e && b < n.e + grace && !n.done && !(notes[i + 1] && b >= notes[i + 1].s));
+    if (k < 0) return;
     const n = notes[k], att = Math.min(0.15 / beat, (n.e - n.s) * 0.25);
     let diff = null;
     if (pt.f0 > 0 && pt.rms > 0.006) { diff = Engine.hzToMidi(pt.f0) - n.midi; diff -= 12 * Math.round(diff / 12); }
+    // a singer a little late still holds the previous note at the start of this one: such a sample belongs to the previous note (or is dropped once it is closed), not against this one
+    const pv = notes[k - 1];
+    if (pv && b < n.s + Math.max(grace, 0.25 / beat) && pv.e >= n.s - 0.01 && diff != null && Math.abs(diff) > 0.6) {
+      let dp = Engine.hzToMidi(pt.f0) - pv.midi; dp -= 12 * Math.round(dp / 12);
+      if (Math.abs(dp) <= 0.6) { if (!pv.done) pv.smp.push(dp); return; }
+    }
     if (b < n.s + att) { (n.att ||= []).push(diff); return; } // onset samples only count if nothing else was heard
     if (b < n.e) n.smp.push(diff); else if (diff != null && Math.abs(diff) <= 0.6) n.smp.push(diff);
     if (pt.f0 > 0 && pt.rms > 0.006) { const m = Math.round(Engine.hzToMidi(pt.f0)); uiSet(R, 'Now', CHROM[(m % 12 + 12) % 12], diff == null ? null : 'big ' + (Math.abs(diff) <= 0.5 ? 'g' : Math.abs(diff) <= 1 ? 'o' : 'r')); if (diff != null && cfg.ui.Cents) $(cfg.ui.Cents).style.left = `calc(${Math.max(2, Math.min(98, 50 + diff * 50))}% - 2px)`; }
@@ -1607,16 +1719,19 @@ function liveScore(R, upto) {
 }
 const sungUpTo = R => R.notes.filter(n => n.s <= (R.bNow ?? -1)).length;
 $('fSing').onclick = async () => {
+  if (fRun === 'starting' || fRun === 'cancel') return; // waiting for the mic: ignore extra taps
   stopAllSound();
   if (fRun) { const up = sungUpTo(fRun); if (up) return freeFinish(fEx(), fRun.notes, up); freeStop(); $('fIdx').textContent = ''; return; }
   playStop(); fMarks = []; fWhy = []; drawFree(); $('fRes').classList.add('hidden'); $('fAlert').style.display = 'none';
   const ex = fEx(), toks = fToks();
   try {
     fRun = 'starting';
-    fRun = await startLive({ toks, time: ex.time, bpm: fBpm(ex), met: fMet(), els: () => fEls, marks: fMarks, why: fWhy, live: true, ui: { T: 'fLiveT', Now: 'fNow', Want: 'fWant', Idx: 'fIdx', Cents: 'fCents' }, onEnd: notes => freeFinish(ex, notes) });
-    $('fLive').classList.remove('hidden'); $('fSing').textContent = '■ Dừng'; $('fSing').className = 'dark';
+    const R = await startLive({ toks, time: ex.time, bpm: fBpm(ex), met: fMet(), els: () => fEls, marks: fMarks, why: fWhy, live: true, ui: { T: 'fLiveT', Now: 'fNow', Want: 'fWant', Idx: 'fIdx', Cents: 'fCents' }, onEnd: notes => freeFinish(ex, notes) });
+    if (fRun !== 'starting' || tab !== 'free') { liveStop(R); fRun = null; dockFree(); return; } // left the tab while the mic was opening
+    fRun = R;
+    $('fLive').classList.remove('hidden'); $('fSing').textContent = '■ Dừng'; $('fSing').className = 'dark'; dockFree(); $('fSing').textContent = '■ Dừng';
     $('fWant').textContent = fRun.notes[0] ? fRun.notes[0].name : '–'; $('fNow').textContent = '–'; $('fIdx').textContent = '';
-  } catch (err) { fRun = null; showAlert('fAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('fAlert'); }
+  } catch (err) { const was = fRun; fRun = null; if (was === 'cancel' || err.name === 'Cancelled') return; showAlert('fAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('fAlert'); }
 };
 // list of wrong notes; tapping a row scrolls to the staff and makes that note blink
 function noteList(rows) {
@@ -1626,7 +1741,7 @@ function noteList(rows) {
 function bindNoteList(box, getEls) {
   box.querySelectorAll('[data-ni]').forEach(b => b.onclick = () => {
     const els = typeof getEls === 'function' ? getEls() : getEls, e = els[+b.dataset.ni]; if (!e || !e.g) return;
-    e.g.closest('.staff').scrollIntoView({ behavior: 'smooth', block: 'center' }); staffTo(e.g, true);
+    staffTo(e.g, true);
     e.g.classList.remove('k-flash'); void e.g.getBBox(); setTimeout(() => e.g.classList.add('k-flash'), 350); setTimeout(() => e.g.classList.remove('k-flash'), 2400);
   });
 }
@@ -1636,26 +1751,25 @@ function freeFinish(ex, all, upto) {
   all.forEach((n, i) => { if (i >= notes.length) mark(fEls, i, null); });
   freeStop();
   const J = notes.map(judgeN), ok = J.filter(j => j.c === 'ok').length, mid = J.filter(j => j.c === 'mid').length, pct = notes.length ? Math.round(100 * (ok + 0.5 * mid) / notes.length) : 0;
-  const p = P(ex.n); p.fx = (p.fx || 0) + 1; p.last = pct; p.fbest = Math.max(p.fbest || 0, pct);
-  const d = today(); if (!S.days.includes(d)) S.days.push(d);
-  save();
+  // only a take that covers most of the câu is saved, so stopping early never replaces a real score
+  const keep = notes.length >= 0.8 * all.length, p = keep ? P(ex.n) : Q(ex.n);
+  if (keep) { p.fx = (p.fx || 0) + 1; p.last = pct; p.fbest = Math.max(p.fbest || 0, pct); const d = today(); if (!S.days.includes(d)) S.days.push(d); save(); }
   $('fStat').textContent = statTxt(ex.n); renderPick(ex);
   resBar($('fRes'), `<h3 class="${pct >= PASS ? 'g' : pct >= 50 ? 'o' : 'r'}">Đúng ${pct}%</h3><span class="muted small">${ok} đúng · ${mid} lệch nhẹ · ${notes.length - ok - mid} sai${part ? ` · dừng ở nốt ${notes.length}/${all.length}` : ''}</span>`,
     `<p class="muted">${ok} đúng · ${mid} lệch nhẹ · ${notes.length - ok - mid} sai / ${notes.length} nốt · ${fBpm(ex)} nhịp/phút</p>${part ? `<p class="o" style="font-weight:600">Đã dừng ở nốt ${notes.length}/${all.length}: điểm tính trên ${notes.length} nốt đã xướng.</p>` : ''}
-    <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi. Đã lưu: học câu này ${p.fx} lần, cao nhất ${p.fbest}%.</p>`);
+    <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi. ${keep ? `Đã lưu: học câu này ${p.fx} lần, cao nhất ${p.fbest}%.` : 'Chưa hát tới 80% câu nên lần này không lưu vào tiến độ.'}</p>`);
   dockFree();
 }
 
 /* =================== CÀI ĐẶT =================== */
 function renderSettings() {
   ['sVoice', 'sMin'].forEach(id => $(id).value = String(S.set[id === 'sVoice' ? 'voice' : 'min']));
-  $('sCount').checked = S.set.count; $('sRel').checked = S.set.rel; $('sSim').value = String(S.set.sim || 0);
+  $('sRel').checked = S.set.rel; $('sSim').value = String(S.set.sim || 0);
   $('bookInfo').textContent = BOOK.length ? `Đã nạp ${BOOK.length} câu: câu ${BOOK[0].n}–${BOOK[BOOK.length - 1].n}.` : 'Chưa nạp bài nào.';
 }
 
 $('sVoice').onchange = e => { S.set.voice = +e.target.value; save(); };
 $('sMin').onchange = e => { S.set.min = +e.target.value; save(); };
-$('sCount').onchange = e => { S.set.count = e.target.checked; save(); };
 $('sRel').onchange = e => { S.set.rel = e.target.checked; save(); };
 $('sSim').onchange = e => setSim(+e.target.value);
 /* ---------- mã tiến độ: chuyển tiến độ giữa các máy ---------- */
@@ -1664,7 +1778,7 @@ const b64 = u => { let s = ''; u.forEach(c => s += String.fromCharCode(c)); retu
 const unb64 = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 async function pipe(bytes, Stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate'))).arrayBuffer()); }
 async function makeCode() {
-  const o = {}; SYNC_KEYS.forEach(k => o[k] = S[k]); o.at = new Date().toISOString().slice(0, 16);
+  const o = {}; SYNC_KEYS.forEach(k => o[k] = S[k]); if (o.set) { o.set = { ...o.set }; delete o.set.sim; } /* the simulator is a setting of this device only */ o.at = new Date().toISOString().slice(0, 16);
   const raw = new TextEncoder().encode(JSON.stringify(o));
   if (window.CompressionStream) return 'KXA1.' + b64(await pipe(raw, CompressionStream));
   return 'KXA0.' + b64(raw);
