@@ -146,7 +146,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 .kph{border:1px solid var(--line);border-radius:14px;overflow:hidden}.kph img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:var(--soft)}
 .ksc{display:flex;gap:16px;align-items:center}.ksc .kv{flex:1}.kbig{font-size:44px;font-weight:800;line-height:1}
 .ked{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.ked.k4{grid-template-columns:repeat(4,1fr)}.ked.k2{grid-template-columns:1fr 1fr;margin-top:10px}#kyMain fieldset{border:0;margin:0;padding:0}
-.kwr .kseg{align-items:center}.kwr .kseg+.kseg{margin-top:6px}.kwr .staff{margin-top:8px}.kwr .k4{grid-template-columns:52px repeat(3,1fr)}.kwr .k3{grid-template-columns:52px 1fr 1fr}
+.kwr{margin-bottom:7px}.kwr .kseg{align-items:center}.kwr .kseg+.kseg{margin-top:5px}.kwr .kseg button{min-height:38px}.kwr .k4{grid-template-columns:52px repeat(3,1fr)}.kwr .k3{grid-template-columns:52px 1fr 1fr}
 #kyDock .kin{white-space:normal;line-height:1.15}#kyDock .kar{flex:0 0 46px;font-size:20px;padding:0;touch-action:manipulation}#kySel{margin:0 auto 7px;min-height:20px}
 .kpad{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px}.kpad button{min-height:46px;min-width:0;padding:2px;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .trow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;border:1.5px dashed var(--line);border-radius:12px;padding:6px}.trow small{color:var(--muted);flex:none;padding:0 2px}.trow button{flex:1 1 auto;min-height:44px;font-size:14px;padding:4px 8px}
@@ -156,7 +156,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 .tabs{padding:0 0 env(safe-area-inset-bottom)}.tabs button{min-height:40px;flex-direction:row;gap:6px;font-size:12px}.tabs button i{font-size:16px}
 .dock{bottom:calc(40px + env(safe-area-inset-bottom));padding:5px 10px}.dock .r2 button{min-height:38px}.keyq .ks button{min-height:36px}}
 @media (max-height:620px) and (min-width:600px){.scr.on .dock{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}.dock>*{flex:1 1 100%;margin-bottom:4px}.dock>.r1{flex:1 1 300px;margin:0}.dock>.r2{flex:1 1 380px}}
-@media (max-height:500px) and (min-width:560px){.kpad{grid-template-columns:repeat(11,1fr);gap:4px;margin-bottom:4px}.kpad button{min-height:36px;font-size:14px}.kpad button svg{height:24px}#kyDock #kySel{flex:1 1 180px;margin:0;order:2}#kyDock .r2{flex:2 1 380px;order:3;margin:0}#kyDock .kpad{order:1}#kyDock .trow{padding:2px;margin-bottom:4px}#kyDock .trow button{min-height:32px}.kwr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:8px 14px}.kwr .kseg+.kseg{margin-top:0}.kwr .staff{grid-column:1/-1;margin-top:6px}.kwr .kseg button{min-height:36px}}
+@media (max-height:500px) and (min-width:560px){.kpad{grid-template-columns:repeat(11,1fr);gap:4px;margin-bottom:4px}.kpad button{min-height:36px;font-size:14px}.kpad button svg{height:24px}#kyDock #kySel{flex:1 1 180px;margin:0;order:2}#kyDock .r2{flex:2 1 380px;order:3;margin:0}#kyDock .kpad{order:1}#kyDock .trow{padding:2px;margin-bottom:4px}#kyDock .trow button{min-height:32px}.kwr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-bottom:4px}.kwr .kseg+.kseg{margin-top:0}.kwr .kseg button{min-height:32px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1952,15 +1952,18 @@ const KY = (() => {
   function quiet() { tms.forEach(clearTimeout); tms = []; if (bus) { const b = bus; bus = null; try { b.gain.setTargetAtTime(0, ac().currentTime, .015); } catch (e) {} setTimeout(() => b.disconnect(), 120); } document.querySelectorAll('#sc-ky .k-play').forEach(g => g.classList.remove('k-play')); if ($('kyPlay')) $('kyPlay').textContent = '▶ Nghe lại'; }
   function open() { stopAllSound(); const c = ac(); bus = c.createGain(); bus.gain.value = .9; bus.connect(c.destination); return c.currentTime + .15; }
   const level = (p, c) => p < 1e-6 ? 2 : c === 4 && Math.abs(p - 2) < 1e-6 ? 1 : 0;
-  function pn(m, t, d, v, soft) {
-    const c = ac(), f = 440 * 2 ** ((m - 69) / 12), g = c.createGain(), e = t + Math.max(.18, d * .96);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(v * .32, t + Math.min(.9, d * .9) + .02); g.gain.setTargetAtTime(0, e, .05); g.connect(bus);
-    (soft ? [[1, 1], [2, .15]] : [[1, 1], [2, .42], [3, .18], [4, .08]]).forEach(([k, a]) => { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f * k; q.gain.value = a; o.connect(q).connect(g); o.start(t); o.stop(e + .4); });
+  // one oscillator per note (all harmonics in one wave). The decay must end before the release starts: when they crossed
+  // (short notes from tempo 90 up) the note kept sounding and was then cut off, heard as a pop
+  const waves = {}, H = [[0, 1, .26, .08], [0, 1, .36, .14, .05], [0, 1, .6, .4, .25, .14, .08]], wave = k => { const c = ac(); if (!waves[k] || waves[k].c !== c) waves[k] = { c, w: c.createPeriodicWave(new Float32Array(H[k].length), new Float32Array(H[k]), { disableNormalization: true }) }; return waves[k].w; };
+  function pn(m, t, d, v, lv = 1) { // lv 2 = strong beat: louder, brighter, struck harder; 0 = weak beat: softer but still clear on small speakers
+    const c = ac(), g = c.createGain(), o = c.createOscillator(), hold = Math.max(.16, d * .95), e = t + hold;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + [.016, .01, .005][lv]); g.gain.exponentialRampToValueAtTime(v * .32, t + Math.min(.92, hold - .02)); g.gain.setTargetAtTime(0, e, .045);
+    o.setPeriodicWave(wave(lv)); o.frequency.value = 440 * 2 ** ((m - 69) / 12); o.connect(g).connect(bus); o.start(t); o.stop(e + .5);
   }
   function tune(ns, time, t, o = {}) { // returns the end time
     const b = 60 / (o.bpm || BPM), c = cap(time); let q = 0;
     ns.forEach((n, i) => {
-      const p = q % c, T = t + q * b; if (n.p !== 'R') { const lv = level(p, c); pn(midi(n.p), T, n.d * b, o.flat ? .27 : [.17, .28, .5][lv], !o.flat && !lv); }
+      const p = q % c, T = t + q * b; if (n.p !== 'R') { const lv = level(p, c); pn(midi(n.p), T, n.d * b, o.flat ? .27 : [.23, .33, .58][lv], o.flat ? 1 : lv); }
       if (o.gs && o.gs[n.i ?? i]) { const g = o.gs[n.i ?? i]; tms.push(setTimeout(() => g.classList.add('k-play'), (T - ac().currentTime) * 1000), setTimeout(() => g.classList.remove('k-play'), (T + n.d * b - ac().currentTime) * 1000 - 20)); }
       q += n.d;
     });
@@ -1983,13 +1986,14 @@ const KY = (() => {
   const RED = '#c8323f', ORG = '#c46a12';
   function mark(X, F) {
     const c = cap(X.time), bar = []; let q = 0; X.ans.forEach(n => { bar.push(Math.floor(q / c + 1e-6) + 1); q += n.d; });
-    const g = { ca: [], cs: [], p: 0, d: 0, miss: 0, ext: 0, err: [] }; let lost = 0, tot = 0, last = 1;
+    const g = { cs: [], p: 0, d: 0, miss: 0, ext: 0, err: [] }; let lost = 0, tot = 0, last = 1;
     pairs(X.ans, F.ns).forEach(([i, j]) => {
       const x = X.ans[i], y = F.ns[j]; if (x) last = bar[i]; tot++;
-      if (!y) { g.ca[i] = RED; g.miss++; lost++; g.err.push([last, `bỏ sót ${say1(x)}`]); return; }
+      if (!y) { g.miss++; lost++; g.err.push([last, `bỏ sót ${say1(x)}`]); return; }
       if (!x) { g.cs[j] = RED; g.ext++; lost++; g.err.push([last, `thừa ${say1(y)}`]); return; }
       if (cost(x, y)) lost++; if (!sameD(x, y)) { g.cs[j] = ORG; g.d++; } if (!sameP(x, y)) { g.cs[j] = RED; g.p++; }
-      if (cost(x, y)) g.err.push([last, `chép ${say1(y)}, đúng là ${say1(x)}`]);
+      const oct = vn(x) === vn(y) && x.p !== y.p, nm = n => vn(n) + (oct ? +n.p.at(-1) > 4 ? ' cao' : ' thấp' : '') + ' ' + dur(n.d)[3]; // same name, other octave: say which one
+      if (cost(x, y)) g.err.push([last, `chép ${nm(y)}, đúng là ${nm(x)}`]);
     });
     // bar lines: a line counts as right when it stands between the same two notes as in the answer
     const al = pairs(X.ans, F.ns).filter(([i, j]) => i >= 0 && j >= 0), used = new Set(); let want = 0;
@@ -2028,12 +2032,11 @@ const KY = (() => {
     }
     if (K.ph === 'write') {
       const g = (k, L) => `<div class="kseg k${L.length + 1}" role="group" aria-label="${k === 'time' ? 'Nhịp' : 'Giọng'}"><span class="small">${k === 'time' ? 'Nhịp' : 'Giọng'}</span>${L.map(([v, t]) => `<button data-${k}="${v}">${t}</button>`).join('')}</div>`, nb = (o, L) => [...L].map(l => `<button data-p="${l + o}" aria-label="${VN[l]} ${o === 4 ? 'thấp' : 'cao'}"><span>${VN[l]}${o === 5 ? '′' : ''}</span></button>`).join('');
-      m.innerHTML = `<div class="card kwr">${g('time', [['2/4', '2/4'], ['3/4', '3/4'], ['4/4', '4/4']])}${g('key', [['C', 'Đô trưởng'], ['Am', 'La thứ']])}<div class="staff" id="kyE"></div></div>`;
+      m.innerHTML = `<div class="card"><div class="staff" id="kyE"></div></div>`;
       dock('<button class="pri" id="kyMark">Nộp bài</button><button class="kin" data-e="pre">Chèn trước</button><button class="kin" data-e="add">Chèn sau</button><button class="kar" data-e="up" aria-label="Dời nốt lên một bậc">↑</button><button class="kar" data-e="dn" aria-label="Dời nốt xuống một bậc">↓</button>', HEAR + '<button data-fill="0">Điền đúng</button><button data-fill="1">Điền có lỗi</button>');
-      $('kyDock').querySelector('.r2').insertAdjacentHTML('beforebegin', `<p class="small" id="kySel" role="status"></p><div class="kpad">${PADD.map(d => `<button data-d="${d}" aria-label="${dur(d)[3]}">${glyph(d)}</button>`).join('')}<button data-e="del" aria-label="Xoá nốt">⌫</button>${nb(5, 'CDEFG')}<button data-e="acc" aria-label="Thăng">♯</button><button data-e="bar" aria-label="Vạch nhịp">Vạch</button>${nb(4, 'CDEFGAB')}</div>`);
+      $('kyDock').querySelector('.r2').insertAdjacentHTML('beforebegin', `<p class="small" id="kySel" role="status"></p><div class="kwr">${g('key', [['C', 'Đô trưởng'], ['Am', 'La thứ']])}${g('time', [['2/4', '2/4'], ['3/4', '3/4'], ['4/4', '4/4']])}</div><div class="kpad">${PADD.map(d => `<button data-d="${d}" aria-label="${dur(d)[3]}">${glyph(d)}</button>`).join('')}<button data-e="del" aria-label="Xoá nốt">⌫</button>${nb(5, 'CDEFG')}<button data-e="acc" aria-label="Thăng">♯</button><button data-e="bar" aria-label="Vạch nhịp">Vạch</button>${nb(4, 'CDEFGAB')}</div>`);
       bindHear(); $('kyMark').onclick = grade;
-      m.querySelectorAll('[data-time]').forEach(b => b.onclick = () => { K.E.time = b.dataset.time; drawE(); }); m.querySelectorAll('[data-key]').forEach(b => b.onclick = () => { K.E.key = b.dataset.key; drawE(); });
-      const D = $('kyDock'); D.querySelectorAll('[data-p]').forEach(b => b.onclick = () => put(b.dataset.p)); D.querySelectorAll('[data-d]').forEach(b => b.onclick = () => edit('dur', +b.dataset.d)); D.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(b.dataset.e));
+      const D = $('kyDock'); for (const k of ['key', 'time']) D.querySelectorAll(`[data-${k}]`).forEach(b => b.onclick = () => { K.E[k] = b.dataset[k]; drawE(); }); D.querySelectorAll('[data-p]').forEach(b => b.onclick = () => put(b.dataset.p)); D.querySelectorAll('[data-d]').forEach(b => b.onclick = () => edit('dur', +b.dataset.d)); D.querySelectorAll('[data-e]').forEach(b => b.onclick = () => edit(b.dataset.e));
       D.querySelectorAll('[data-fill]').forEach(b => b.onclick = () => { const X = K.X; const bad = b.dataset.fill === '1', ns = bad ? spoil(X) : clone(X.ans), c = cap(X.time), at = []; let q = 0; X.ans.forEach((n, i) => { q += n.d; if (Math.abs(q % c) < 1e-6 && i < ns.length - 1) at.push(i); });
         if (bad) at[2]++; at.forEach(i => { ns[i].bar = 1; }); K.E = { ns, time: X.time, key: X.key }; sel = -1; sharp = false; drawE(); });
       drawE();
@@ -2109,9 +2112,8 @@ from(0);
   function drawE(end) {
     const E = K.E, n = E.ns[sel], B = E.ns.filter(x => x.bar).length; keep();
     const gs = staff($('kyE'), E.ns, E.time, E.ns.map((x, i) => i === sel ? '#2f6fd8' : ''), i => { sel = sel === i ? -1 : i; sharp = false; drawE(); }, true);
-    $('kySel').innerHTML = n ? `Đang sửa: <b>${say1(n)}</b>. Bấm lại nốt đó để viết tiếp ở cuối.` : !E.ns.length ? 'Chọn nhịp và giọng ở trên cùng. Viết nốt: bấm hình nốt, rồi tên nốt. Hết ô nhịp thì bấm “Vạch”.' : `${E.ns.length} nốt, ${B} vạch nhịp.${E.time && E.key ? '' : ` <b class="o">Chưa chọn ${[!E.time && 'nhịp', !E.key && 'giọng'].filter(Boolean).join(' và ')} (ở trên cùng).</b>`}`;
-    el().querySelectorAll('[data-time]').forEach(b => b.setAttribute('aria-pressed', b.dataset.time === E.time)); el().querySelectorAll('[data-key]').forEach(b => b.setAttribute('aria-pressed', b.dataset.key === E.key));
-    const D = $('kyDock'); D.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === (n ? n.d : len1))); D.querySelector('[data-e=acc]').setAttribute('aria-pressed', n ? n.p.includes('#') : sharp);
+    $('kySel').innerHTML = n ? `Đang sửa: <b>${say1(n)}</b>. Bấm lại nốt đó để viết tiếp ở cuối.` : !E.ns.length ? 'Chọn giọng và nhịp bên dưới. Viết nốt: bấm hình nốt, rồi tên nốt. Hết ô nhịp thì bấm “Vạch”.' : `${E.ns.length} nốt, ${B} vạch nhịp.${E.time && E.key ? '' : ` <b class="o">Chưa chọn ${[!E.key && 'giọng', !E.time && 'nhịp'].filter(Boolean).join(' và ')}.</b>`}`;
+    const D = $('kyDock'); for (const k of ['key', 'time']) D.querySelectorAll(`[data-${k}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[k] === E[k])); D.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.d === (n ? n.d : len1))); D.querySelector('[data-e=acc]').setAttribute('aria-pressed', n ? n.p.includes('#') : sharp);
     const be = D.querySelector('[data-e=bar]'); be.disabled = !E.ns.length; be.setAttribute('aria-pressed', !!(n && n.bar)); D.querySelectorAll('.kar').forEach(b => { b.disabled = !E.ns.length; }); D.querySelectorAll('.kin').forEach(b => { b.disabled = !n; }); D.querySelector('[data-e=del]').disabled = !E.ns.length; $('kyMark').disabled = !E.ns.length;
     if (end && gs.length) { const y = gs.at(-1).getBoundingClientRect().bottom + 24 - D.getBoundingClientRect().top; if (y > 0) scrollBy(0, y); }
   }
@@ -2126,7 +2128,7 @@ from(0);
     const { X, F } = K, g = F && mark(X, F), yn = (v, w) => v == null ? '<b class="muted">chưa ghi</b>' : v === w ? '<b class="g">đúng</b>' : '<b class="r">sai</b>', good = g && g.pc >= PASS;
     if (!F) who = 0;
     el().innerHTML = (F ? `<div class="card ksc"><div class="kbig ${good ? 'g' : 'o'}">${g.pc}%</div><div class="kv"><span>${good ? 'Đạt' : 'Chưa đạt'} (mốc ${PASS}%)</span><b></b><span>Đúng</span><b>${g.ok} / ${g.tot} mục</b><span>Giọng</span>${yn(F.key, X.key)}<span>Nhịp</span>${yn(F.time, X.time)}<span>Vạch nhịp</span><b class="${g.bar ? 'r' : 'g'}">${g.bar ? 'sai ' + g.bar + ' chỗ' : 'đúng'}</b><span>Sai cao độ</span><b>${g.p}</b><span>Sai trường độ</span><b>${g.d}</b><span>Thiếu / thừa</span><b>${g.miss} / ${g.ext}</b></div></div>` : '<div class="card"><p style="margin:0"><b>Hết giờ mà chưa có nốt nào.</b> Bài này không tính điểm.</p></div>')
-      + `<div class="card"><p class="lb">Đáp án: ${X.name}, nhịp ${X.time}</p><div class="staff" id="kyA"></div>${F ? '<p class="lb" style="margin-top:14px">Bài được chấm</p><div class="staff" id="kyS"></div><p class="small" style="margin:8px 0 0"><b class="r">Đỏ</b>: sai cao độ hoặc thừa nốt. <b class="o">Cam</b>: sai trường độ. Ở đáp án, <b class="r">đỏ</b> là nốt bỏ sót.</p>' : ''}<p class="muted small" style="margin:4px 0 0">Bấm vào nốt để nghe nốt đó.</p></div>
+      + `<div class="card"><p class="lb">Đáp án: ${X.name}, nhịp ${X.time}</p><div class="staff" id="kyA"></div>${F ? '<p class="lb" style="margin-top:14px">Bài được chấm</p><div class="staff" id="kyS"></div><p class="small" style="margin:8px 0 0"><b class="r">Đỏ</b>: sai cao độ hoặc thừa nốt. <b class="o">Cam</b>: sai trường độ.' + (g.miss ? ` Bỏ sót ${g.miss} nốt, xem ở mục “Các chỗ sai”.` : '') + '</p>' : ''}<p class="muted small" style="margin:4px 0 0">Bấm vào nốt để nghe nốt đó.</p></div>
       <div class="card"><p class="lb">Nghe lại</p>${F ? `<div class="kseg k3" id="kyWho">${['Đáp án', 'Bài của bạn', 'So sánh'].map((t, i) => `<button data-w="${i}" aria-pressed="${who === i}">${t}</button>`).join('')}</div>` : ''}
       <div class="kseg k5" id="kyBar" style="margin-top:8px">${['Cả bài', ...Array.from({ length: BARS }, (_, i) => 'Ô ' + (i + 1))].map((t, i) => `<button data-b="${i - 1}" aria-pressed="${bar === i - 1}">${t}</button>`).join('')}</div>
       <label class="small" for="kySpd" style="display:block;margin-top:10px">Tốc độ: <b id="kySpdT">100%</b></label><input type="range" id="kySpd" min="50" max="150" step="10" value="100" style="width:100%;accent-color:var(--accent);height:32px">
@@ -2139,7 +2141,7 @@ from(0);
     dock('<button id="kyPlay">▶ Nghe lại</button><button class="pri" id="kyNew">Bài mới</button>'); $('kyPlay').onclick = () => playing ? stop() : play(); $('kyNew').onclick = reset;
   }
   const press = (q, k, v) => el().querySelectorAll(q).forEach(b => b.setAttribute('aria-pressed', +b.dataset[k] === v));
-  function drawRes(g = K.F && mark(K.X, K.F)) { K.ga = staff($('kyA'), K.X.ans, K.X.time, g ? g.ca : [], i => hear(K.X.ans[i])); if (K.F) K.gs = staff($('kyS'), K.F.ns, K.F.time, g.cs, i => hear(K.F.ns[i]), true); }
+  function drawRes(g = K.F && mark(K.X, K.F)) { K.ga = staff($('kyA'), K.X.ans, K.X.time, [], i => hear(K.X.ans[i])); /* the answer stays plain: colours only on the graded piece */ if (K.F) K.gs = staff($('kyS'), K.F.ns, K.F.time, g.cs, i => hear(K.F.ns[i]), true); }
   const slice = (ns, k) => { const c = cap(K.X.time), own = ns.some(n => n.bar); let q = 0, m = 0; return ns.map((n, i) => ({ ...n, i })).filter(n => { const b = own ? m : Math.floor(q / c + 1e-6); q += n.d; if (n.bar) m++; return k < 0 || b === k; }); };
   function play() {
     let t = open(); const o = { bpm: BPM * $('kySpd').value / 100, flat: !$('kyAcc').checked }; playing = true; $('kyPlay').textContent = '■ Dừng';
