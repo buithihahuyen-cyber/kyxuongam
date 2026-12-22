@@ -894,7 +894,17 @@ function playCue(key, ref) {
   t.forEach(n => tone(ctx, n.midi + sh, at, beat * 2, 0.14));
 }
 function cueTxt(key) { const k = Engine.keyById(key); return `Tông ${k.label.split(' (')[0]} · nốt mồi: ${cueToks(key).map(n => n.name).join('–')} rồi đàn cùng lúc 3 nốt`; }
-function playBuf(x, sr) { const ctx = ac(), b = ctx.createBuffer(1, x.length, sr); b.copyToChannel ? b.copyToChannel(x, 0) : b.getChannelData(0).set(x); const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); }
+// Nghe lại: one button toggles play / stop; it also stops on tab change, a new take or a new bài
+let rp = null;
+function replayStop() { if (!rp) return; const r = rp; rp = null; try { r.src.onended = null; r.src.stop(); } catch (e) {} r.btn.textContent = r.label; r.btn.classList.remove('on'); }
+function replayToggle(btn, rec) {
+  if (rp) { const same = rp.btn === btn; replayStop(); if (same) return; }
+  if (!rec) return;
+  const src = playBuf(rec.x, rec.sr), label = btn.textContent;
+  rp = { src, btn, label }; btn.textContent = innerWidth < 420 ? '■ Dừng' : '■ Dừng nghe'; btn.classList.add('on');
+  src.onended = () => { if (rp && rp.src === src) replayStop(); };
+}
+function playBuf(x, sr) { const ctx = ac(), b = ctx.createBuffer(1, x.length, sr); b.copyToChannel ? b.copyToChannel(x, 0) : b.getChannelData(0).set(x); const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(); return s; }
 
 /* ---------- giả lập xướng âm (thử app khi không có micro) ---------- */
 // each note: 0 = sung right, ±k = sung k semitones off, null = skipped; quality q = chance a note is right
@@ -996,6 +1006,7 @@ function ask(title, body, yes, onYes, no = 'Để sau', onNo = () => {}) {
 /* ---------- tabs ---------- */
 let tab = 'home';
 function show(t) {
+  replayStop();
   if (tab === 'prac' && t !== 'prac') pauseRun();
   if (tab === 'free' && t !== 'free') { freeStop(); playStop(); }
   tab = t; document.body.classList.toggle('docked', t !== 'home');
@@ -1184,6 +1195,7 @@ function resBar(el, sum, det) {
 ['pDock', 'fDock'].forEach(id => new ResizeObserver(() => { const d = document.querySelector('.scr.on .dock'); document.body.style.setProperty('--dockh', (d && d.offsetHeight || 136) + 'px'); }).observe($(id)));
 function pStop() { if (pRun === 'rec') micStop(); pRun = null; }
 function renderPrac() {
+  if (rp && rp.btn.id === 'pReplay' && !(IT && IT.phase === 'graded')) replayStop();
   const run = S.run, it = curItem();
   $('pRes').classList.add('hidden'); $('pSum').classList.add('hidden'); $('pEmpty').classList.add('hidden'); $('pCard').classList.remove('hidden');
   $('pDots').classList.add('hidden');
@@ -1248,6 +1260,7 @@ function bindActs(it, info, toks) {
 // Kiểm tra uses the same live, in-tempo grading as Luyện tập; colours are shown only once the bài is scored
 // Kiểm tra: the singer keeps their own tempo (no count-in); the take is recorded, then cut into notes by pitch changes and matched to the score
 async function pSing(it, info, toks) {
+  replayStop();
   $('pAlert').style.display = 'none';
   if (S.set.sim) { // simulator: a take at a slightly different tempo, to show that speed does not matter
     const tk = simRecord(toks, info.bpm * (0.8 + Math.random() * 0.4)); IT.tries = (IT.tries || 0) + 1; return pTake(it, toks, tk);
@@ -1264,13 +1277,12 @@ async function pSing(it, info, toks) {
   } catch (err) { pRun = null; showAlert('pAlert', 'Chưa dùng được micro', micMsg(err)); simOffer('pAlert'); }
 }
 // one note of the offline grade → colour + reason (same wording as Luyện tập)
+// same weighting as before 22/12: each note = 70% cao độ + 30% trường độ (a duration slip alone never turns a note red)
 function offJudge(n) {
-  if (!n.found) return { c: 'bad', why: 'Bỏ sót (sai 100%)' };
-  const ad = Math.abs(n.d), pc = Math.min(100, Math.max(1, Math.round(ad * 100)));
-  if (ad > 1) return { c: 'bad', why: `Sai cao độ ${pc}%` };
-  if (ad > 0.5) return { c: 'mid', why: `Sai cao độ ${pc}%` };
-  if (!n.durOK) { const dp = Math.min(100, Math.max(1, Math.round(Math.abs(1 - n.ratio) * 100))); return { c: n.durCredit >= 0.5 ? 'mid' : 'bad', why: `Sai trường độ ${dp}%` }; }
-  return { c: 'ok', why: '' };
+  if (!n.found) return { c: 'bad', why: 'Bỏ sót (sai 100%)', v: 0 };
+  const ad = Math.abs(n.d), pc = ad <= 0.5 ? 1 : ad <= 0.75 ? 0.5 : 0, dc = n.durCredit ?? 1, v = 0.7 * pc + 0.3 * dc;
+  const why = [pc < 1 ? `Sai cao độ ${Math.min(100, Math.round(ad * 100))}%` : '', dc < 1 ? `Sai trường độ ${Math.min(100, Math.max(1, Math.round(Math.abs(1 - n.ratio) * 100)))}%` : ''].filter(Boolean).join(', ');
+  return { c: pc === 0 ? 'bad' : v >= 0.999 ? 'ok' : 'mid', why, v };
 }
 // stop recording and keep the take (not scored yet: the singer may sing again while time remains, then presses Chấm điểm)
 function pFinish(it, toks) {
@@ -1286,8 +1298,11 @@ function pTake(it, toks, r) {
     showAlert('pAlert', lv.peak < 0.003 ? 'Micro chỉ thu được im lặng' : 'Không nhận ra nốt nhạc', lv.peak < 0.003 ? ' Hệ điều hành có thể đang chặn micro (Mac: System Settings → Privacy &amp; Security → Microphone; iPhone: Cài đặt → Safari → Micro). Lần này không bị tính.' : ' Hãy hát nguyên âm rõ từng nốt, cách micro 20–30 cm. Lần này không bị tính.');
     return;
   }
+  // unaccompanied singing drifts slowly up or down: judge each note against the local tonal centre (median of its neighbours, at most 1.5 semitone), so right intervals count as right and a single wrong note still stands out
+  const F = a.notes.filter(n => n.found), ds = F.map(n => n.d);
+  F.forEach((n, k) => { const w = ds.slice(Math.max(0, k - 4), k + 5).sort((p, q) => p - q); n.d -= Math.max(-1.5, Math.min(1.5, w[w.length >> 1])); });
   const J = a.notes.map(offJudge), ok = J.filter(j => j.c === 'ok').length, mid = J.filter(j => j.c === 'mid').length, n = J.length;
-  const total = n ? Math.round(100 * (ok + 0.5 * mid) / n) : 0;
+  const total = n ? Math.round(100 * J.reduce((t, j) => t + j.v, 0) / n) : 0;
   const res = { total, eff: total, ok, mid, bad: n - ok - mid, n, of: n, part: false };
   IT.pend = { res, rec: r, marks: J.map(j => j.c), why: J }; IT.phase = 'sung';
   renderPrac();
@@ -1299,7 +1314,7 @@ function pGrade(it, toks) {
 }
 $('pVeil').onclick = $('pVeil').onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; if (IT && IT.phase === 'idle' && curItem()) { IT.phase = 'key'; IT.deadline = Date.now() + Number(S.set.min) * 60000; renderPrac(); } };
 $('pStar').onclick = () => { const it = curItem(); if (!it || it.kind !== 'cau') return; if (S.star[it.n]) delete S.star[it.n]; else S.star[it.n] = 1; save(); renderPrac(); renderPSel(); };
-$('pReplay').onclick = () => IT && IT.rec && playBuf(IT.rec.x, IT.rec.sr);
+$('pReplay').onclick = () => replayToggle($('pReplay'), IT && IT.rec);
 $('pCue').onclick = () => { const it = curItem(); if (!it) return; const info = itemInfo(it); playCue(info.key, itemToks(it)); };
 $('pRef').onclick = () => { const it = curItem(); if (!it) return; const toks = itemToks(it), info = itemInfo(it); playSeq(toks, info.bpm, null, regShift(toks)); };
 function showAlert(id, title, msg) { const a = $(id); a.innerHTML = `<b>⚠️ ${esc(title)}</b>${msg}`; a.style.display = 'block'; }
@@ -1335,7 +1350,7 @@ function renderResult(it, info) {
     `<p>${who}${note ? ' ' + note : ''}</p>
     ${IT.keyAns != null ? `<p style="font-weight:600">Tông: ${IT.keyOK ? '<span class="g">nói đúng ✓</span>' : `<span class="r">nói sai ✗</span> (đáp án ${esc(Engine.keyById(info.key).label.split(' (')[0])})`}</p>` : ''}
     <p class="muted">${r.ok} đúng · ${r.mid} lệch nhẹ · ${r.bad} sai / ${r.n} nốt. Trường độ so theo tỉ lệ dài ngắn giữa các nốt, theo nhịp của chính bạn.</p>
-    <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch không đáng kể (tính nửa điểm). <b class="r">Đỏ</b>: sai hẳn hoặc bỏ sót. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`);
+    <p class="muted"><b class="g">Xanh</b>: đúng. <b class="o">Cam</b>: lệch nhẹ cao độ hoặc sai trường độ. <b class="r">Đỏ</b>: sai cao độ hoặc bỏ sót. Điểm mỗi nốt: 70% cao độ + 30% trường độ. Rà chuột hoặc chạm vào nốt để xem lỗi.</p>`);
 }
 function nextItem() { const r = S.test || S.run; r.i++; IT = null; save(); renderPrac(); window.scrollTo(0, 0); }
 function onTimeout() {
@@ -1489,8 +1504,8 @@ function dockFree() {
   if (!fRun) $('fSing').textContent = fRec ? '↻ Xướng lại' : '● Xướng âm';
   const sm = innerWidth < 420; $('fCue').textContent = sm ? '▶ Mồi' : '▶ Nốt mồi'; if (!fPlay) $('fRef').textContent = sm ? '▶ Mẫu' : '▶ Nghe mẫu';
 }
-$('fReplay').onclick = () => fRec && playBuf(fRec.x, fRec.sr);
-function freeReset() { fRec = null; playStop(); freeStop(); fMarks = []; fWhy = []; $('fRes').classList.add('hidden'); }
+$('fReplay').onclick = () => replayToggle($('fReplay'), fRec);
+function freeReset() { replayStop(); fRec = null; playStop(); freeStop(); fMarks = []; fWhy = []; $('fRes').classList.add('hidden'); }
 let fRec = null;
 function freeStop() {
   if (!fRun || fRun === 'starting') return;
@@ -1572,6 +1587,7 @@ function liveScore(R, upto) {
 }
 const sungUpTo = R => R.notes.filter(n => n.s <= (R.bNow ?? -1)).length;
 $('fSing').onclick = async () => {
+  replayStop();
   if (fRun) { const up = sungUpTo(fRun); if (up) return freeFinish(fEx(), fRun.notes, up); freeStop(); $('fIdx').textContent = ''; return; }
   playStop(); fMarks = []; fWhy = []; drawFree(); $('fRes').classList.add('hidden'); $('fAlert').style.display = 'none';
   const ex = fEx(), toks = fToks();
