@@ -141,7 +141,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 .kseg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.kmix button:first-child{grid-column:1/-1}.kseg button,.ked button{min-height:44px;font-size:14.5px;padding:6px 4px}.k3{grid-template-columns:repeat(3,1fr)}.k5{grid-template-columns:repeat(5,1fr)}.k5 button:first-child{grid-column:1/-1}.k5{grid-template-columns:repeat(4,1fr)}
 #sc-ky [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px}.kv b{text-align:right}
-.kst{display:flex;align-items:center;min-height:46px;padding:6px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-weight:600}.kst:first-child{margin-top:0}.kst i{margin-left:auto;font-style:normal;font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums}.kst.now{background:var(--accent);border-color:var(--accent);color:#fff}.kst.dn{color:var(--ok)}
+.kst{display:flex;align-items:center;min-height:46px;padding:6px 14px;margin-top:6px;border:1.5px solid var(--line);border-radius:12px;background:var(--soft);font-weight:600}.kst small{display:block;font-weight:500;font-size:14px;line-height:1.35}.kst i{flex:none;padding-left:10px}.kgo{margin:0;padding-left:22px}.kgo li{margin:5px 0}.kgo li::marker{font-weight:800;color:var(--accent2)}.kst:first-child{margin-top:0}.kst i{margin-left:auto;font-style:normal;font-weight:500;font-size:14.5px;font-variant-numeric:tabular-nums}.kst.now{background:var(--accent);border-color:var(--accent);color:#fff}.kst.dn{color:var(--ok)}
 .kerr{list-style:none;margin:0;padding:0;font-size:15px}.kerr li{padding:7px 0;border-top:1px solid var(--line)}.kerr li:first-child{border-top:0}.kul{margin:0;padding-left:20px;font-size:15px}
 .kph{border:1px solid var(--line);border-radius:14px;overflow:hidden}.kph img{display:block;width:100%;height:auto;max-height:52vh;object-fit:contain;background:var(--soft)}
 .ksc{display:flex;gap:16px;align-items:center}.ksc .kv{flex:1}.kbig{font-size:44px;font-weight:800;line-height:1}
@@ -150,11 +150,16 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 #kyDock .kin{white-space:normal;line-height:1.15}#kyDock .kar{flex:0 0 46px;font-size:20px;padding:0;touch-action:manipulation}#kySel{margin:0 auto 7px;min-height:20px}
 .kpad{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:7px}.kpad button{min-height:46px;min-width:0;padding:2px;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}
 .trow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;border:1.5px dashed var(--line);border-radius:12px;padding:6px}.trow small{color:var(--muted);flex:none;padding:0 2px}.trow button{flex:1 1 auto;min-height:44px;font-size:14px;padding:4px 8px}
+.lg{display:grid;gap:6px;grid-template-columns:repeat(var(--n,2),1fr)}.lg button,.lrow button{min-height:44px;font-size:14.5px;padding:4px 6px}.lg .wide{grid-column:1/-1}.lg.g7{gap:4px}.lg.g7 button{padding:4px 0}.lrow{display:flex;flex-wrap:wrap;gap:6px}.lrow button{flex:1 1 auto;white-space:nowrap}
+.lst{display:flex;gap:6px;margin:0 0 9px}.lst i{flex:1;font-style:normal;font-size:13.5px;font-weight:700;text-align:center;padding:5px 2px;border-radius:9px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}.lst i.now{background:var(--accent);color:#fff;border-color:var(--accent)}.lst i.dn{color:var(--ok)}
+.ltop{display:flex;align-items:center;gap:8px;margin-bottom:9px}.ltop b{flex:1;font-size:15px;line-height:1.3}.ltop button{min-height:40px;font-size:14px;padding:4px 10px}
+.lpaper{background:#fff6dc;color:#241a12;border-color:#e9dcb8}.lpaper .big2{font-size:19px;font-weight:800;line-height:1.25;margin:0 0 6px}#kyMain .big{font-size:44px;font-weight:800;line-height:1.1;margin:0;color:var(--accent2)}.gl{display:flex;width:100%;gap:10px;align-items:center;justify-content:flex-start;text-align:left;font-weight:500;font-size:15px;line-height:1.35;background:none;border:0;border-top:1px solid #e9dcb8;border-radius:0;padding:7px 0;min-height:44px}.gl i{flex:0 0 24px;height:24px;border:2px solid #a9531f;border-radius:7px;font-style:normal;font-weight:800;line-height:20px;text-align:center;color:#fff}.gl[aria-checked=true] i{background:#a9531f}.kpad .w2{grid-column:span 2}.lbar{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:9px;font-size:15px}.lbar i{grid-column:1/-1;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.lbar u{display:block;height:100%;background:var(--accent)}
 .kfile{position:relative;display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-height:46px;border-radius:14px;font-weight:700;font-size:14px;cursor:pointer}.kfile input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}.kfile:focus-within{outline:3px solid #f0a35a;outline-offset:2px}
 /* short screens (phone held sideways, small phones): slim header, tabs and dock so the staff keeps room */
 @media (max-height:620px){header{border-radius:0 0 14px 14px}.hd{padding:5px 14px 6px}h1{font-size:17px}.sub{display:none}#timer{padding:1px 10px}#timer small{display:none}.hd{gap:5px 12px}.seg button{min-height:36px;padding:2px 12px;font-size:15px}
 .tabs{padding:0 0 env(safe-area-inset-bottom)}.tabs button{min-height:40px;flex-direction:row;gap:6px;font-size:12px}.tabs button i{font-size:16px}
 .dock{bottom:calc(40px + env(safe-area-inset-bottom));padding:5px 10px}.dock .r2 button{min-height:38px}.keyq .ks button{min-height:36px}}
+@media (max-height:700px) and (max-width:559px){#kyDock .kpad button{min-height:40px}#kyDock .trow{padding:2px 6px;margin-bottom:5px}#kyDock .trow button{min-height:36px}}
 @media (max-height:620px) and (min-width:600px){.scr.on .dock{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px}.dock>*{flex:1 1 100%;margin-bottom:4px}.dock>.r1{flex:1 1 300px;margin:0}.dock>.r2{flex:1 1 380px}}
 @media (max-height:500px) and (min-width:560px){.kpad{grid-template-columns:repeat(11,1fr);gap:4px;margin-bottom:4px}.kpad button{min-height:36px;font-size:14px}.kpad button svg{height:24px}#kyDock #kySel{flex:1 1 180px;margin:0;order:2}#kyDock .r2{flex:2 1 380px;order:3;margin:0}#kyDock .kpad{order:1}#kyDock .trow{padding:2px;margin-bottom:4px}#kyDock .trow button{min-height:32px}.kwr{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-bottom:4px}.kwr .kseg+.kseg{margin-top:0}.kwr .kseg button{min-height:32px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -164,7 +169,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
 <header id="hdr0"><div class="hd">
   <div><h1 id="hTitle">Solfeggio Pro</h1><p class="sub" id="hSub">Luyện ký xướng âm</p></div>
   <div id="timer"><small>THỜI GIAN</small><b id="tLeft">02:00</b></div>
-  <div class="seg hidden" id="modeSeg" role="tablist" aria-label="Chế độ xướng âm"><button role="tab" data-m="free">♪ Luyện tập</button><button role="tab" data-m="prac">✓ Kiểm tra</button></div>
+  <div class="seg hidden" id="modeSeg" role="tablist" aria-label="Luyện tập hay kiểm tra"><button role="tab" data-m="free">♪ Luyện tập</button><button role="tab" data-m="prac">✓ Kiểm tra</button></div>
 </div></header>
 
 <main>
@@ -1115,7 +1120,7 @@ function show(t) {
   tab = t; document.body.classList.toggle('docked', t !== 'home');
   const sing = t === 'free' || t === 'prac'; if (sing) { S.set.mode = t; save(); }
   document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t || (sing && b.dataset.t === 'sing')));
-  $('modeSeg').classList.toggle('hidden', !sing); $('hSub').classList.toggle('hidden', sing);
+  const two = sing || t === 'ky'; $('modeSeg').classList.toggle('hidden', !two); $('hSub').classList.toggle('hidden', two);
   $('modeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === t));
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === 'sc-' + t));
   const H = { home: ['Cài đặt', 'Tiến độ, bài tập, chuyển máy'], prac: ['Xướng âm', ''], free: ['Xướng âm', ''], ky: ['Ký âm', 'Kiểm tra nghe chép nhạc'] }[t];
@@ -1124,7 +1129,7 @@ function show(t) {
   renderSim(); renderTimer(); window.scrollTo(0, 0);
 }
 document.querySelector('.tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.t === 'sing' ? (S.set.mode === 'prac' ? 'prac' : 'free') : b.dataset.t); };
-$('modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (b && b.dataset.m !== tab) show(b.dataset.m); };
+$('modeSeg').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; if (tab === 'ky') KY.mode(b.dataset.m); else if (b.dataset.m !== tab) show(b.dataset.m); };
 
 /* ---------- book import ---------- */
 document.querySelectorAll('.bookFile').forEach(inp => inp.onchange = async e => {
@@ -1844,8 +1849,8 @@ $('syncApply').onclick = async () => {
 };
 $('resetBtn').onclick = () => ask('Xoá toàn bộ tiến độ?', 'Điểm, trình độ, chỗ yếu và mục tiêu trên máy này sẽ bị xoá. Bài tập đã nạp vẫn giữ.', 'Xoá', () => { localStorage.removeItem(SKEY); location.reload(); });
 
-/* =================== KÝ ÂM (nghe chép nhạc, chỉ có kiểm tra) =================== */
-// Flow: idle → listen (note La, 3 passes, 20 s pauses; the learner writes on paper) → write (90 s: copy the paper onto the staff, silent) → done
+/* =================== KÝ ÂM (nghe chép nhạc): file này là Kiểm tra và phần dùng chung; Luyện tập ở kyluyen.js =================== */
+// Flow: idle → listen (3 passes, the note La before each, 20 s pauses; the learner writes on paper) → write (90 s: copy the paper onto the staff, silent) → done
 // No network and no Claude: works the same on GitHub Pages. The photo version is kept in kyam.bak-1222-chup-anh.js
 // Shares $, esc, S, save, ask, ac, click, stopAllSound and tab with the rest of the app.
 const KY = (() => {
@@ -1859,49 +1864,42 @@ const KY = (() => {
   const say1 = n => vn(n) + ' ' + dur(n.d)[3], clone = o => JSON.parse(JSON.stringify(o));
   const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 
-  /* ---------- making a piece: 8 bars, own melodies, nothing from the book ---------- */
-  const SC = 'CDEFGAB', pick = a => a[Math.floor(Math.random() * a.length)];
-  const RHY = { '2/4': [[1, 1], [1, 1], [1, .5, .5], [.5, .5, 1], [1.5, .5], [2]], '3/4': [[1, 1, 1], [1, 1, 1], [2, 1], [1, .5, .5, 1], [1.5, .5, 1], [1, 1, .5, .5]], '4/4': [[1, 1, 1, 1], [1, 1, 2], [2, 1, 1], [1.5, .5, 1, 1], [1, .5, .5, 1, 1], [1.5, .5, 2], [1, 1, .5, .5, 1]] };
-  const CAD = { '2/4': [[2], [1, 1]], '3/4': [[3], [2, 1]], '4/4': [[2, 2], [3, 1]] };
-  // chords as scale steps above the tonic; a phrase of four bars ending on the dominant, then four ending on the tonic
-  const PLAN = [[0, 4, 0, 4, 0, 3, 4, 0], [0, 3, 0, 4, 0, 3, 4, 0], [0, 0, 3, 4, 5, 3, 4, 0], [0, 5, 3, 4, 0, 0, 4, 0], [0, 4, 5, 4, 3, 0, 4, 0]];
-  // s = steps counted from C0 (7 per octave); the range is C4–E5
-  function tryPiece(kind, time) {
-    const ton = kind === 'C' ? 0 : 5, c = cap(time), plan = pick(PLAN), ns = []; let prev = null, back = 0;
-    for (let b = 0; b < BARS; b++) {
-      const end = b === BARS - 1, half = b === 3, r = end ? [c] : half ? pick(CAD[time]) : pick(RHY[time]); let q = 0;
-      for (const d of r) {
-        const strong = q === 0 || (c === 4 && q === 2), inCh = s => [0, 2, 4].includes((((s - ton - plan[b]) % 7) + 7) % 7); let opts = [];
-        for (let s = 28; s <= 37; s++) {
-          if (end && (s - ton) % 7) continue;
-          if (!ns.length) { if (inCh(s) && s >= 30 && s <= 35) opts.push(s); continue; }
-          const j = Math.abs(s - prev), leap = j > 2; if (j > 4 || (strong && !end && !inCh(s)) || (leap && (!inCh(s) || !inCh(prev))) || (end && j > 1)) continue;
-          if (back && (Math.sign(s - prev) !== back || j > 1)) continue; // after a leap, step back the other way
-          for (let k = [1, 8, 3, 1, 1][j]; k--;) opts.push(s);
-        }
-        if (!opts.length) return null;
-        const s = pick(opts); back = prev != null && Math.abs(s - prev) > 2 ? -Math.sign(s - prev) : 0; prev = s; ns.push({ s, d, b }); q += d;
+  /* ---------- making a piece: 8 bars, own melodies, nothing from the book (levels agreed with the user 23/12) ----------
+     hard false (Luyện tập) = like the real exam paper she showed: notes stay or move to the neighbour, 1–2 thirds, about 40% repeated, six notes, crotchets and pairs of quavers.
+     hard true (Kiểm tra) = a little more: 3–4 thirds, about 25% repeated, 7–8 notes, 1–2 bars with a minim. No dotted notes and no wider leap in either. */
+  const SC = 'CDEFGAB', pick = a => a[Math.floor(Math.random() * a.length)], rnd = Math.random;
+  const RHY = { '2/4': [[1, 1], [1, 1], [1, .5, .5], [.5, .5, 1], [.5, .5, .5, .5]], '3/4': [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, .5, .5, 1], [.5, .5, 1, 1], [1, 1, .5, .5], [1, .5, .5, .5, .5]], '4/4': [[1, 1, 1, 1], [1, 1, 1, 1], [1, .5, .5, 1, 1], [1, 1, .5, .5, 1], [1, 1, 1, .5, .5]] };
+  const LONG = { '2/4': [[2]], '3/4': [[2, 1], [1, 2]], '4/4': [[2, 1, 1], [1, 1, 2], [2, 2]] };
+  // s = steps counted from C0 (7 per octave); easy: C4–A4 in C major, E4–C5 in A minor; hard: C4–C5, E4–E5
+  function tryPiece(kind, time, hard) {
+    const ton = kind === 'C' ? 28 : 33, lo = kind === 'C' ? 28 : 30, hi = lo + (hard ? 7 : 5), c = cap(time), ns = []; let s = kind === 'C' ? pick([28, 30, 32]) : pick([30, 33, 35]), way = pick([-1, 1]);
+    const wide = hard ? pick([[2], [5], [1, 5], [2, 5], [2, 6]]) : [], stay = hard ? .2 : .32, skip = hard ? .16 : .09;
+    for (let b = 0; b < BARS; b++) for (const d of b === BARS - 1 ? [c] : pick((wide.includes(b) ? LONG : RHY)[time])) {
+      if (ns.length && rnd() > (d === .5 ? stay * 1.6 : stay)) { // stay (more often on a quaver), or go on in the same direction, sometimes turn back, seldom skip one
+        if (rnd() < (kind === 'Am' ? .12 : .25)) way = -way; if (s + way < lo || s + way > hi) way = -way;
+        let j = rnd() < skip ? 2 : 1; if (kind === 'Ah' && j === 1) { const l = s % 7; if (l === 3 && way > 0) way = -1; else if (l === 4 && way < 0) { if (rnd() < .5) way = 1; else j = 2; } } // F and G♯ never side by side
+        s += way * j;
       }
+      ns.push({ s, d, b });
     }
-    const L = ns.map(n => n.s % 7), up = i => { let j = i; while (j < L.length && (L[j] === 3 || L[j] === 4)) j++; return j < L.length && L[j] === 5 && ns[j].s > ns[i].s; };
-    const nm = ns.map((n, i) => { const l = L[i]; let a = ''; if (kind === 'Ah' && l === 4) a = '#'; if (kind === 'Am' && (l === 3 || l === 4) && up(i)) a = '#'; return SC[l] + a + Math.floor(n.s / 7); });
-    // what each kind must show, and what is awkward to sing or hear
-    const has = (...w) => nm.some((_, i) => w.every((x, k) => nm[i + k] && nm[i + k].slice(0, -1) === x)), cnt = x => nm.filter(p => p.slice(0, -1) === x).length;
+    const st = ns.map(n => n.s), J = st.slice(1).map((x, i) => Math.abs(x - st[i])), same = J.filter(j => !j).length / J.length, far = J.filter(j => j === 2).length, eighths = ns.filter(n => n.d === .5).length, span = Math.max(...st) - Math.min(...st);
+    if (st.some(x => x < lo || x > hi) || st.at(-1) !== ton || J.at(-1) !== 1 || eighths < 4 || eighths > 12 || ns.filter(n => n.b === 3).at(-1).s === ton) return null; // the first half must not sound finished
+    if (hard ? far < 3 || far > 4 || same < .18 || same > .32 || span < 6 : far < 1 || far > 2 || same < .32 || same > .46 || span < 4) return null;
+    let run = 1, most = 1; J.forEach(j => { run = j ? 1 : run + 1; most = Math.max(most, run); }); if (hard ? most > 4 : most < 3 || most > 6) return null;
+    const L = st.map(x => x % 7), up = i => { let j = i; while (j < L.length && (L[j] === 3 || L[j] === 4)) j++; return j < L.length && L[j] === 5 && st[j] > st[i]; };
+    const nm = L.map((l, i) => { let a = ''; if (kind === 'Ah' && l === 4) a = '#'; if (kind === 'Am' && (l === 3 || l === 4) && up(i)) a = '#'; return SC[l] + a + Math.floor(st[i] / 7); });
+    // what each kind must show, and what is awkward to sing or hear; un = the melody without its repeated notes
+    const un = nm.filter((p, i) => p !== nm[i - 1]).map(p => p.slice(0, -1)), has = (...w) => un.some((_, i) => w.every((x, k) => un[i + k] === x)), cnt = x => un.filter(p => p === x).length;
     if (kind === 'An' && cnt('G') < 2) return null; // the plain G is what tells it from the other two
     if (kind === 'Ah' && (cnt('G#') < 2 || !cnt('F') || has('F', 'G#') || has('G#', 'F'))) return null;
-    if (kind === 'Am' && !((has('E', 'F#', 'G#', 'A')) && has('A', 'G', 'F', 'E'))) return null;
+    if (kind === 'Am' && !(has('E', 'F#', 'G#', 'A') && has('A', 'G', 'F', 'E'))) return null;
+    if ((kind === 'Ah' || kind === 'Am') && un.at(-2) === 'G') return null;
     for (let i = 1; i < nm.length; i++) { const m = Math.abs(midi(nm[i]) - midi(nm[i - 1])); if (m === 6 || (nm[i][0] === nm[i - 1][0] && nm[i] !== nm[i - 1])) return null; } // no tritone, no chromatic step
-    for (let i = 2; i < nm.length; i++) if (nm[i] === nm[i - 1] && nm[i] === nm[i - 2]) return null;
-    if ((kind === 'Ah' || kind === 'Am') && L.at(-2) === 4 && !nm.at(-2).includes('#')) return null;
-    if (Math.max(...ns.map(n => n.s)) - Math.min(...ns.map(n => n.s)) < 5 || new Set(ns.map(n => n.d)).size < 3) return null;
-    if (ns.length < 14) return null;
     return { kind, key: kind === 'C' ? 'C' : 'Am', name: KINDS[kind], time, ans: nm.map((p, i) => ({ p, d: ns[i].d })) };
   }
-  const SAFE = { C: 'E4:1 G4:1 A4:1 G4:1 F4:1.5 E4:.5 D4:2 E4:1 F4:.5 G4:.5 A4:1 B4:1 C5:2 G4:2 A4:1 B4:.5 A4:.5 G4:1 F4:1 E4:1.5 F4:.5 G4:2 A4:1 G4:1 F4:.5 E4:.5 D4:1 C4:4|4/4', An: 'A4:1 B4:1 C5:1 B4:1 A4:1.5 G4:.5 E4:2 F4:1 G4:1 A4:1 B4:1 G4:2 E4:2 A4:1 C5:1 D5:1 C5:1 A4:1 G4:.5 F4:.5 E4:2 F4:1 A4:1 B4:1 G4:1 A4:4|4/4', Ah: 'E4:1 A4:1 B4:1 C5:1.5 B4:.5 A4:1 G#4:1 A4:.5 B4:.5 E4:1 A4:3 C5:1 D5:.5 C5:.5 B4:1 F4:1 A4:1 F4:1 E4:1 G#4:1 B4:1 A4:3|3/4', Am: 'A4:1 E4:1 F#4:1 G#4:1 A4:1 B4:.5 C5:.5 B4:2 A4:1 G4:1 F4:1 E4:1 E4:.5 F#4:.5 G#4:1 A4:2|2/4' };
-  function make(sel) {
-    const kind = KINDS[sel] ? sel : pick(Object.keys(KINDS)), time = pick(['2/4', '3/4', '4/4']);
-    for (let k = 0; k < 40000; k++) { const x = tryPiece(kind, time); if (x) return x; }
-    const [m, t] = SAFE[kind].split('|'); return { kind, key: kind === 'C' ? 'C' : 'Am', name: KINDS[kind], time: t, ans: m.split(' ').map(q => ({ p: q.split(':')[0], d: +q.split(':')[1] })) };
+  function make(sel, hard) {
+    const kind = KINDS[sel] ? sel : pick(['C', 'An']) /* the usual mix (the user 23/12) */, time = pick(['2/4', '3/4', '4/4']);
+    for (;;) { const x = tryPiece(kind, time, hard); if (x) return x; } // most tries fail, a piece still takes only milliseconds
   }
 
   /* ---------- staff ---------- */
@@ -1975,7 +1973,7 @@ const KY = (() => {
 
   /* ---------- grading ---------- */
   const sameP = (x, y) => x.p === y.p, /* a wrong or missing sharp is a mistake, and so is E♯ written for F */ sameD = (x, y) => Math.abs(x.d - y.d) < 1e-6;
-  // any slip makes the whole note wrong (Hannah 22/12); the tiny extra only makes the line-up prefer the closest note
+  // any slip makes the whole note wrong (the user 22/12); the tiny extra only makes the line-up prefer the closest note
   const cost = (x, y) => { const w = !sameP(x, y) + !sameD(x, y); return w && 1 + w / 1000; };
   // line two note lists up by edit distance: [index in a | -1, index in s | -1]
   function pairs(a, s) {
@@ -2008,29 +2006,35 @@ const KY = (() => {
 
   /* ---------- state and screens ---------- */
   let K = { ph: 'idle' }, sel = -1, len1 = 1, sharp = false, who = 2, bar = -1, wake = null, playing = false, hearing = false;
+  const free0 = () => S.set.kySub !== 'test', vis = () => tab === 'ky' && !free0(); // which branch of the tab is showing
   const el = () => $('kyMain'), left = () => K.dl ? Math.max(0, Math.ceil((K.dl - Date.now()) / 1000)) : 0;
-  const STEPS = [['Nốt mồi: La', 4], ['Lượt 1', 0], ['Nghỉ để chép', GAP], ['Lượt 2', 0], ['Nghỉ để chép', GAP], ['Lượt 3', 0]], len = (s, X) => s[1] || cap(X.time) * BARS * 60 / BPM + 1;
+  const STEPS = [1, 2, 3].flatMap(n => [['Nốt mồi: La', 4, 1], ['Lượt ' + n, 0], ['Nghỉ để chép', GAP]]).slice(0, -1) /* the note La comes before every pass (the user 23/12) */, len = (s, X) => s[1] || cap(X.time) * BARS * 60 / BPM + 1;
+  // what to have on paper after each pass (the user 23/12)
+  const GOAL = ['Cao độ: tên các nốt theo thứ tự. Nghe nốt cuối để biết giọng.', 'Trường độ: nốt dài, nốt ngắn. Xác định nhịp, kẻ vạch.', 'Nghe lại, bổ sung và chỉnh sửa.'], goalOf = i => i % 3 === 1 ? GOAL[(i - 1) / 3] : '';
   const keep = () => { try { K.ph === 'write' ? localStorage.setItem(KKEY, JSON.stringify({ X: K.X, dl: K.dl, E: K.E })) : localStorage.removeItem(KKEY); } catch (e) {} };
   const dock = (h, test = '') => { $('kyDock').innerHTML = (test && TEST() ? `<div class="trow"><small>Thử</small>${test}</div>` : '') + `<div class="r2">${h}</div>`; };
   const HEAR = '<button id="kyHear">▶ Nghe lại đề</button>';
   function bindHear() { const b = $('kyHear'); if (b) b.onclick = () => { if (hearing) return stop(); const t = open(); hearing = true; b.textContent = '■ Dừng'; const e = tune(K.X.ans, K.X.time, t); tms.push(setTimeout(stop, (e - ac().currentTime) * 1000 + 300)); }; }
-  function go(ph) { K.ph = ph; keep(); if (tab === 'ky') { render(); scrollTo(0, 0); } }
+  function go(ph) { K.ph = ph; keep(); if (vis()) { render(); scrollTo(0, 0); } }
 
   function render() {
+    seg();
     const X = K.X, m = el();
     if (K.ph === 'idle') {
-      const H = S.ky && S.ky.h || [], kk = S.set.kyKey || 'mix', b = (v, t) => `<button data-kk="${v}" aria-pressed="${kk === v}">${t}</button>`;
-      m.innerHTML = `<div class="card"><p class="lb">Giọng</p><div class="kseg kmix">${b('mix', 'Trộn cả bốn')}${b('C', KINDS.C)}${b('An', KINDS.An)}${b('Ah', KINDS.Ah)}${b('Am', KINDS.Am)}</div></div>
-      <div class="card"><p class="lb">Đề thi</p><div class="kv"><span>Độ dài</span><b>8 ô nhịp</b><span>Nốt mồi</span><b>La</b><span>Số lượt nghe</span><b>3 lượt</b><span>Nghỉ để chép</span><b>20 giây</b><span>Nhập bài vào app</span><b>1 phút rưỡi</b></div></div>
+      const H = S.ky && S.ky.h || [], kk = ['C', 'An'].includes(S.set.kyKey) ? S.set.kyKey : 'mix', b = (v, t) => `<button data-kk="${v}" aria-pressed="${kk === v}">${t}</button>`;
+      m.innerHTML = `<div class="card"><p class="lb">Giọng</p><div class="kseg kmix">${b('mix', 'Trộn cả hai')}${b('C', KINDS.C)}${b('An', 'La thứ')}</div></div>
+      <div class="card"><p class="lb">Đề thi</p><div class="kv"><span>Độ dài</span><b>8 ô nhịp</b><span>Nốt mồi</span><b>La, trước mỗi lượt</b><span>Số lượt nghe</span><b>3 lượt</b><span>Nghỉ để chép</span><b>20 giây</b><span>Nhập bài vào app</span><b>1 phút rưỡi</b></div></div>
+      <div class="card"><p class="lb">Mức khó: hơn Luyện tập một chút</p><ul class="kgo"><li>Nhảy cách một nốt 3 đến 4 lần (Luyện tập 1 đến 2 lần)</li><li>Ít nốt lặp lại hơn</li><li>Dùng 7 đến 8 nốt (Luyện tập 6 nốt)</li><li>Có 1 đến 2 ô có nốt trắng ở giữa bài</li></ul></div>
+      <div class="card"><p class="lb">Mỗi lượt nghe cần ghi được gì</p><ol class="kgo">${GOAL.map(t => `<li>${t}</li>`).join('')}</ol></div>
       <div class="card"><p>Chuẩn bị giấy kẻ nhạc và bút. App không báo giọng và nhịp, bạn tự xác định rồi ghi lên đầu bài. Nghe xong, bạn có 1 phút rưỡi để nhập bài từ giấy vào app.</p><p class="muted small" style="margin:0">Phách đầu mỗi ô nhịp được đánh mạnh. Nhịp 4/4 có thêm phách 3 mạnh vừa. Khi thi không tua lại được.</p></div>
       ${H.length ? `<div class="card"><p class="lb">Các lần thi gần đây</p><ul class="kerr">${H.slice(-5).reverse().map(h => `<li><b class="${h.pc >= PASS ? 'g' : 'o'}">${+h.pc}%</b> ${esc(KINDS[h.k] || '')}, ${esc(fmtDate(h.t))}${h.late ? ', nộp trễ' : ''}</li>`).join('')}</ul></div>` : ''}`;
       m.querySelectorAll('[data-kk]').forEach(b => b.onclick = () => { S.set.kyKey = b.dataset.kk; save(); render(); });
       dock('<button class="pri" id="kyGo">Bắt đầu kiểm tra</button>'); $('kyGo').onclick = begin;
     }
     if (K.ph === 'listen') {
-      m.innerHTML = `<div class="card"><p style="margin:0"><b>Nghe nốt La để lấy cao độ</b>, sau đó app đánh cả bài 3 lượt. Chép lên giấy. Nghe xong lượt 3, bàn phím nốt sẽ hiện ra để bạn nhập bài.</p></div><div class="card"><div id="kySteps">${STEPS.map((s, i) => `<div class="kst">${s[0]}<i>${Math.round(len(s, X))} giây</i></div>`).join('')}</div></div>`;
+      m.innerHTML = `<div class="card"><p style="margin:0">App đánh cả bài 3 lượt. <b>Trước mỗi lượt có nốt La để lấy cao độ.</b> Chép lên giấy. Nghe xong lượt 3, bàn phím nốt sẽ hiện ra để bạn nhập bài.</p></div><div class="card"><div id="kySteps">${STEPS.map((s, i) => `<div class="kst"><span>${s[0]}${goalOf(i) ? `<small>${goalOf(i)}</small>` : ''}</span><i>${Math.round(len(s, X))} giây</i></div>`).join('')}</div></div>`;
       dock('<button id="kyQuit">Huỷ bài thi</button>', '<button id="kyAgain">↻ Nghe lại lượt này</button><button id="kyNext">Qua bước sau ›</button>');
-      if ($('kyAgain')) { $('kyAgain').onclick = () => { const k = step(); from(k % 2 || !k ? k : k - 1); }; $('kyNext').onclick = () => { const k = step(); if (k + 1 < STEPS.length) from(k + 1); else K.end = 0; }; } $('kyQuit').onclick = () => ask('Huỷ bài thi này?', 'Bài đang nghe sẽ không được chấm.', 'Huỷ bài', reset, 'Thi tiếp');
+      if ($('kyAgain')) { $('kyAgain').onclick = () => { from(step() - step() % 3); }; $('kyNext').onclick = () => { const k = step(); if (k + 1 < STEPS.length) from(k + 1); else K.end = 0; }; } $('kyQuit').onclick = () => ask('Huỷ bài thi này?', 'Bài đang nghe sẽ không được chấm.', 'Huỷ bài', reset, 'Thi tiếp');
     }
     if (K.ph === 'write') {
       const g = (k, L) => `<div class="kseg k${L.length + 1}" role="group" aria-label="${k === 'time' ? 'Nhịp' : 'Giọng'}"><span class="small">${k === 'time' ? 'Nhịp' : 'Giọng'}</span>${L.map(([v, t]) => `<button data-${k}="${v}">${t}</button>`).join('')}</div>`, nb = (o, L) => [...L].map(l => `<button data-p="${l + o}" aria-label="${VN[l]} ${o === 4 ? 'thấp' : 'cao'}"><span>${VN[l]}${o === 5 ? '′' : ''}</span></button>`).join('');
@@ -2050,27 +2054,28 @@ const KY = (() => {
   async function hold() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) {} }
   const free = () => { try { wake && wake.release(); } catch (e) {} wake = null; };
   function begin() {
-    drop(); K = { ph: 'listen', X: make(S.set.kyKey), at: [] }; bar = -1; who = 2; hold();
+    drop(); K = { ph: 'listen', X: make(['C', 'An'].includes(S.set.kyKey) ? S.set.kyKey : 'mix', true), at: [] }; bar = -1; who = 2; hold();
 from(0);
     go('listen'); tick();
   }
   function from(i0) { // (re)start the timeline at step i0
     quiet(); const t = open(); let q = t - STEPS.slice(0, i0).reduce((s, x) => s + len(x, K.X), 0); K.at = [];
-    STEPS.forEach((s, i) => { K.at.push(q); if (i >= i0) { if (!i) pn(69, q, 3, .4); else if (!s[1]) tune(K.X.ans, K.X.time, q); } q += len(s, K.X); }); K.end = q;
+    STEPS.forEach((s, i) => { K.at.push(q); if (i >= i0) { if (s[2]) pn(69, q, 3, .4); else if (!s[1]) tune(K.X.ans, K.X.time, q); } q += len(s, K.X); }); K.end = q;
   }
   const step = () => { const now = ac().currentTime; let k = 0; K.at.forEach((t, i) => { if (now >= t) k = i; }); return k; };
   function tick() {
     if (K.ph === 'listen') {
       const now = ac().currentTime; if (now >= K.end) { quiet(); K.dl = Date.now() + WRITE * 1000; K.E = { ns: [], time: null, key: null }; sel = -1; len1 = 1; sharp = false; go('write'); return; }
       const k = step(); K.sec = Math.max(1, Math.ceil((K.at[k + 1] || K.end) - now));
+      if (vis() && K.row !== k) { K.row = k; $('kySteps').children[k].scrollIntoView({ block: 'center' }); } // small phones: keep the running step in sight
       [...$('kySteps').children].forEach((d, i) => { d.classList.toggle('now', i === k); d.classList.toggle('dn', i < k); d.lastChild.textContent = i === k ? K.sec + ' giây' : i < k ? 'xong' : Math.round(len(STEPS[i], K.X)) + ' giây'; });
     }
     if (K.ph === 'write' && !left()) grade();
-    if (tab === 'ky') timer();
+    if (vis()) timer();
   }
   setInterval(tick, 200);
   function timer() { // the clock in the header
-    const on = K.ph === 'listen' || K.ph === 'write', t = $('timer'), n = K.ph === 'listen' ? K.sec || 0 : left();
+    const on = !free0() && (K.ph === 'listen' || K.ph === 'write'), t = $('timer'), n = K.ph === 'listen' ? K.sec || 0 : left();
     t.style.display = 'block'; t.style.visibility = on ? 'visible' : 'hidden'; t.classList.remove('paused'); t.classList.toggle('low', !!on && K.ph !== 'listen' && n <= 10); $('tLeft').textContent = mmss(n);
   }
 
@@ -2081,6 +2086,7 @@ from(0);
     const free = i => i >= 0 && i < ns.length && ![i - 1, i, i + 1].some(k => used.has(k));
     const sh = ns.findIndex((n, i) => i && n.p.includes('#') && !ns.some((m, j) => j < i && m.p === n.p && Math.floor(at[j] / c) === Math.floor(at[i] / c))); if (sh > 0) { ns[sh].p = ns[sh].p.replace('#', ''); used.add(sh); }
     const du = ns.map((n, i) => i).filter(i => free(i) && free(i + 1) && ns[i].d === 1.5 && ns[i + 1].d === .5); if (du.length) { const i = pick(du); ns[i].d = ns[i + 1].d = 1; used.add(i).add(i + 1); }
+    const q8 = ns.map((n, i) => i).filter(i => free(i) && free(i + 1) && free(i + 2) && i + 2 < ns.length - 1 && ns[i].d === .5 && ns[i + 1].d === .5 && ns[i + 2].d === 1 && at[i] % 1 === 0); if (!du.length && q8.length) { const i = pick(q8); ns[i].d = 1; ns[i + 2].d = .5; used.add(i).add(i + 1).add(i + 2); }
     for (let k = 0; k < 40 && used.size < 4; k++) { const i = Math.floor(Math.random() * (ns.length - 1)); if (!free(i) || ns[i].p.includes('#')) continue; const s = SC.indexOf(ns[i].p[0]) + 7 * +ns[i].p.at(-1) + (Math.random() < .5 ? 1 : -1); if (s < 28 || s > 38) continue; ns[i].p = SC[s % 7] + Math.floor(s / 7); used.add(i); }
     return ns;
   }
@@ -2107,7 +2113,7 @@ from(0);
     drawE(!n);
   }
   document.addEventListener('keydown', e => { // a computer keyboard: arrows move the note or the selection, Backspace deletes
-    if (K.ph !== 'write' || tab !== 'ky' || e.metaKey || e.ctrlKey || e.altKey) return; const m = { ArrowUp: 'up', ArrowDown: 'dn', Backspace: 'del' }[e.key], N = K.E.ns.length;
+    if (K.ph !== 'write' || !vis() || e.metaKey || e.ctrlKey || e.altKey) return; const m = { ArrowUp: 'up', ArrowDown: 'dn', Backspace: 'del' }[e.key], N = K.E.ns.length;
     if (m) edit(m); else if (e.key === 'ArrowLeft' && N) { sel = sel < 0 ? N - 1 : Math.max(0, sel - 1); sharp = false; drawE(); } else if (e.key === 'ArrowRight' && sel >= 0) { sel = sel + 1 < N ? sel + 1 : -1; drawE(); } else return;
     e.preventDefault();
   });
@@ -2122,7 +2128,7 @@ from(0);
   function grade() {
     if (K.ph !== 'write') return; stop(); K.dl = null; const E = K.E; if (!E.ns.length) { K.F = null; K.none = 1; return go('done'); }
     K.F = { ns: E.ns.map(n => ({ p: n.p, d: n.d, bar: n.bar ? 1 : 0 })), time: E.time, key: E.key }; const g = mark(K.X, K.F);
-    S.ky = { h: [...(S.ky && S.ky.h || []), { t: today(), k: K.X.kind, pc: g.pc }].slice(-50) }; save(); go('done');
+    S.ky = { ...S.ky, h: [...(S.ky && S.ky.h || []), { t: today(), k: K.X.kind, pc: g.pc }].slice(-50) }; save(); go('done');
   }
 
   /* ---------- result: answer against the graded piece first, the paper last ---------- */
@@ -2150,15 +2156,144 @@ from(0);
     if (who !== 1) t = tune(slice(K.X.ans, bar), K.X.time, t, { ...o, gs: K.ga }); if (who === 2) t += .9; if (who) t = tune(slice(K.F.ns, bar), K.X.time, t, { ...o, gs: K.gs });
     tms.push(setTimeout(() => $('kyLoop') && $('kyLoop').checked ? play() : stop(), (t - ac().currentTime) * 1000 + 350));
   }
-  function stop() { playing = false; hearing = false; if ($('kyHear') && K.ph !== 'listen') $('kyHear').textContent = '▶ Nghe lại đề'; if (K.ph !== 'listen') quiet(); }
+  function stop() { LT.off(); playing = false; hearing = false; if ($('kyHear') && K.ph !== 'listen') $('kyHear').textContent = '▶ Nghe lại đề'; if (K.ph !== 'listen') quiet(); }
   function drop() { quiet(); free(); }
   function reset() { playing = false; drop(); K = { ph: 'idle' }; go('idle'); }
   const saved = () => { try { const o = JSON.parse(localStorage.getItem(KKEY) || 'null'); return o && o.X && Array.isArray(o.X.ans) && o.E && Array.isArray(o.E.ns) && (o.dl > Date.now() || o.E.ns.length) ? o : null; } catch (e) { return null; } };
   function enter() {
+    seg(); if (free0()) { LT.enter(); return timer(); }
     if (K.ph === 'idle') { const o = saved(); if (o) { K = { ph: 'write', X: o.X, dl: o.dl, E: o.E }; sel = -1; if (!left()) return grade(); } } // the page was reloaded while writing: go on with the time that is left, or grade what was written if it ran out meanwhile
     render(); timer();
   }
-  return { enter, stop, timer, reset, listening: () => K.ph === 'listen', redraw: () => { if (K.ph === 'done') { stop(); drawRes(); } else if (K.ph === 'write') drawE(); }, pending: () => !!saved(), _: { tune, open, spoil, make, mark, tryPiece, staff, get K() { return K; } } };
+  // the switch is out of the way while a piece is running: small screens need the room for the staff
+  const busy = () => free0() ? LT.busy() : K.ph === 'listen' || K.ph === 'write';
+  const seg = () => { $('modeSeg').classList.toggle('hidden', busy()); $('hSub').classList.toggle('hidden', !busy()); $('hSub').textContent = free0() ? 'Luyện tập nghe chép nhạc' : 'Kiểm tra nghe chép nhạc'; $('modeSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', (b.dataset.m === 'free') === free0())); };
+  function mode(m) { // the switch in the header
+    stopAllSound(); S.set.kySub = m === 'free' ? 'free' : 'test'; save(); enter(); scrollTo(0, 0);
+  }
+  const headSeg = () => seg();
+// Luyện tập ký âm (the user 23/12): ONE way, one level (the real exam paper she showed), no time limit. Every chunk is heard in three passes:
+// 1 pitches, 2 lengths + metre + bar lines, 3 listen again and correct. Paper first, then the keypad. The old three ways: kyluyen.bak-1223-ba-cach.js
+// Joined into kyam.js at /*LUYEN*/, so it shares make, tune, staff, mark, dock… with Kiểm tra.
+const LT = (() => { const LKEY = 'kxa.kyluyen';
+const keepL = () => { try { R && !R.end ? localStorage.setItem(LKEY, JSON.stringify({ v: 3, R, E, res })) : localStorage.removeItem(LKEY); } catch (e) {} };
+const PASSES = [['Cao độ', 'Ghi tên các nốt theo thứ tự'], ['Trường độ', 'Ghi nốt dài, nốt ngắn, xác định nhịp, kẻ vạch'], ['Dò lại', 'Nghe lại, tự tìm chỗ sai rồi sửa']];
+let set = null; // S.set.kl: bars per chunk, ah / am = also harmonic / melodic minor; C major and natural minor are always in the mix
+// R: the piece and where he is; E: the notes on the app's staff, { p, d, l: length chosen, bar }; res: the last check
+let R = null, E = [], sel = -1, sharp = false, res = null, slow = false, tip = 0, who = '', showAns = false, timer0 = 0;
+const q = i => $('l-' + i), on = (id, f) => { if (q(id)) q(id).onclick = f; }, all = (s, f) => $('sc-ky').querySelectorAll(s).forEach(b => b.onclick = () => f(b));
+
+const cut = (X, a, b) => { const c = cap(X.time); let q = 0; return X.ans.filter(n => { const k = q / c + 1e-6; q += n.d; return k >= a && k < b; }); };
+function start() { R = { X: make(pick(['C', 'An', ...(set.ah ? ['Ah'] : []), ...(set.am ? ['Am'] : [])])), P: Array.from({ length: Math.ceil(8 / set.size) }, (_, i) => [i * set.size, Math.min(8, (i + 1) * set.size)]), i: -1, ok: [0, 0, 0], time: null, key: null }; next(); }
+function next() {
+  hush(); R.i++; if (R.i >= R.P.length) { R.end = true; S.ky = { ...S.ky, l: [...(S.ky && S.ky.l || []), { t: today(), k: R.X.kind, s: set.size, o: R.ok, n: R.P.length }].slice(-50) }; save(); return draw(true); }
+  R.A = cut(R.X, ...R.P[R.i]); E = []; R.seen = []; go(1);
+}
+function go(s) { R.s = s; R.paper = true; R.tk = {}; res = null; sel = -1; sharp = false; tip = 0; showAns = false; R.show = false; draw(true); }
+const first = () => R.i === 0, last = () => R.i === R.P.length - 1, askKey = last, DIM = '#b3a696', BLUE = '#2f6fd8';
+
+/* ---- sound: the note La first, every time ---- */
+function hush() { clearTimeout(timer0); quiet(); who = ''; }
+function play(id, ns, mode) { // mode 'len': one pitch, only the lengths; 'same': all notes equally long
+  if (who === id) { hush(); return draw(); } hush(); const t = open(); who = id; pn(69, t, 1.5, .4);
+  const e = tune(ns.map(n => ({ p: mode === 'len' ? 'A4' : n.p, d: mode === 'same' ? 1 : n.d })), R.X.time, t + 2.1, { bpm: slow ? 60 : 90, flat: mode === 'same' }); timer0 = setTimeout(() => { hush(); draw(); }, (e - ac().currentTime) * 1000 + 250); draw();
+}
+const B = (id, txt, cls = '') => `<button id="l-${id}" class="${cls}">${who === id ? '■ Dừng' : txt}</button>`;
+
+/* ---- writing ---- */
+function tap(f) { hush(); res = R.left = null; showAns = false; f(); draw(); }
+function put(nat) { tap(() => { const n = E[sel], p = nat[0] + (sharp ? '#' : '') + nat[1]; if (n) n.p = p; else E.push({ p, d: 1, l: R.s === 3 }); sharp = false; }); }
+function edit(k, v) { tap(() => {
+  const n = E[sel], cur = n || E.at(-1);
+  if (k === 'd' && cur) { cur.d = v; cur.l = true; if (R.s === 2 && n) { const j = E.findIndex((x, i) => i > sel && !x.l); if (j >= 0) sel = j; } }
+  if (k === 'acc') { if (n) n.p = n.p.includes('#') ? n.p.replace('#', '') : n.p[0] + '#' + n.p.at(-1); else sharp = !sharp; }
+  if (k === 'ins' && cur) { const i = n ? sel : E.length - 1; E.splice(i + 1, 0, { ...cur, bar: 0, l: R.s === 3 }); sel = i + 1; }
+  if (k === 'del' && cur) { E.splice(n ? sel : -1, 1); sel = R.s === 2 ? Math.min(sel, E.length - 1) : -1; }
+  if (k === 'bar') { const b = E[barAt()]; if (b) b.bar = b.bar ? 0 : 1; } });
+}
+// "Vạch" goes after the note whose length was just given, or after the chosen note
+const barAt = () => R.s === 2 ? (E[sel] && E[sel].l ? sel : sel - 1) : sel >= 0 ? sel : E.length - 1;
+
+/* ---- checking (the user 23/12): passes 1 and 2 tell nothing, or there would be nothing left to look for in pass 3. Pass 3 says HOW MANY mistakes are left,
+   he looks for them himself; "Chỉ chỗ sai" colours them, then the answer. That help is what makes it different from Kiểm tra ---- */
+function look(s) { // what is right in pass s: 1 looks at the pitches only, 2 at lengths, bar lines and metre, 3 at everything
+  const one = N => N.map(n => ({ ...n, d: 1 })), A = R.A, cs = [], miss = []; let p = 0, d = 0, ext = 0, bar = 0, lastJ = -1;
+  pairs(s === 1 ? one(A) : A, s === 1 ? one(E) : E).forEach(([i, j]) => { if (j < 0) { miss.push(lastJ + 1); return; } lastJ = j; if (i < 0) { ext++; cs[j] = RED; return; } if (s > 1 && Math.abs(A[i].d - E[j].d) > 1e-6) { d++; cs[j] = ORG; } if (A[i].p !== E[j].p) { p++; cs[j] = RED; } });
+  if (s > 1) bar = mark({ ...R.X, ans: A }, { ns: E, time: R.X.time, key: R.X.key }).bar;
+  const bt = s > 1 && first() && R.time !== R.X.time, bk = s !== 2 && askKey() && R.key !== R.X.key; // metre and key are asked once per piece
+  return { cs, p, d, ext, miss, bar, bt, bk, good: s === 2 ? !(d + bar) && !bt : !(p + d + ext + miss.length + bar) && !bt && !bk };
+}
+const note = s => { const x = look(s); if (!R.seen[s]) { R.seen[s] = 1; if (x.good) R.ok[s - 1]++; } return x; }; // the first look at each pass counts for the end screen
+function check() { hush(); if (R.s < 3) { note(R.s); go(R.s + 1); if (R.s === 3) { R.left = look(3); draw(true); } return; } res = R.left = note(3); sel = -1; draw(true); }
+function forward() { hush(); R.time = R.X.time; if (last()) R.key = R.X.key; next(); } // the later chunks need the right metre
+function hint() {
+  const A = R.A, dir = 'Hướng đi: ' + A.slice(1).map((n, i) => { const m = midi(n.p) - midi(A[i].p); return m > 0 ? 'lên' : m < 0 ? 'xuống' : 'ngang'; }).join(', ') + '.';
+  const L = R.s === 1 ? [`Đoạn này có ${A.length} nốt.`, `Nốt đầu là ${vn(A[0])}.`, dir] : R.s === 2 ? [`Nốt đầu là nốt ${dur(A[0].d)[3]}.`, 'Nốt dài nhất trong đoạn là nốt ' + dur(Math.max(...A.map(n => n.d)))[3] + '.', ...(first() ? ['Đếm từ một tiếng mạnh đến tiếng mạnh kế tiếp là biết nhịp mấy. Riêng 4/4 thì phách thứ ba cũng hơi mạnh.'] : [])] : [`Đoạn này có ${A.length} nốt, bài của bạn có ${E.length} nốt.`, dir];
+  return L[Math.min(tip, L.length) - 1];
+}
+function fill(bad) { // for someone who cannot write notes: fills in this pass only
+  hush(); R.left = null; const s = R.s, c = cap(R.X.time), G = R.A.map(n => ({ ...n })); let q = 0; G.forEach((n, i) => { q += n.d; if (Math.abs(q % c) < 1e-6 && i < G.length - 1) n.bar = 1; });
+  if (s === 1) { E = G.map(n => ({ p: n.p, d: 1 })); if (bad) { const n = E[Math.floor(E.length / 2)]; n.p = n.p[0] === 'B' ? 'A4' : SC[SC.indexOf(n.p[0]) + 1] + n.p.at(-1); } if (askKey()) R.key = R.X.key; }
+  if (s === 2) { E = G.map((n, i) => ({ ...n, p: E.length === G.length ? E[i].p : n.p, l: true })); if (bad) { const n = E.at(-1); n.d = n.d === 1 ? 2 : 1; } if (first()) R.time = R.X.time; }
+  if (s === 3) { E = G.map(n => ({ ...n, l: true })); if (bad) { const n = E.at(-1); n.p = n.p[0] === 'B' ? 'A4' : SC[SC.indexOf(n.p[0]) + 1] + n.p.at(-1); } }
+  sel = -1; res = null; draw();
+}
+
+/* ---- screens ---- */
+const seg = (k, L, n) => `<div class="lg" style="--n:${n}">${L.map(([v, t, c]) => `<button data-s="${k}" data-v="${v}" class="${c || ''}" aria-pressed="${String(set[k]) === String(v)}">${t}</button>`).join('')}</div>`;
+const bars = () => { const [a, b] = R.P[R.i]; return `<div class="ltop"><b>Ô ${a + 1} đến ${b}${R.P.length > 1 ? `, đoạn ${R.i + 1}/${R.P.length}` : ''}${R.time && !first() ? `. Nhịp ${R.time}` : ''}</b><button id="l-out">Thoát</button></div><div class="lst">${PASSES.map((x, i) => `<i class="${i + 1 === R.s ? 'now' : i + 1 < R.s ? 'dn' : ''}">${i + 1}. ${x[0]}</i>`).join('')}</div>`; };
+const out = () => on('out', () => ask('Bỏ bài đang luyện?', 'Bài này sẽ không được lưu kết quả.', 'Bỏ bài này', () => { hush(); R = null; draw(true); }, 'Luyện tiếp'));
+function draw(up) {
+  set = S.set.kl ||= { size: 2 }; if (tab !== 'ky' || !free0()) return; headSeg(); keepL(); const y = up ? 0 : scrollY;
+  if (!R) {
+    const H = (S.ky && S.ky.l || []).filter(h => Array.isArray(h.o));
+    el().innerHTML = `<div class="card lpaper"><p class="big2">Mỗi đoạn nghe ba lần</p><ol class="kgo">${PASSES.map(p => `<li><b>${p[0]}:</b> ${p[1].toLowerCase()}</li>`).join('')}</ol><p style="margin:8px 0 0">Không tính giờ, nghe lại bao nhiêu lần cũng được. Tới lần 3 app báo còn mấy chỗ sai để bạn tự tìm.</p></div><div class="card"><p class="lb">Giọng</p><p style="margin:0 0 9px">Trộn <b>Đô trưởng</b> và <b>La thứ tự nhiên</b>.</p><p class="small" style="margin:0 0 6px">Chọn thêm nếu muốn:</p><div class="lg" style="--n:2">${['Ah', 'Am'].map(k => `<button data-add="${k.toLowerCase()}" aria-pressed="${!!set[k.toLowerCase()]}">${set[k.toLowerCase()] ? '✓ ' : '+ '}${KINDS[k]}</button>`).join('')}</div></div><div class="card"><p class="lb">Mỗi đoạn mấy ô</p>${seg('size', [2, 4, 6, 8].map(n => [n, n + ' ô']), 4)}</div>${H.length ? `<div class="card"><p class="lb">Các lần luyện gần đây</p><ul class="kerr">${H.slice(-5).reverse().map(h => `<li>Cao độ <b>${+h.o[0]}/${+h.n}</b>, trường độ <b>${+h.o[1]}/${+h.n}</b>, dò lại <b>${+h.o[2]}/${+h.n}</b>. ${esc(KINDS[h.k] || '')}, ${+h.s} ô, ${esc(fmtDate(h.t))}</li>`).join('')}</ul></div>` : ''}`;
+    dock('<button class="pri" id="l-go">Bắt đầu luyện</button>'); on('go', start); all('[data-s]', b => { set[b.dataset.s] = +b.dataset.v; save(); draw(); }); all('[data-add]', b => { set[b.dataset.add] = !set[b.dataset.add]; save(); draw(); }); scrollTo(0, y); return;
+  }
+  if (R.end) {
+    const n = R.P.length, [a, b, c] = R.ok, W = a === b ? '' : a < b ? 'Đang yếu cao độ hơn. Bài sau nghe xong nên hát lại trong đầu rồi mới ghi tên nốt.' : 'Đang yếu trường độ hơn. Bài sau nên gõ tay theo tiếng đàn khi nghe.';
+    el().innerHTML = `<div class="card"><p class="lb">Xong cả bài: số đoạn đúng ngay</p>${[['Lần 1, cao độ', a], ['Lần 2, trường độ', b], ['Lần 3, sau khi dò lại', c]].map(([t, v]) => `<div class="lbar"><span>${t}</span><b>${v}/${n}</b><i><u style="width:${100 * v / n}%"></u></i></div>`).join('')}${W ? `<p style="margin:10px 0 0">${W}</p>` : ''}<p style="margin:8px 0 0"><b>${a === n && b === n ? set.size < 8 ? 'Làm tốt lắm. Bài sau thử nghe đoạn dài hơn.' : 'Làm tốt lắm. Có thể sang Kiểm tra được rồi.' : c === n ? 'Dò lại tốt. Luyện thêm vài bài như vậy nữa.' : 'Bài sau giữ nguyên số ô này.'}</b></p></div><div class="card"><p class="lb">Cả bài: ${R.X.name}, nhịp ${R.X.time}</p><div class="staff" id="l-sA"></div></div>`;
+    dock(`<button id="l-cfg">Đổi cài đặt</button>${B('hA', '▶ Nghe cả bài')}<button class="pri" id="l-again">Bài mới</button>`); staff(q('sA'), R.X.ans, R.X.time); on('hA', () => play('hA', R.X.ans)); on('again', () => { hush(); start(); }); on('cfg', () => { hush(); R = null; draw(true); }); scrollTo(0, y); return;
+  }
+  R.paper ? paper() : entry(); out();
+  document.body.style.setProperty('--dockh', $('kyDock').offsetHeight + 'px'); // now, not when the observer fires: the page must be tall enough to scroll
+  scrollTo(0, y); const N = !R.paper && !res && document.querySelectorAll('#l-sE .nt'), g = N && N[sel < 0 ? N.length - 1 : sel]; // small screens: keep the note being written between the header and the keypad
+  if (g) { const r = g.getBoundingClientRect(), hi = r.top - 14 - document.querySelector('header').getBoundingClientRect().bottom, lo = r.bottom + 14 - $('kyDock').getBoundingClientRect().top; if (lo > 0) scrollBy(0, lo); else if (hi < 0) scrollBy(0, hi); }
+}
+// listening with the pencil in hand: no keypad here, only sound, the goals of this pass, and hints
+function paper() {
+  const s = R.s, G = s === 1 ? ['Đoạn này có <b>mấy nốt</b>', '<b>Nốt đầu</b>, so với nốt La vừa nghe', '<b>Tên từng nốt</b>, có dấu ♯ nếu nghe thấy', ...(askKey() ? ['<b>Giọng</b>: nốt cuối bài là Đô thì Đô trưởng, là La thì La thứ'] : [])] : s === 2 ? ['Nốt nào <b>dài</b>, nốt nào <b>ngắn</b>', ...(first() ? ['<b>Nhịp</b> 2/4, 3/4 hay 4/4'] : []), '<b>Kẻ vạch</b> trước mỗi tiếng mạnh đầu ô'] : ['<b>Bổ sung</b> nốt còn thiếu', '<b>Tìm chỗ khác nhau</b> giữa tiếng đàn và bài của bạn, rồi sửa', 'Đếm lại <b>đủ phách</b> trong từng ô'];
+  el().innerHTML = `<div class="card">${bars()}<div class="lrow">${B('h1', '▶ Nghe', 'pri')}${s === 2 ? B('h2', '▶ Chỉ nghe dài ngắn') : s === 3 ? B('h4', '▶ Bài của bạn') : ''}<button id="l-slow" aria-pressed="${slow}">Đánh chậm lại</button></div>${s === 3 && R.left ? `<p id="l-left" style="margin:9px 0 0">${R.left.good ? '<b class="g">Bài đang đúng hết.</b> Nghe lại một lần cho chắc.' : `<b class="r">Còn:</b> ${CH(R.left)} Nghe lại rồi tự tìm.`}</p>` : ''}</div><div class="card lpaper"><p class="big2">${s === 3 ? 'Nghe lại và hoàn chỉnh' : 'Nghe xong phải ghi được'}</p>${G.map((t, i) => `<button class="gl" data-g="${i}" role="checkbox" aria-checked="${!!R.tk[i]}"><i>${R.tk[i] ? '✓' : ''}</i><span>${t}</span></button>`).join('')}</div>${E.length ? '<div class="card"><p class="lb">Bài đã nhập</p><div class="staff" id="l-sE"></div></div>' : ''}${tip ? `<div class="card"><p role="status" style="margin:0"><b>Gợi ý:</b> ${hint()}</p></div>` : ''}`;
+  if (E.length) sheet([], null);
+  dock(`<button id="l-tip">Gợi ý</button><button class="pri" id="l-wr">${s === 3 ? 'Sửa bài trong app ›' : 'Ghi xong, nhập vào app ›'}</button>`);
+  on('h1', () => play('h1', R.A)); on('h2', () => play('h2', R.A, 'len')); on('h4', () => play('h4', E)); on('slow', () => { slow = !slow; hush(); draw(); }); on('tip', () => { tip++; draw(); }); all('[data-g]', b => { R.tk[b.dataset.g] = !R.tk[b.dataset.g]; draw(); });
+  on('wr', () => { hush(); tip = 0; R.paper = false; if (s === 2) { const j = E.findIndex(n => !n.l); sel = j < 0 ? -1 : j; } draw(true); });
+}
+// a note without a length yet is drawn as a head without a stem
+function sheet(cs, tapped) { const gs = staff(q('sE'), E, R.time, E.map((n, i) => i === sel ? BLUE : cs[i] || (R.s === 2 && !n.l ? DIM : '')), tapped, true); E.forEach((n, i) => { if (!n.l && gs[i]) gs[i].querySelectorAll('.vf-stem,.vf-flag').forEach(x => { x.style.display = 'none'; }); }); }
+const CH = m => { const L = [m.p && `<span class="r">${m.p} nốt sai cao độ</span>`, m.d && `<span class="o">${m.d} nốt sai dài ngắn</span>`, m.ext && `thừa ${m.ext} nốt`, m.miss.length && `thiếu ${m.miss.length} nốt${R.show ? ` (${m.miss.map(j => j ? 'sau nốt thứ ' + j : 'ở đầu').join(', ')})` : ''}`, m.bar && `sai ${m.bar} vạch`, m.bt && 'sai nhịp', m.bk && 'sai giọng'].filter(Boolean); return L.join(', ') + '.'; };
+function entry() {
+  const s = R.s, left = E.filter(n => !n.l).length, ns = s > 1 && first(), ks = s !== 2 && askKey(), ready = E.length && !(s === 2 && left) && !(ns && !R.time) && !(ks && !R.key);
+  const say = res ? res.good ? '<b class="g">Đúng hết rồi.</b>' : `<b class="r">Còn:</b> ${CH(res)}${R.show ? '' : ' Nghe lại rồi tự tìm xem.'}` : s === 1 ? sel >= 0 ? `Đang sửa nốt thứ ${sel + 1}: ${vn(E[sel])}.` : 'Nhìn giấy, bấm tên nốt theo thứ tự.' : s === 2 ? left ? 'Bấm hình nốt cho nốt màu xanh. Hết ô thì bấm “Vạch”.' : ns && !R.time ? 'Còn thiếu: chọn nhịp.' : 'Điền đủ rồi. Kiểm lại vạch rồi sang lần 3.' : sel >= 0 ? `Đang sửa: ${say1(E[sel])}.` : 'Bấm vào nốt cần sửa. Xong thì bấm Kiểm tra.';
+  el().innerHTML = `<div class="card">${bars()}<p id="l-msg" role="status">${say}</p><div class="staff" id="l-sE"></div>${res ? `<div class="lrow" style="margin-top:8px">${B('h4', '▶ Bài của bạn')}${res.good || R.show ? B('h5', '▶ Đáp án') : ''}${res.good ? '' : R.show ? `<button id="l-see" aria-pressed="${showAns}">Xem đáp án</button>` : ''}</div>` : ''}</div>${showAns ? '<div class="card"><p class="lb">Đáp án</p><div class="staff" id="l-sA"></div></div>' : ''}`;
+  sheet(res && R.show ? res.cs : [], i => { if (res && res.good) return; res = null; sel = sel === i && s !== 2 ? -1 : i; draw(); }); if (showAns) staff(q('sA'), R.A, R.X.time);
+  const one = (k, t, L) => `<div class="kseg k${L.length + 1}"><span class="small">${t}</span>${L.map(([v, t]) => `<button data-q="${k}" data-v="${v}" aria-pressed="${R[k] === v}">${t}</button>`).join('')}</div>`;
+  const kd = [.5, 1, 1.5, 2, 3, 4].map(d => `<button data-d="${d}" aria-label="nốt ${dur(d)[3]}" aria-pressed="${!!(E[sel] && E[sel].l && E[sel].d === d)}">${glyph(d)}</button>`).join(''), del = '<button data-e="del" aria-label="Xoá nốt">⌫</button>', bar = `<button data-e="bar" aria-pressed="${!!(E[barAt()] && E[barAt()].bar)}" ${E[barAt()] ? '' : 'disabled'}>Vạch</button>`;
+  const kn = (o, L) => [...L].map(l => `<button data-p="${l + o}" aria-label="${VN[l]} ${o === 4 ? 'thấp' : 'cao'}">${VN[l]}${o === 5 ? '′' : ''}</button>`).join(''), names = kn(5, 'CDEFG') + `<button data-e="acc" aria-label="Thăng" aria-pressed="${E[sel] ? E[sel].p.includes('#') : sharp}">♯</button>${s === 3 ? bar : del}` + kn(4, 'CDEFGAB');
+  const done = res && res.good, nxt = last() ? 'Xem kết quả ›' : 'Đoạn sau ›';
+  dock(`${done ? '' : `<button id="l-bk">‹ Nghe lại</button>${res && !R.show ? '<button id="l-show">Chỉ chỗ sai</button>' : `<button class="kin" data-e="ins" ${E.length ? '' : 'disabled'}>Chèn nốt</button>`}`}${res ? `<button class="pri" id="l-nx">${nxt}</button>` : `<button class="pri" id="l-ck" ${ready ? '' : 'disabled'}>${s < 3 ? `Sang lần ${s + 1} ›` : 'Kiểm tra'}</button>`}`, done ? '' : '<button id="l-f0">Điền đúng</button><button id="l-f1">Điền có lỗi</button>');
+  if (!done) $('kyDock').querySelector('.r2').insertAdjacentHTML('beforebegin', `${ns || ks ? `<div class="kwr">${ks ? one('key', 'Giọng', [['C', 'Đô trưởng'], ['Am', 'La thứ']]) : ''}${ns ? one('time', 'Nhịp', ['2/4', '3/4', '4/4'].map(t => [t, t])) : ''}</div>` : ''}<div class="kpad">${s === 1 ? names : s === 2 ? kd + bar : kd + del + names}</div>`);
+  all('[data-q]', b => { hush(); res = R.left = null; R[b.dataset.q] = b.dataset.v; draw(); }); all('[data-p]', b => put(b.dataset.p)); all('[data-d]', b => edit('d', +b.dataset.d)); all('[data-e]', b => edit(b.dataset.e));
+  on('h4', () => play('h4', E)); on('h5', () => play('h5', R.A)); on('see', () => { showAns = !showAns; draw(); }); on('show', () => { R.show = true; draw(); }); on('ck', check); on('nx', forward); on('f0', () => fill(0)); on('f1', () => fill(1)); on('bk', () => { hush(); R.paper = true; res = null; sel = -1; tip = 0; showAns = false; draw(true); });
+}
+function enter() {
+  if (!R) try { const o = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (o && o.v === 3 && o.R && o.R.X && Array.isArray(o.R.X.ans) && Array.isArray(o.R.A) && Array.isArray(o.E)) { R = o.R; E = o.E; res = o.res; if (R.s === 2 && !R.paper && !res) sel = E.findIndex(n => !n.l); } } catch (e) {}
+  draw(); if (R && !R.end && !R.paper) requestAnimationFrame(() => draw()); // show() scrolls to the top after this: bring the staff back in sight
+}
+return { enter, busy: () => !!R && !R.end, redraw: () => { if (R) draw(); }, off: () => { clearTimeout(timer0); if (who) { who = ''; draw(); } }, _: { set: o => { Object.assign(S.set.kl, o); draw(); }, get R() { return R; }, get E() { return E; }, get res() { return res; } } };
+})();
+
+  return { enter, mode, stop, timer, reset, listening: () => K.ph === 'listen', redraw: () => { if (free0()) LT.redraw(); else if (K.ph === 'done') { stop(); drawRes(); } else if (K.ph === 'write') drawE(); }, pending: () => { const p = !!saved(); if (p) S.set.kySub = 'test'; return p; }, _: { LT,  tune, open, spoil, make, mark, tryPiece, staff, get K() { return K; } } };
 })();
 
 
