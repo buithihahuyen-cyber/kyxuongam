@@ -205,7 +205,7 @@ body.docked{padding-bottom:calc(var(--dockh,136px) + 64px + env(safe-area-inset-
   </div>
   <div class="card">
     <p class="lb">Học tiếp trên máy khác</p>
-    <p class="muted small">Tạo mã ở máy này, rồi dán mã vào máy kia để chuyển toàn bộ tiến độ (câu đã học, điểm, chỗ yếu, câu đánh dấu ★). Máy kia vẫn cần nạp file bài tập một lần.</p>
+    <p class="muted small">Tạo mã ở máy này, rồi dán mã vào máy kia để chuyển toàn bộ tiến độ (xướng âm, ký âm, câu đánh dấu ★ và Lịch sử âm nhạc, cả bài đang làm dở). Máy kia vẫn cần nạp file bài tập một lần.</p>
     <div class="row"><button id="syncMake">Tạo mã tiến độ</button><button id="syncUse">Dán mã từ máy khác</button></div>
     <div id="syncBox" class="hidden" style="margin-top:8px"><textarea id="syncTxt" rows="4" style="width:100%;font:13px/1.4 ui-monospace,monospace;border:1.5px solid var(--line);border-radius:12px;padding:8px;background:var(--soft);color:var(--ink)" aria-label="Mã tiến độ"></textarea>
       <div class="row"><button id="syncCopy">Sao chép mã</button><button class="pri" id="syncApply">Dùng mã này</button></div><div class="muted small" id="syncMsg"></div></div>
@@ -1830,8 +1830,9 @@ const SYNC_KEYS = ['p', 'star', 'weak', 'days', 'genK', 'set', 'free', 'pick', '
 const b64 = u => { let s = ''; u.forEach(c => s += String.fromCharCode(c)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const unb64 = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); };
 async function pipe(bytes, Stream) { return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new Stream('deflate'))).arrayBuffer()); }
+let lsLoi = false; const lsChu = o => { if (!o.ls) return ''; const d = LS.dem(o.ls); return `Lịch sử âm nhạc: ${d.bai} bài đã xong, ${d.cau} câu đã làm`; };
 async function makeCode() {
-  const o = {}; SYNC_KEYS.forEach(k => o[k] = S[k]); if (o.set) { o.set = { ...o.set }; delete o.set.sim; delete o.set.test; } /* the simulator is a setting of this device only */ o.at = new Date().toISOString().slice(0, 16);
+  const o = {}; SYNC_KEYS.forEach(k => o[k] = S[k]); lsLoi = false; try { const l = await LS.xuat(); if (l) o.ls = l; } catch (e) { lsLoi = true; } if (o.set) { o.set = { ...o.set }; delete o.set.sim; delete o.set.test; } /* the simulator is a setting of this device only */ o.at = new Date().toISOString().slice(0, 16);
   const raw = new TextEncoder().encode(JSON.stringify(o));
   if (window.CompressionStream) return 'KXA1.' + b64(await pipe(raw, CompressionStream));
   return 'KXA0.' + b64(raw);
@@ -1841,17 +1842,19 @@ async function readCode(code) {
   let bytes = unb64(m[2]); if (m[1] === '1') bytes = await pipe(bytes, DecompressionStream);
   const o = JSON.parse(new TextDecoder().decode(bytes)); if (!o || typeof o.p !== 'object') throw 0; return o;
 }
-$('syncMake').onclick = async () => { $('syncBox').classList.remove('hidden'); $('syncApply').classList.add('hidden'); $('syncCopy').classList.remove('hidden'); $('syncTxt').value = await makeCode(); $('syncTxt').select(); $('syncMsg').textContent = `Mã gồm ${Object.keys(S.p).length} câu có tiến độ. Sao chép rồi gửi sang máy kia (Zalo, tin nhắn, email…).`; };
+$('syncMake').onclick = async () => { $('syncBox').classList.remove('hidden'); $('syncApply').classList.add('hidden'); $('syncCopy').classList.remove('hidden'); $('syncTxt').value = ''; $('syncMsg').textContent = 'Đang tạo mã…'; const code = await makeCode(), o = await readCode(code); $('syncTxt').value = code; $('syncTxt').select(); $('syncMsg').textContent = lsLoi ? 'Mã này CHƯA có phần Lịch sử âm nhạc vì không tải được dữ liệu. Kiểm tra mạng rồi bấm "Tạo mã tiến độ" lại.' : `Mã gồm ${Object.keys(S.p).length} câu xướng âm có tiến độ${o.ls ? '. ' + lsChu(o) : ''}. Sao chép rồi gửi sang máy kia (Zalo, tin nhắn, email…).`; };
 $('syncUse').onclick = () => { $('syncBox').classList.remove('hidden'); $('syncApply').classList.remove('hidden'); $('syncCopy').classList.add('hidden'); $('syncTxt').value = ''; $('syncTxt').focus(); $('syncMsg').textContent = 'Dán mã vào ô trên rồi bấm "Dùng mã này".'; };
 $('syncCopy').onclick = async () => { try { await navigator.clipboard.writeText($('syncTxt').value); $('syncMsg').textContent = 'Đã sao chép mã.'; } catch (e) { $('syncTxt').select(); $('syncMsg').textContent = 'Máy không cho tự sao chép: mã đã được chọn sẵn, hãy bấm giữ rồi chọn Sao chép.'; } };
 $('syncApply').onclick = async () => {
   let o; try { o = await readCode($('syncTxt').value); } catch (e) { $('syncMsg').textContent = 'Mã không đúng. Hãy sao chép lại nguyên mã (bắt đầu bằng KXA).'; return; }
-  ask('Dùng tiến độ từ mã này?', `Mã tạo lúc ${esc((o.at || '').replace('T', ' '))}, có ${Object.keys(o.p).length} câu có tiến độ. Tiến độ hiện tại trên máy này sẽ được thay bằng tiến độ trong mã.`, 'Dùng mã', () => {
-    SYNC_KEYS.forEach(k => { if (o[k] !== undefined) S[k] = k === 'set' || k === 'free' ? { ...S[k], ...o[k] } : o[k]; });
+  const giu = !Object.keys(o.p).length && !Object.keys(o.star || {}).length && !o.ky; // chỉ học Lịch sử ở máy kia: đừng xoá phần xướng âm ở máy này
+  ask('Dùng tiến độ từ mã này?', `Mã tạo lúc ${esc((o.at || '').replace('T', ' '))}, có ${Object.keys(o.p).length} câu xướng âm có tiến độ${o.ls ? '. ' + lsChu(o) : ''}. ${giu ? 'Mã không có tiến độ xướng âm, ký âm nên phần đó trên máy này được giữ nguyên.' : 'Phần xướng âm và ký âm trên máy này sẽ được thay bằng phần trong mã.'} ${o.ls ? 'Phần Lịch sử được gộp lại, không mất bài đã làm ở máy nào.' : 'Mã không có phần Lịch sử nên phần đó trên máy này được giữ nguyên.'}`, 'Dùng mã', () => {
+    if (o.ls) LS.nhap(o.ls).catch(() => {});
+    if (!giu) SYNC_KEYS.forEach(k => { if (o[k] !== undefined) S[k] = k === 'set' || k === 'free' ? { ...S[k], ...o[k] } : o[k]; });
     S.run = null; S.test = null; IT = null; save(); $('syncBox').classList.add('hidden'); show('home');
   });
 };
-$('resetBtn').onclick = () => ask('Xoá toàn bộ tiến độ?', 'Điểm, trình độ, chỗ yếu và mục tiêu trên máy này sẽ bị xoá. Bài tập đã nạp vẫn giữ.', 'Xoá', () => { localStorage.removeItem(SKEY); localStorage.removeItem('ls-trac-nghiem-2'); location.reload(); });
+$('resetBtn').onclick = () => ask('Xoá toàn bộ tiến độ?', 'Điểm, trình độ, chỗ yếu và mục tiêu trên máy này sẽ bị xoá. Bài tập đã nạp vẫn giữ.', 'Xoá', () => { localStorage.removeItem(SKEY); localStorage.removeItem('ls-trac-nghiem-2'); localStorage.removeItem('ls-nhap'); location.reload(); });
 
 /* =================== KÝ ÂM (nghe chép nhạc): file này là Kiểm tra và phần dùng chung; Luyện tập ở kyluyen.js =================== */
 // Flow: idle → listen (3 passes, the note La before each, 20 s pauses; the learner writes on paper) → write (90 s: copy the paper onto the staff, silent) → done
@@ -2537,6 +2540,22 @@ const go={cay:()=>show('cay'),moHet:()=>moCay(true),thuHet:()=>moCay(false),agai
   send:()=>send(),skip(){const q=Q(S.run.ids[S.run.i]);answer(q.d==='m'?{v:[],ok:false}:{v:'',p:q.a.map(()=>false),ok:false})},
   next(){const R=S.run,d0=R.ids[R.i];if(Q(d0).d==='s'&&!R.a[R.i].m){R.a[R.i].m=1;mark(R,d0,hit(R,R.i))}pk=[];if(R.i<R.ids.length-1){R.i++;save();show('quiz')}else{const p=Math.round(R.ids.filter((d,i)=>hit(R,i)).length/R.ids.length*100);if(R.kind==='bai'&&!R.redo){S.best[R.l]=Math.max(S.best[R.l]||0,p);S.last[R.l]=R;join(R.l,day()+1)}save();flt='a';show('done')}},
   redo(){const R=cur(),b=R.ids.filter((d,i)=>!hit(R,i));startRun(mix(b),R.kind,R.l);S.run.redo=1;save()},again(){const R=cur();R.kind==='kt'?exam():lesson(R.l)},nextles(){show('read',cur().l+1)}};
+// mã chuyển máy: goiTD() gói tiến độ cho gọn (câu ghi bằng số thứ tự, giờ làm tròn 10 phút), gopTD(o) gộp vào máy này: câu, phần, bài nào làm sau thì lấy bên đó
+const U=6e5,ho1=R=>!!R&&R.a.length<R.ids.length,gR=R=>{const o={...R};delete o.ord;if(R.ids.every((d,i)=>d[0]===R.l&&d[1]===i)&&C[R.l]?.q.length===R.ids.length)delete o.ids;else o.ids=R.ids.map(d=>d[0]*1000+d[1]);if(!o.rep?.length)delete o.rep;return o},
+ mR=o=>{if(!o)return null;const R={rep:[],...o,ord:[]};R.ids=o.ids?o.ids.map(x=>[Math.floor(x/1000),x%1000]):C[o.l].q.map((_,i)=>[o.l,i]);return R.ids.length&&R.ids.every(d=>C[d[0]]?.q[d[1]])&&Array.isArray(R.a)?R:null};
+function goiTD(){const t=Object.values(S.seen).filter(x=>x>1),e=t.length?Math.floor(Math.min(...t)/U):0,x=[],s=C.map((c,l)=>{const a=c.q.map((q,i)=>{const v=S.seen[q.q];if(S.bad[q.q])x.push([l,i,S.bad[q.q]]);return!v?0:v>1?Math.floor(v/U)-e+2:1});while(a.length&&!a.at(-1))a.pop();return a.length?a:0});
+  return{e,s,x,b:S.best,g:S.g,r:ho1(S.run)?gR(S.run):null,l:Object.fromEntries(Object.entries(S.last).map(([k,R])=>[k,gR(R)])),m:S.mode,n:S.n,p:S.pool}}
+function gopTD(o){const vt=(l,i)=>{const v=o.s[l]?.[i]||0;return v>1?(v-2+o.e)*U:v},my=(l,i)=>S.seen[C[l].q[i].q]||0,X={},bd=(l,i)=>X[l*1000+i];o.x.forEach(([l,i,n])=>X[l*1000+i]=n);
+  const max=(d,f)=>d.reduce((m,[l,i])=>Math.max(m,f(l,i)),0),G={},all=C.flatMap((c,l)=>c.q.map((_,i)=>[l,i])),R=mR(o.r),rt=(r,f)=>max(r.ids.filter((_,i)=>r.a[i]!=null),f),
+   layR=ho1(R)&&(!ho1(S.run)||rt(R,vt)>rt(S.run,my)),L={};
+  for(const d of all)(G[gk(d)]??=[]).push(d);
+  for(const k in o.g)if(G[k]&&(!S.g[k]||max(G[k],vt)>max(G[k],my)))S.g[k]={...o.g[k]};
+  for(const k in o.l){const r=mR(o.l[k]),d=C[k]?.q.map((_,i)=>[+k,i]);if(r&&d&&(!S.last[k]||max(d,vt)>max(d,my)))S.last[k]=r}
+  for(const d of all){const s=Q(d).sib,f=s?[d,s]:[d],a=max(f,vt),b=max(f,my);if(a>b||!b&&!f.some(z=>S.bad[Q(z).q]))L[Q(d).q]=bd(...d)||0}
+  for(const k in L)L[k]?S.bad[k]=L[k]:delete S.bad[k];
+  for(const d of all){const v=Math.max(vt(...d),my(...d));if(v)S.seen[Q(d).q]=v}
+  for(const l in o.b)if(C[l])S.best[l]=Math.max(S.best[l]??0,o.b[l]);
+  if(layR)S.run=R;S.mode=o.m||S.mode;S.n=o.n??S.n;S.pool=o.p||S.pool;C.slice(0,NB()).forEach((c,l)=>done1(l)&&join(l,day()+1));rev=null;view='list';save()}
 root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.m){S.mode=d.m;save();show('list')}else if(d.l){veCay=view==='cay'?scrollY:null;show('read',+d.l)}else if(d.j)$(d.j).scrollIntoView({behavior:'smooth'});else if(d.t){tab=d.t;show('read')}else if(d.tp){pop(+d.tp)}else if(d.cp){chepBai(C[+d.cp],b,b.nextElementSibling)}else if(d.n){S.n=+d.n;save();draw()}else if(d.po){S.pool=d.po;save();draw()}else if(d.f){flt=d.f;draw()}else if(d.go)go[d.go]();
   else if(d.a){if(S.run.a[S.run.i]==null)answer(+d.a)}
@@ -2549,11 +2568,16 @@ $('m').addEventListener('input',e=>{if(e.target.id==='ans'&&$('cnt'))$('cnt').te
 const useDoc=o=>{if(!o||o.kind!=='lich-su-tai-lieu'||!Array.isArray(o.T)||o.r?.length!==C.length)throw 0;T=o.T;C.forEach((c,l)=>{if(o.o[l])c.o=o.o[l];c.y||c.q.forEach((q,i)=>q.r.forEach((r,k)=>[r.e,r.h]=o.r[l][i][k]))})};
 root.addEventListener('change',async e=>{if(e.target.id!=='docf')return;const f=e.target.files[0];e.target.value='';if(!f)return;let t;try{t=await f.text();useDoc(JSON.parse(t))}catch(x){return say('File này không phải tài liệu Lịch sử. Chọn đúng file tai-lieu-lich-su.json.')}
   let ok=1;try{localStorage.setItem(DOC,t)}catch(x){ok=0}draw();say(ok?'Đã nạp tài liệu.':'Đã mở tài liệu, nhưng máy hết chỗ lưu nên lần sau phải nạp lại.')});
-let busy=0;const load=()=>{if(C.length||busy)return;busy=1;fetch('lich-su.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async j=>{C=j;link();let t=null;try{t=localStorage.getItem(DOC)}catch(x){}try{if(DOC_URL)useDoc(await(await fetch(DOC_URL)).json());else if(t)useDoc(JSON.parse(t))}catch(x){try{if(t)useDoc(JSON.parse(t))}catch(y){}}
-adopt();if(!S.v){S.v=2;S.pool='hoc';for(const k in S.bad)S.bad[k]=Math.min(S.bad[k],2)}if(!S.seen){S.seen={};C.forEach((c,l)=>S.best[l]!=null&&c.q.forEach(q=>S.seen[q.q]=1));S.run?.ids.forEach((d,i)=>{if(S.run.a[i]!=null)S.seen[Q(d).q]=1})}C.slice(0,NB()).forEach((c,l)=>done1(l)&&join(l,day()));draw()}).catch(()=>{$('m').innerHTML='<p>Không tải được câu hỏi. Kiểm tra mạng rồi bấm lại mục Lịch sử.</p>'}).finally(()=>busy=0)};
+let nap=null;const load=()=>nap||=fetch('lich-su.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(async j=>{C=j;link();let t=null;try{t=localStorage.getItem(DOC)}catch(x){}try{if(DOC_URL)useDoc(await(await fetch(DOC_URL)).json());else if(t)useDoc(JSON.parse(t))}catch(x){try{if(t)useDoc(JSON.parse(t))}catch(y){}}
+adopt();if(!S.v){S.v=2;S.pool='hoc';for(const k in S.bad)S.bad[k]=Math.min(S.bad[k],2)}if(!S.seen){S.seen={};C.forEach((c,l)=>S.best[l]!=null&&c.q.forEach(q=>S.seen[q.q]=1));S.run?.ids.forEach((d,i)=>{if(S.run.a[i]!=null)S.seen[Q(d).q]=1})}C.slice(0,NB()).forEach((c,l)=>done1(l)&&join(l,day()));nhanTD();draw();return true}).catch(()=>{nap=null;C=[];$('m').innerHTML='<p>Không tải được câu hỏi. Kiểm tra mạng rồi bấm lại mục Lịch sử.</p>';return false});
+const NHAP='ls-nhap',lay=k=>{try{return localStorage.getItem(k)}catch(e){return null}},bo=()=>{try{localStorage.removeItem(NHAP)}catch(e){}};
+function nhanTD(){const t=lay(NHAP);if(!t)return;const cu=JSON.stringify(S);try{gopTD(JSON.parse(t))}catch(e){S=JSON.parse(cu);save()}bo()}
 
 const bar=()=>host.style.setProperty('--tabh',document.querySelector('.tabs').offsetHeight+'px');addEventListener('resize',bar);
-return{enter(){bar();load();if(C.length)fit()}}})();
+// xuat(): tiến độ Lịch sử để cho vào mã, null nếu máy này chưa học; nhap(o): cất lại rồi gộp, mất mạng thì gộp ở lần mở Lịch sử sau
+return{enter(){bar();load();if(C.length)fit()},async xuat(){if(!lay(KEY)&&!lay(NHAP))return null;if(!await load())throw 0;return S.run||Object.keys(S.seen).length?goiTD():null},
+ async nhap(o){localStorage.setItem(NHAP,JSON.stringify(o));const san=nap&&C.length;if(!await load())return false;if(san&&lay(NHAP)){nhanTD();draw()}return true},
+ dem:o=>({bai:Object.keys(o.b).filter(l=>l<26).length,cau:o.s.reduce((n,a)=>n+(a?a.filter(Boolean).length:0),0)})}})();
 
 
 let lastW = 0;
